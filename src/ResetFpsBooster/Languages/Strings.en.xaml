@@ -83,7 +83,7 @@
     <sys:String x:Key="FB.YourMonitor" xml:space="preserve">Your monitor:</sys:String>
     <sys:String x:Key="FB.CapAdvice" xml:space="preserve">Cap the game at {0} FPS. FrameBoost {2}x turns that into {1}, which is what a {1} Hz monitor can show.</sys:String>
     <sys:String x:Key="FB.Factor" xml:space="preserve">Mode</sys:String>
-    <sys:String x:Key="FB.FactorHint" xml:space="preserve">2x adds one generated frame per real frame, 3x adds two. 3x is smoother when the game itself runs at a third of your refresh rate, but costs more GPU time and every generated frame is a guess, so mistakes show more often. Low latency mode always runs 2x.</sys:String>
+    <sys:String x:Key="FB.FactorHint" xml:space="preserve">2x adds one generated frame per real frame, 3x two, 4x three, 5x four. Higher modes are smoother when the game runs at a fraction of your refresh rate (cap it at refresh rate divided by the mode), but cost more GPU time, and every generated frame is a guess: mistakes show more often, and 4x and 5x need a source of at least 30 FPS to look clean. Low latency mode always runs 2x.</sys:String>
     <sys:String x:Key="FB.GpuRoom" xml:space="preserve">Leave the GPU some room. FrameBoost needs a few milliseconds of GPU time for every frame it generates. If the game already runs the GPU at 100%, lower the resolution or graphics settings until it doesn't.</sys:String>
     <sys:String x:Key="FB.SteadyCap" xml:space="preserve">A steady, capped frame rate works much better than an uncapped one that jumps around.</sys:String>
     <sys:String x:Key="FB.PremiumFeature" xml:space="preserve">FrameBoost is a Premium feature</sys:String>

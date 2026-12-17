@@ -84,7 +84,7 @@ public sealed class FrameBoostBetaService : IFrameBoostBetaService, IDisposable
     {
         _frameBoost = true;
         _lowLatency = lowLatency;
-        _factor = factor == 3 ? 3 : 2;
+        _factor = Math.Clamp(factor, 2, 5);
         _window = gameWindow;
         _hz = displayHz;
         return Relaunch();
@@ -190,7 +190,7 @@ public sealed class FrameBoostBetaService : IFrameBoostBetaService, IDisposable
                           + (gameWindow != 0 ? $" hwnd {gameWindow}" : "")
                           + (smoothMotion ? $" smooth {SmoothMotionScreens.Multiplier(_strength).ToString("0.###", CultureInfo.InvariantCulture)}" : "")
                           + (noGeneration ? " nogen" : "")
-                          + (!noGeneration && _factor == 3 ? " factor 3" : "")
+                          + (!noGeneration && _factor > 2 ? $" factor {_factor}" : "")
                           + (displayHz > 0 ? $" hz {displayHz}" : ""),
                 UseShellExecute = false,
                 CreateNoWindow = false,

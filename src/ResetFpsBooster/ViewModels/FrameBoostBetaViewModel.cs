@@ -26,7 +26,7 @@ public sealed partial class FrameBoostBetaViewModel : ViewModelBase, IDisposable
 
     /// 2x or 3x: one or two generated frames per real frame. Picked before
     /// starting, like low latency, which keeps the engine at 2x.
-    public IReadOnlyList<int> Factors { get; } = new[] { 2, 3 };
+    public IReadOnlyList<int> Factors { get; } = new[] { 2, 3, 4, 5 };
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CapAdvice))]
@@ -198,7 +198,7 @@ public sealed partial class FrameBoostBetaViewModel : ViewModelBase, IDisposable
         };
         _ = CheckPremiumAsync();
         _displayHz = settings.Current.FrameBoostDisplayHz > 0 ? settings.Current.FrameBoostDisplayHz : 144;
-        _factor = settings.Current.FrameBoostFactor == 3 ? 3 : 2;
+        _factor = Math.Clamp(settings.Current.FrameBoostFactor, 2, 5);
 
         // Built in code from a format string, so it has to be re-announced
         // when the language changes; the XAML texts follow on their own.
