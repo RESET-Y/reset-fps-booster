@@ -116,7 +116,16 @@ cbuffer InterpolationParams : register(b0)
     // 1 = Catmull-Rom for the final warp, 0 = bilinear. See the warp itself.
     uint WarpFilter;
 
-    uint _pad2;
+    // FREE EXPERIMENT FLAGS, live via %LOCALAPPDATA%\ResetFpsBooster\qual.txt.
+    // No bit is assigned. Removed on 2026-12-17 after
+    // losing: bit 1 (scene-cut fallback, 1.12% wrong against 1.09% over 1227
+    // self-checks on a film), bit 2 (no per-pixel corner choice), bit 4 (samples kept
+    // inside letterbox bars), judged by eye; bit 8 (full-resolution refinement
+    // in the motion search), judged by the self-check, 0.76% wrong pixels
+    // against 0.72% over 896 checks. A new idea gets a free bit here first and
+    // is made permanent only when it wins. Was _pad2; layout unchanged.
+
+    uint QualityFlags;
 };
 
 // How quickly disagreement between the two motion-compensated samples turns
@@ -1260,7 +1269,18 @@ void CSMain(uint3 id : SV_DispatchThreadID)
     // taken mostly from one source beats two overlaid copies.
     const float finalSpeed = length(mv);
     const float speedFade = saturate((finalSpeed - 24.0) / 96.0);
-    const float farFrameWeight = lerp(kFarFrameWeight, 0.125, speedFade);
+    // NEVER MORE OF THE FAR FRAME THAN ITS SHARE OF THE TIME (2026-12-14).
+    // The 0.5 above was chosen for 2x, where every generated frame sits at the
+    // midpoint. At 5x the first one sits at 0.2 and still took half its
+    // picture from the frame 0.8 away: a path-map capture in War Thunder
+    // showed a doubled, half-transparent tank painted entirely by this blend.
+    // Capped at min(t, 1 - t): unchanged at 0.5, 1/3 at 3x, 1/5 at the outer
+    // frames of 5x. Judged "leicht besser" alone against the 1.5.3 shader,
+    // while three other changes of that day were judged worse or equal and
+    // were taken out again (five-tap vector choice, fallback moved with the
+    // area, area-based confidence) - see git history before this commit.
+    const float farFrameWeight = min(lerp(kFarFrameWeight, 0.125, speedFade),
+                                     min(PhaseT, 1.0 - PhaseT));
 
     // Mirrored around which source is the nearer one: at a phase below 0.5 the
     // previous frame leads, so the far weight belongs to the current frame.
@@ -1383,6 +1403,25 @@ void CSMain(uint3 id : SV_DispatchThreadID)
 
     float4 result;
     result.rgb = LinearToSrgb(warpedLinear);
+
+    // PATH MAP (DebugTintGenerated == 6, live via pathmap.on, 2026-12-14).
+    // Which part of this shader produced the pixel, painted over its own
+    // brightness so the scene stays readable: red = fell back (low
+    // confidence), blue = coherence crossfade, green = both frames blended,
+    // grey = one frame moved cleanly. Diagnostic only; it found the doubled
+    // tank of the 5x War Thunder captures in one pass.
+    if (DebugTintGenerated == 6)
+    {
+        const float fellBack = 1.0 - confidence;
+        const float crossfade = 1.0 - vectorTrust;
+        const float blended = 1.0 - abs(2.0 * sourceWeight - 1.0);
+        const float lum = dot(result.rgb, float3(0.299, 0.587, 0.114));
+        float3 tint = float3(lum, lum, lum);
+        tint = lerp(tint, float3(0.15, 0.95, 0.25), saturate(blended) * 0.6);
+        tint = lerp(tint, float3(0.2, 0.35, 1.0), saturate(crossfade));
+        tint = lerp(tint, float3(1.0, 0.1, 0.1), saturate(fellBack));
+        result.rgb = tint;
+    }
 
     // Diagnostic: the amount of blue IS the amount of displacement given up.
     if (DebugTintGenerated == 5 && vectorTrust < 1.0)

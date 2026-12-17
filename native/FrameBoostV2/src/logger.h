@@ -9,5 +9,7 @@ namespace fbv2::Logger {
 
 void Init();
 void Log(const std::string& line);
+// Waits (up to timeoutMs) for queued lines to reach the disk. Call before exit.
+void Flush(int timeoutMs = 500);
 
 } // namespace fbv2::Logger

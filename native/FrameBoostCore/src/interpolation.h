@@ -75,6 +75,9 @@ public:
     // 1 = Catmull-Rom for the final warp, 0 = bilinear. Ten texture fetches per
     // pixel against two, on an engine limited by memory traffic.
     void SetWarpFilter(UINT f) { m_warpFilter = (f != 0u) ? 1u : 0u; }
+    // Experiment bits for the shader, switched live from qual.txt
+    // (see QualityFlags in frame_interpolation.hlsl). 0 = the shipped look.
+    void SetQualityFlags(UINT f) { m_qualityFlags = f; }
 
     // Draws small status squares in the generated frames' top-left corner:
     // bit 0 = low-latency mode (amber), bit 1 = transparency mode (cyan).
@@ -131,6 +134,8 @@ private:
     float m_extrapolateAhead = 0.0f;
     UINT m_warpFilter = 1;
     UINT m_warpFilterInBuffer = 0xFFFFFFFFu;
+    UINT m_qualityFlags = 0;
+    UINT m_qualityFlagsInBuffer = 0xFFFFFFFFu;
     UINT m_interpScale = 1;
     UINT m_interpScaleInBuffer = 0;
     float m_qualityRelief = 1.0f;

@@ -46,6 +46,7 @@
 #include "motion_estimation.h"
 #include "interpolation.h"
 #include "motion_blur.h"
+#include "selfcheck_cs.h"
 
 #include <winrt/base.h>
 #include <d3d11.h>
@@ -59,10 +60,214 @@
 #include <cwctype>
 #include <string>
 #include <vector>
+#include <atomic>
+#include <thread>
+
+// WATCHDOG STAGES (2026-12-17). During a film the whole main loop went silent
+// for eight seconds - not even the once-a-second report - with nothing in the
+// log to say where. Each step marks itself here; a watchdog thread reports a
+// step that has not moved on for over a second.
+namespace {
+std::atomic<int> g_stage{0};
+std::atomic<unsigned long long> g_stageAt{0};
+const char* StageName(int s) {
+    static const char* names[] = { "start", "message pump", "acquire frame", "wait for frame",
+        "track window", "motion estimation", "generate frame", "present generated",
+        "hold wait", "present real", "release and report", "idle report (log write)" };
+    return (s >= 0 && s <= 11) ? names[s] : "?";
+}
+}
+#define STAGE(n) do { g_stage.store(n, std::memory_order_relaxed); g_stageAt.store(GetTickCount64(), std::memory_order_relaxed); } while (0)
 
 using namespace fbv2;
 using FrameBoost::MotionEstimation::Estimator;
 using FrameBoost::Interpolation::Interpolator;
+
+// SELF-CHECK (2026-12-17, see shaders/selfcheck.hlsl). A second, separate
+// estimator and interpolator rebuild the middle of three real frames from the
+// outer two, and a compare pass measures how far that is from the real one.
+// Nothing it does reaches the screen. On only with selfcheck.on, every few
+// pairs, so its cost (two motion searches and one generated frame per check)
+// is spread thin.
+struct SelfCheck {
+    Estimator est;
+    Interpolator interp;
+    winrt::com_ptr<ID3D11Texture2D> texA, texB;
+    winrt::com_ptr<ID3D11ShaderResourceView> srvB, genSrv;
+    ID3D11Texture2D* genSrvFor = nullptr;
+    winrt::com_ptr<ID3D11ComputeShader> cs;
+    winrt::com_ptr<ID3D11Buffer> sums, cb, staging[3];
+    winrt::com_ptr<ID3D11UnorderedAccessView> sumsUav;
+    int stWrite = 0, stFilled = 0;
+    bool failed = false;
+
+    static bool CopyLike(ID3D11Device* dev, ID3D11DeviceContext* ctx, ID3D11Texture2D* src,
+                         winrt::com_ptr<ID3D11Texture2D>& dst) {
+        D3D11_TEXTURE2D_DESC d{};
+        src->GetDesc(&d);
+        if (dst) {
+            D3D11_TEXTURE2D_DESC h{};
+            dst->GetDesc(&h);
+            if (h.Width != d.Width || h.Height != d.Height || h.Format != d.Format || h.MipLevels != d.MipLevels)
+                dst = nullptr;
+        }
+        if (!dst && FAILED(dev->CreateTexture2D(&d, nullptr, dst.put()))) return false;
+        ctx->CopyResource(dst.get(), src);
+        return true;
+    }
+
+    bool Setup(ID3D11Device* dev) {
+        if (cs) return true;
+        if (failed) return false;
+        if (FAILED(dev->CreateComputeShader(g_SelfCheckCS, sizeof(g_SelfCheckCS), nullptr, cs.put()))) { failed = true; return false; }
+        D3D11_BUFFER_DESC bd{};
+        bd.ByteWidth = 64;
+        bd.Usage = D3D11_USAGE_DEFAULT;
+        bd.BindFlags = D3D11_BIND_UNORDERED_ACCESS;
+        bd.MiscFlags = D3D11_RESOURCE_MISC_BUFFER_ALLOW_RAW_VIEWS;
+        if (FAILED(dev->CreateBuffer(&bd, nullptr, sums.put()))) { failed = true; return false; }
+        D3D11_UNORDERED_ACCESS_VIEW_DESC ud{};
+        ud.Format = DXGI_FORMAT_R32_TYPELESS;
+        ud.ViewDimension = D3D11_UAV_DIMENSION_BUFFER;
+        ud.Buffer.NumElements = 16;
+        ud.Buffer.Flags = D3D11_BUFFER_UAV_FLAG_RAW;
+        if (FAILED(dev->CreateUnorderedAccessView(sums.get(), &ud, sumsUav.put()))) { failed = true; return false; }
+        D3D11_BUFFER_DESC sd{};
+        sd.ByteWidth = 64;
+        sd.Usage = D3D11_USAGE_STAGING;
+        sd.CPUAccessFlags = D3D11_CPU_ACCESS_READ;
+        for (auto& s : staging) if (FAILED(dev->CreateBuffer(&sd, nullptr, s.put()))) { failed = true; return false; }
+        D3D11_BUFFER_DESC cd{};
+        cd.ByteWidth = 16;
+        cd.Usage = D3D11_USAGE_DEFAULT;
+        cd.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
+        if (FAILED(dev->CreateBuffer(&cd, nullptr, cb.put()))) { failed = true; return false; }
+        Logger::Log("[FrameBoostV2] Self-check ON (selfcheck.on): every 6th pair, the middle of three real "
+                    "frames is rebuilt from the outer two and compared with the real one.");
+        return true;
+    }
+
+    // Before the newest frame C goes into the main estimator: keep A and B.
+    bool Capture(ID3D11Device* dev, ID3D11DeviceContext* ctx, ID3D11Texture2D* a, ID3D11Texture2D* b) {
+        if (!Setup(dev) || !a || !b) return false;
+        winrt::com_ptr<ID3D11ShaderResourceView> keep;
+        const bool okA = CopyLike(dev, ctx, a, texA);
+        ID3D11Texture2D* before = texB.get();
+        const bool okB = CopyLike(dev, ctx, b, texB);
+        if (okB && (texB.get() != before || !srvB)) {
+            srvB = nullptr;
+            D3D11_SHADER_RESOURCE_VIEW_DESC vd{};
+            D3D11_TEXTURE2D_DESC d{};
+            texB->GetDesc(&d);
+            vd.Format = d.Format;
+            vd.ViewDimension = D3D11_SRV_DIMENSION_TEXTURE2D;
+            vd.Texture2D.MipLevels = 1;
+            if (FAILED(dev->CreateShaderResourceView(texB.get(), &vd, srvB.put()))) return false;
+        }
+        return okA && okB;
+    }
+
+    // One variant: estimate A->C with its settings, build B, compare. Its five
+    // sums land at byte offset `offset` (0 = the running settings, 32 = the
+    // variant from qualB.txt).
+    bool RunVariant(ID3D11Device* dev, ID3D11DeviceContext* ctx, ID3D11Texture2D* c,
+                    int flags, UINT offset) {
+        est.ProcessFrame(dev, ctx, texA.get());
+        if (!est.ProcessFrame(dev, ctx, c)) return false;
+        D3D11_TEXTURE2D_DESC d{};
+        est.CurrFrameTexture()->GetDesc(&d);
+        interp.SetPhase(0.5f);
+        interp.SetQualityFlags(static_cast<UINT>(flags));
+        // Its own flick and scene-cut state for A->C, so those are judged too.
+        interp.SetFlickSRV(est.FlickSRV());
+        if (!interp.GenerateFrame(dev, ctx, est.PrevFrameSRV(), est.CurrFrameSRV(), est.MotionVectorSRV(),
+                                  d.Width, d.Height, DXGI_FORMAT_B8G8R8A8_UNORM, nullptr)) return false;
+        ID3D11Texture2D* gen = interp.GeneratedFrameTexture();
+        if (gen != genSrvFor) {
+            genSrv = nullptr;
+            if (FAILED(dev->CreateShaderResourceView(gen, nullptr, genSrv.put()))) return false;
+            genSrvFor = gen;
+        }
+        const UINT step = 2;
+        const UINT dims[4] = { d.Width, d.Height, step, offset };
+        ctx->UpdateSubresource(cb.get(), 0, nullptr, dims, 0, 0);
+        ID3D11ShaderResourceView* srvs[4] = { genSrv.get(), srvB.get(), est.PrevFrameSRV(), est.CurrFrameSRV() };
+        ctx->CSSetShaderResources(0, 4, srvs);
+        ID3D11UnorderedAccessView* uav = sumsUav.get();
+        ctx->CSSetUnorderedAccessViews(0, 1, &uav, nullptr);
+        ID3D11Buffer* cbs = cb.get();
+        ctx->CSSetConstantBuffers(0, 1, &cbs);
+        ctx->CSSetShader(cs.get(), nullptr, 0);
+        ctx->Dispatch((d.Width / step + 7) / 8, (d.Height / step + 7) / 8, 1);
+        ID3D11ShaderResourceView* nullSrvs[4] = {};
+        ctx->CSSetShaderResources(0, 4, nullSrvs);
+        ID3D11UnorderedAccessView* nullUav = nullptr;
+        ctx->CSSetUnorderedAccessViews(0, 1, &nullUav, nullptr);
+        return true;
+    }
+
+    // flagsB < 0: only the running settings. Otherwise both variants are
+    // judged on exactly the same three frames - the fair A/B a person
+    // switching back and forth between scenes cannot give.
+    void Run(ID3D11Device* dev, ID3D11DeviceContext* ctx, ID3D11Texture2D* c, int flagsA, int flagsB) {
+        const UINT zero[4] = { 0, 0, 0, 0 };
+        ctx->ClearUnorderedAccessViewUint(sumsUav.get(), zero);
+        if (!RunVariant(dev, ctx, c, flagsA, 0)) return;
+        if (flagsB >= 0 && !RunVariant(dev, ctx, c, flagsB, 32)) return;
+        lastFlagsA = flagsA;
+        lastFlagsB = flagsB;
+        ctx->CopyResource(staging[stWrite].get(), sums.get());
+        stWrite = (stWrite + 1) % 3;
+        if (stFilled < 3) ++stFilled;
+    }
+
+    struct Acc { double err = 0, errBlend = 0, bad = 0, badBlend = 0; int n = 0; };
+    Acc accA, accB;
+    int lastFlagsA = 0, lastFlagsB = -1;
+
+    static void Add(Acc& a, const UINT* v) {
+        if (v[4] == 0) return;
+        a.err += v[0] / 1000.0 / v[4] * 100.0;
+        a.errBlend += v[1] / 1000.0 / v[4] * 100.0;
+        a.bad += 100.0 * v[2] / v[4];
+        a.badBlend += 100.0 * v[3] / v[4];
+        ++a.n;
+    }
+
+    // Reads the oldest result without waiting for the GPU.
+    void Poll(ID3D11DeviceContext* ctx) {
+        if (stFilled < 3) return;
+        ID3D11Buffer* oldest = staging[stWrite].get();
+        D3D11_MAPPED_SUBRESOURCE m{};
+        if (FAILED(ctx->Map(oldest, 0, D3D11_MAP_READ, D3D11_MAP_FLAG_DO_NOT_WAIT, &m))) return;
+        const UINT* v = static_cast<const UINT*>(m.pData);
+        Add(accA, v);
+        if (lastFlagsB >= 0) Add(accB, v + 8);
+        ctx->Unmap(oldest, 0);
+        --stFilled;   // consumed; the slot is written again before it is read again
+    }
+
+    void ReportIfAny() {
+        if (accA.n == 0) return;
+        char line[384];
+        if (accB.n > 0) {
+            snprintf(line, sizeof(line),
+                     "[FrameBoostV2][selfcheck] %d checks | A flags %d: error %.3f%%, wrong %.3f%% | "
+                     "B flags %d: error %.3f%%, wrong %.3f%% | blend: error %.3f%%, wrong %.3f%%",
+                     accA.n, lastFlagsA, accA.err / accA.n, accA.bad / accA.n,
+                     lastFlagsB, accB.err / accB.n, accB.bad / accB.n,
+                     accA.errBlend / accA.n, accA.badBlend / accA.n);
+        } else {
+            snprintf(line, sizeof(line),
+                     "[FrameBoostV2][selfcheck] %d checks | flags %d: error %.3f%%, wrong %.3f%% | blend: error %.3f%%, wrong %.3f%%",
+                     accA.n, lastFlagsA, accA.err / accA.n, accA.bad / accA.n,
+                     accA.errBlend / accA.n, accA.badBlend / accA.n);
+        }
+        Logger::Log(line);
+        accA = Acc{};
+        accB = Acc{};
+    }
+};
 
 namespace {
 
@@ -167,7 +372,15 @@ double MonitorRefreshHz(HWND window) {
 
 // One line, with its own timestamp, appended to Logs\tuning.log. Opened and
 // closed per call: once a second is nothing, and nothing is left open.
+// Written from a short-lived thread, never on the caller's: the main log once
+// blocked the engine for 14 s on a single write (2026-12-17), and this file is
+// written once a second from the same loop.
+void AppendTuningFileNow(std::string line);
 void AppendTuningFile(const char* line) {
+    std::thread(AppendTuningFileNow, std::string(line)).detach();
+}
+void AppendTuningFileNow(std::string lineCopy) {
+    const char* line = lineCopy.c_str();
     wchar_t lad[MAX_PATH] = {};
     if (!GetEnvironmentVariableW(L"LOCALAPPDATA", lad, MAX_PATH)) return;
     const std::wstring path = std::wstring(lad) + L"\\ResetFpsBooster\\Logs\\tuning.log";
@@ -439,7 +652,16 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR lpCmdLine, int) {
     // baseline in Apex had motion estimation swinging 0.8-7.7 ms from one
     // second to the next - the same waiting behind the game, since the work
     // itself is under 1 ms. "nogpuprio" turns it off for A/B comparisons.
-    if (!HasArg(args, L"nogpuprio")) {
+    // Also %LOCALAPPDATA%\ResetFpsBooster\nogpuprio.on (2026-12-17): a browser
+    // decodes its video on the same GPU, and frames stopped arriving for whole
+    // seconds during a film - this tests whether REALTIME starves it.
+    const bool noGpuPrio = HasArg(args, L"nogpuprio") || [] {
+        wchar_t lad[MAX_PATH] = {};
+        if (!GetEnvironmentVariableW(L"LOCALAPPDATA", lad, MAX_PATH)) return false;
+        return GetFileAttributesW((std::wstring(lad) + L"\\ResetFpsBooster\\nogpuprio.on").c_str()) != INVALID_FILE_ATTRIBUTES;
+    }();
+    if (noGpuPrio) Logger::Log("[FrameBoostV2] GPU priority left at normal (nogpuprio).");
+    if (!noGpuPrio) {
         if (auto dxgiDevice = device.try_as<IDXGIDevice>()) {
             const HRESULT hr = dxgiDevice->SetGPUThreadPriority(7);
             Logger::Log(SUCCEEDED(hr) ? "[FrameBoostV2] GPU thread priority raised to 7."
@@ -692,6 +914,69 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR lpCmdLine, int) {
         } catch (...) {}
     };
 
+    // QUALITY FLAGS, LIVE (2026-12-14): %LOCALAPPDATA%\ResetFpsBooster\qual.txt
+    // holds a number, read twice a second: experiment bits for the shader (see
+    // QualityFlags in frame_interpolation.hlsl). Missing means 0, the shipped
+    // look. Each new idea is switched on alone while the game runs and judged
+    // against it; on 2026-12-14 that sorted four changes into one keeper and
+    // three that were taken out. pathmap.on beside it paints which shader
+    // path made each generated pixel (DebugTint 6).
+    std::wstring qualDir;
+    {
+        wchar_t lad[MAX_PATH] = {};
+        if (GetEnvironmentVariableW(L"LOCALAPPDATA", lad, MAX_PATH))
+            qualDir = std::wstring(lad) + L"\\ResetFpsBooster\\";
+    }
+    int qualFlags = -1;
+    // qualB.txt: a second flag set the self-check judges on the same frames
+    // as qual.txt (the running one). Missing = no comparison.
+    int qualFlagsB = -1;
+    int pathMap = 0;
+    double qualCheckAt = 0.0;
+    auto readQualityFile = [&](auto& interp) {
+        if (qualDir.empty() || NowMs() < qualCheckAt) return;
+        qualCheckAt = NowMs() + 500.0;
+        int want = 0;
+        HANDLE f = CreateFileW((qualDir + L"qual.txt").c_str(), GENERIC_READ,
+                               FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                               nullptr, OPEN_EXISTING, 0, nullptr);
+        if (f != INVALID_HANDLE_VALUE) {
+            char buf[16] = {};
+            DWORD got = 0;
+            ReadFile(f, buf, sizeof(buf) - 1, &got, nullptr);
+            CloseHandle(f);
+            want = atoi(buf);
+        }
+        if (want != qualFlags) {
+            qualFlags = want;
+            interp.SetQualityFlags(static_cast<UINT>(want));
+            Logger::Log("[FrameBoostV2][tuning] quality flags " + std::to_string(want) + " (qual.txt).");
+        }
+        {
+            int wantB = -1;
+            HANDLE fb = CreateFileW((qualDir + L"qualB.txt").c_str(), GENERIC_READ,
+                                    FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                                    nullptr, OPEN_EXISTING, 0, nullptr);
+            if (fb != INVALID_HANDLE_VALUE) {
+                char buf[16] = {};
+                DWORD got = 0;
+                ReadFile(fb, buf, sizeof(buf) - 1, &got, nullptr);
+                CloseHandle(fb);
+                if (got > 0) wantB = atoi(buf);
+            }
+            if (wantB != qualFlagsB) {
+                qualFlagsB = wantB;
+                Logger::Log("[FrameBoostV2][tuning] self-check variant B flags " + std::to_string(wantB) + " (qualB.txt).");
+            }
+        }
+        const int wantMap = GetFileAttributesW((qualDir + L"pathmap.on").c_str()) != INVALID_FILE_ATTRIBUTES ? 1 : 0;
+        if (wantMap != pathMap) {
+            pathMap = wantMap;
+            interp.SetDebugTint(wantMap ? 6u : (HasArg(args, L"showblend") ? 5u : 0u));
+            Logger::Log(std::string("[FrameBoostV2][tuning] path map ") + (wantMap ? "ON" : "OFF") + " (pathmap.on).");
+        }
+    };
+
     // THE [tuning] LINE, once a second, beside the telemetry line the app
     // parses (that one must not change). Per hold setting it answers: what
     // does the real frame cost (pipeline mean, p95), and what does the
@@ -787,6 +1072,14 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR lpCmdLine, int) {
 
     Estimator estimator;
     Interpolator interpolator;
+    SelfCheck selfCheck;
+    const bool selfCheckOn = [] {
+        wchar_t lad[MAX_PATH] = {};
+        if (!GetEnvironmentVariableW(L"LOCALAPPDATA", lad, MAX_PATH)) return false;
+        return GetFileAttributesW((std::wstring(lad) + L"\\ResetFpsBooster\\selfcheck.on").c_str()) != INVALID_FILE_ATTRIBUTES;
+    }();
+    int selfCheckCounter = 0;
+    double selfCheckReportAt = 0.0;
     // Half of the pair, always. The phase is 0.5 of the interval the pair
     // itself defines; because that interval is measured rather than assumed,
     // an uneven source moves the generated frame with it instead of leaving it
@@ -830,15 +1123,15 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR lpCmdLine, int) {
     // THE GENERATION FACTOR: 2 = one generated frame per real one (phase 0.5),
     // 3 = two (phases 1/3 and 2/3), all from the same motion field, estimated
     // once per pair. Asked for 2026-11-21 as a setting beside 2x, not instead
-    // of it. "factor 3" on the command line.
+    // of it. "factor 3", "factor 4", "factor 5" on the command line.
     //
     // Low latency stays at 2: it shows frames the moment they are ready, and
     // three frames with no spacing between them would land back to back on one
     // refresh - counted, and never seen.
-    int genFactor = static_cast<int>(std::clamp(ArgValue(args, L"factor", 2.0), 2.0, 3.0) + 0.5);
+    int genFactor = static_cast<int>(std::clamp(ArgValue(args, L"factor", 2.0), 2.0, 5.0) + 0.5);
     if (genFactor > 2 && lowLatency) {
         genFactor = 2;
-        Logger::Log("[FrameBoostV2] factor 3 ignored in low latency mode - running 2x.");
+        Logger::Log("[FrameBoostV2] factor above 2 ignored in low latency mode - running 2x.");
     }
     if (generate) Logger::Log("[FrameBoostV2] Generation factor " + std::to_string(genFactor)
                               + "x: " + std::to_string(genFactor - 1) + " generated frame(s) per real frame.");
@@ -1151,8 +1444,32 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR lpCmdLine, int) {
     // square ("das Viereck wenn ich das game minimiere oder schliesse", 2026-11-17).
     double targetCheckAt = 0.0;
 
+    // The watchdog: reports where the loop is when it has not moved on for a
+    // second, once per stall, and how long the stall lasted when it ends.
+    STAGE(0);
+    std::atomic<bool> watchdogRun{true};
+    std::thread watchdog([&watchdogRun] {
+        bool reported = false;
+        int stuckAt = 0;
+        while (watchdogRun.load()) {
+            Sleep(250);
+            const unsigned long long since = GetTickCount64() - g_stageAt.load(std::memory_order_relaxed);
+            const int s = g_stage.load(std::memory_order_relaxed);
+            if (!reported && since > 1000) {
+                reported = true;
+                stuckAt = s;
+                Logger::Log(std::string("[FrameBoostV2][watchdog] main loop stuck for ") + std::to_string(since)
+                            + " ms at: " + StageName(s));
+            } else if (reported && (since < 1000 || s != stuckAt)) {
+                reported = false;
+                Logger::Log(std::string("[FrameBoostV2][watchdog] main loop moving again (was stuck at: ")
+                            + StageName(stuckAt) + ").");
+            }
+        }
+    });
+
     while (running) {
-        presenter.PumpMessages();
+        STAGE(1); presenter.PumpMessages();
 
         // Every 50 ms the overlay is hidden or shown here as well, frames or not. A game
         // window that no longer exists ends the engine: that window does not come back,
@@ -1202,7 +1519,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR lpCmdLine, int) {
             const int n = capture.SkipToNewest();
             if (n > 0) { ++tuning.skipEvents; tuning.framesSkipped += n; lastBrakeMs = NowMs(); }
         }
-        const bool got = syntheticMode ? synthetic.Produce(context.get(), frame)
+        STAGE(2); const bool got = syntheticMode ? synthetic.Produce(context.get(), frame)
                                        : capture.Acquire(frame);
         if (!got) {
             // Nothing new. Give the core back rather than spin on it - the game
@@ -1214,7 +1531,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR lpCmdLine, int) {
             // them. The 1 ms timeout keeps the message pump and WM_QUIT going
             // when nothing arrives. `sleeppoll` restores the old wait for A/B.
             if (syntheticMode || sleepPoll || !capture.ArrivalEvent()) Sleep(1);
-            else WaitForSingleObject(capture.ArrivalEvent(), 1);
+            else { STAGE(3); WaitForSingleObject(capture.ArrivalEvent(), 1); }
             telemetry.NoteQueue(syntheticMode ? 0 : capture.QueueDepth(),
                             syntheticMode ? 0 : static_cast<int>(capture.Overflows()));
             if (!syntheticMode)
@@ -1223,7 +1540,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR lpCmdLine, int) {
                                       capture.FingerprintCount()
                                           ? capture.FingerprintMsSum() / capture.FingerprintCount()
                                           : 0.0);
-            if (telemetry.ReportIfDue()) {
+            STAGE(11); if (telemetry.ReportIfDue()) {
             pairInvalidLogged = 0;
             if (!syntheticMode) capture.ResetCounters();
                 const std::string tr = capture.TakeTrace();
@@ -1277,12 +1594,26 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR lpCmdLine, int) {
             continue;
         }
 
-        presenter.TrackTarget();
+        STAGE(4); presenter.TrackTarget();
         presenter.Resize(frame.width, frame.height);
 
         // Push B into the estimator. It keeps prev/curr itself, so frames must
         // be fed strictly in order - which is exactly what the ring hands over.
-        const bool haveMotion = feedEstimator(frame.texture);
+        // Self-check: keep A and B before C goes in (see struct SelfCheck).
+        bool selfCheckNow = false;
+        if (selfCheckOn && generate && !syntheticMode && havePrev && ++selfCheckCounter >= 6) {
+            selfCheckCounter = 0;
+            selfCheckNow = selfCheck.Capture(device.get(), context.get(),
+                                             estimator.PrevFrameTexture(), estimator.CurrFrameTexture());
+        }
+        STAGE(5); const bool haveMotion = feedEstimator(frame.texture);
+        if (selfCheckNow && haveMotion)
+            selfCheck.Run(device.get(), context.get(), estimator.CurrFrameTexture(),
+                          qualFlags > 0 ? qualFlags : 0, qualFlagsB);
+        if (selfCheckOn) {
+            selfCheck.Poll(context.get());
+            if (NowMs() >= selfCheckReportAt) { selfCheckReportAt = NowMs() + 1000.0; selfCheck.ReportIfAny(); }
+        }
         if (haveMotion && generate) {
             float fl[4];
             if (estimator.LastFlick(fl)) {
@@ -1365,7 +1696,9 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR lpCmdLine, int) {
         // The spacing between consecutive presents of one source interval:
         // half an interval at 2x, a third at 3x (with the default hold of 0.5;
         // the hold fraction scales it the same way at both factors).
-        if (generate) readHoldFile();
+        if (generate) {
+            readHoldFile(); readQualityFile(interpolator);
+        }
         const double stepFraction = holdFraction * 2.0 / genFactor;
 
         if (pairUsable && generate && !predictMode) for (int k = 1; k < genFactor; ++k) {
@@ -1386,7 +1719,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR lpCmdLine, int) {
             interpolator.SetPhase(phase);
             pt = Presenter::PresentTiming{};
             genStartMs = NowMs();
-            if (interpolator.GenerateFrame(device.get(), context.get(),
+            STAGE(6); if (interpolator.GenerateFrame(device.get(), context.get(),
                                            estimator.PrevFrameSRV(),
                                            estimator.CurrFrameSRV(),
                                            estimator.MotionVectorSRV(),
@@ -1426,7 +1759,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR lpCmdLine, int) {
                         shownG = b;
                 }
                 snapRecord(shownG, true);
-                const bool okG = presenter.Present(context.get(), shownG, &pt,
+                STAGE(7); const bool okG = presenter.Present(context.get(), shownG, &pt,
                                                   markFrames ? Presenter::Marker::Generated
                                                              : Presenter::Marker::None);
                 presentReturnMs = NowMs();
@@ -1503,7 +1836,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR lpCmdLine, int) {
         if (pairUsable && generate && !predictMode && stepFraction > 0.0 && !behind) {
             const double holdFrom = NowMs();
             holdRequestedMs = (cadenceMs > 0.0 ? cadenceMs : pairIntervalMs) * stepFraction;
-            WaitUntil(holdFrom + holdRequestedMs, timer);
+            STAGE(8); WaitUntil(holdFrom + holdRequestedMs, timer);
             holdWaitMs = NowMs() - holdFrom;
             tuning.holdWaitSum += holdWaitMs; ++tuning.holdCount;
         }
@@ -1542,7 +1875,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR lpCmdLine, int) {
             }
         }
         snapRecord(shownN, false);
-        const bool okN = presenter.Present(context.get(), shownN, &pt,
+        STAGE(9); const bool okN = presenter.Present(context.get(), shownN, &pt,
                                           markFrames ? Presenter::Marker::Native
                                                      : Presenter::Marker::None);
         presentReturnMs = NowMs();
@@ -1672,7 +2005,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR lpCmdLine, int) {
             interpolator.SetExtrapolateAhead(0.0f);
         }
 
-        if (!syntheticMode) capture.Release(frame);
+        STAGE(10); if (!syntheticMode) capture.Release(frame);
 
         // ONLY PUBLISHED FRAMES ADVANCE THE CADENCE. A frame the ring never
         // handed over never reaches this line, so no QPC delta is ever taken
@@ -1703,10 +2036,13 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR lpCmdLine, int) {
         }
     }
 
+    watchdogRun.store(false);
+    if (watchdog.joinable()) watchdog.join();
     Logger::Log("[FrameBoostV2] Shutting down.");
     if (!syntheticMode) capture.Stop();
     if (!measureOnly) presenter.Destroy();
     if (timer) CloseHandle(timer);
+    Logger::Flush(500);
     if (onlyOne) { ReleaseMutex(onlyOne); CloseHandle(onlyOne); }
     timeEndPeriod(1);
     return 0;

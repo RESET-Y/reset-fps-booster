@@ -153,7 +153,7 @@ bool Interpolator::EnsureResources(ID3D11Device* device, UINT width, UINT height
     };
     ParamsCB params{ m_width, m_height, MotionEstimation::Estimator::BlockSizePixels(), m_debugTint,
                      m_phaseT, m_extrapolateAhead, m_qualityRelief, m_motionCutoff,
-                     m_statusFlags, m_interpScale, m_warpFilter, 0u };
+                     m_statusFlags, m_interpScale, m_warpFilter, m_qualityFlags };
     m_debugTintInBuffer = m_debugTint;
     m_phaseTInBuffer = m_phaseT;
     m_statusFlagsInBuffer = m_statusFlags;
@@ -218,7 +218,8 @@ bool Interpolator::GenerateFrame(ID3D11Device* device, ID3D11DeviceContext* cont
             || m_motionCutoff != m_motionCutoffInBuffer
             || m_statusFlags != m_statusFlagsInBuffer
             || m_interpScale != m_interpScaleInBuffer
-            || m_warpFilter != m_warpFilterInBuffer) && m_paramsCB) {
+            || m_warpFilter != m_warpFilterInBuffer
+            || m_qualityFlags != m_qualityFlagsInBuffer) && m_paramsCB) {
         // Same layout as at creation - see the comment there.
     struct ParamsCB {
         UINT width, height, blockSize, debugTint;                      // b0
@@ -227,7 +228,7 @@ bool Interpolator::GenerateFrame(ID3D11Device* device, ID3D11DeviceContext* cont
     };
         ParamsCB params{ m_width, m_height, MotionEstimation::Estimator::BlockSizePixels(), m_debugTint,
                      m_phaseT, m_extrapolateAhead, m_qualityRelief, m_motionCutoff,
-                     m_statusFlags, m_interpScale, m_warpFilter, 0u };
+                     m_statusFlags, m_interpScale, m_warpFilter, m_qualityFlags };
         context->UpdateSubresource(m_paramsCB, 0, nullptr, &params, 0, 0);
         m_debugTintInBuffer = m_debugTint;
         m_phaseTInBuffer = m_phaseT;
@@ -237,6 +238,7 @@ bool Interpolator::GenerateFrame(ID3D11Device* device, ID3D11DeviceContext* cont
         m_statusFlagsInBuffer = m_statusFlags;
         m_interpScaleInBuffer = m_interpScale;
         m_warpFilterInBuffer = m_warpFilter;
+        m_qualityFlagsInBuffer = m_qualityFlags;
     }
 
     QuerySet& q = m_queries[m_queryWriteIndex];

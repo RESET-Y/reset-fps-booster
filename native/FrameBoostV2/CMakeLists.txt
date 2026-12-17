@@ -66,8 +66,17 @@ add_custom_command(
     DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/shaders/motion_blur.hlsl"
     COMMENT "Compiling motion_blur.hlsl")
 
+add_custom_command(
+    OUTPUT "${GEN_DIR}/selfcheck_cs.h"
+    COMMAND "${FXC_EXE}" /nologo /T cs_5_0 /E CSMain
+            /Fh "${GEN_DIR}/selfcheck_cs.h" /Vn g_SelfCheckCS
+            "${CMAKE_CURRENT_SOURCE_DIR}/shaders/selfcheck.hlsl"
+    DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/shaders/selfcheck.hlsl"
+    COMMENT "Compiling selfcheck.hlsl")
+
 add_custom_target(CompileV2Shaders DEPENDS
     "${GEN_DIR}/motion_blur_cs.h"
+    "${GEN_DIR}/selfcheck_cs.h"
     "${GEN_DIR}/motion_estimation_cs.h"
     "${GEN_DIR}/motion_estimation_coarse_cs.h"
     "${GEN_DIR}/motion_estimation_coarsest_cs.h"
