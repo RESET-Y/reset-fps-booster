@@ -481,6 +481,7 @@
     <sys:String x:Key="FB.Stopped" xml:space="preserve">FrameBoost stopped on its own (it hit a failsafe exit). Nothing was left running.</sys:String>
     <sys:String x:Key="Set.UpdNoInstaller" xml:space="preserve">Version {0} is available (you have {1}), but this release has no installer (.exe) attached.</sys:String>
     <sys:String x:Key="Set.UpdAvailable" xml:space="preserve">Version {0} is available (you have {1}).</sys:String>
+    <sys:String x:Key="Set.UpdEarlyAccess" xml:space="preserve">Early access (Ultimate): this version is out for Ultimate a week before everyone else. Tell us in Discord if something is off.</sys:String>
     <sys:String x:Key="Set.UpdUpToDate" xml:space="preserve">You're up to date (version {0}).</sys:String>
     <sys:String x:Key="Set.UpdNoAsset" xml:space="preserve">This release has no downloadable installer attached.</sys:String>
     <sys:String x:Key="Set.UpdDownloaded" xml:space="preserve">Download complete. Click &quot;Install &amp; Restart&quot; to finish.</sys:String>

@@ -7,9 +7,12 @@ name: Announce a new release on Discord
 # Test run without publishing anything new: Actions > this workflow > Run
 # workflow, enter a tag such as v1.4.2-beta. It posts that release again.
 
+# "released", not "published": an early-access pre-release (Ultimate, a week
+# ahead) is not announced; it is announced when it is made a normal release,
+# which fires "released" - as does publishing a normal release directly.
 on:
   release:
-    types: [published]
+    types: [released]
   workflow_dispatch:
     inputs:
       tag:

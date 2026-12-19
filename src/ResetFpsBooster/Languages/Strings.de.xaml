@@ -481,6 +481,7 @@
     <sys:String x:Key="FB.Stopped" xml:space="preserve">FrameBoost hat sich selbst beendet (Sicherheitsabschaltung). Es läuft nichts mehr im Hintergrund.</sys:String>
     <sys:String x:Key="Set.UpdNoInstaller" xml:space="preserve">Version {0} ist verfügbar (du hast {1}), aber diesem Release hängt kein Installer (.exe) an.</sys:String>
     <sys:String x:Key="Set.UpdAvailable" xml:space="preserve">Version {0} ist verfügbar (du hast {1}).</sys:String>
+    <sys:String x:Key="Set.UpdEarlyAccess" xml:space="preserve">Früher Zugriff (Ultimate): Diese Version gibt es für Ultimate eine Woche vor allen anderen. Sag uns im Discord Bescheid, wenn etwas nicht passt.</sys:String>
     <sys:String x:Key="Set.UpdUpToDate" xml:space="preserve">Du bist auf dem neuesten Stand (Version {0}).</sys:String>
     <sys:String x:Key="Set.UpdNoAsset" xml:space="preserve">Diesem Release hängt kein Installer an.</sys:String>
     <sys:String x:Key="Set.UpdDownloaded" xml:space="preserve">Download fertig. Klick auf „Installieren &amp; neu starten“, um abzuschließen.</sys:String>

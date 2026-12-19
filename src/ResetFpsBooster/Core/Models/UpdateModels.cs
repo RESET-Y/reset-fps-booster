@@ -9,6 +9,9 @@ public sealed class UpdateCheckResult
     public string? DownloadUrl { get; set; }
     public string? ReleaseNotes { get; set; }
     public string? ErrorMessage { get; set; }
+
+    /// <summary>The offered version is an early-access pre-release (Ultimate).</summary>
+    public bool IsEarlyAccess { get; set; }
 }
 
 public sealed class UpdateDownloadProgress

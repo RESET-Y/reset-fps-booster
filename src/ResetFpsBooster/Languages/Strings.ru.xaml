@@ -481,6 +481,7 @@
     <sys:String x:Key="FB.Stopped" xml:space="preserve">FrameBoost остановился сам (сработала защитная остановка). Ничего не осталось запущенным.</sys:String>
     <sys:String x:Key="Set.UpdNoInstaller" xml:space="preserve">Доступна версия {0} (у вас {1}), но к релизу не приложен установщик (.exe).</sys:String>
     <sys:String x:Key="Set.UpdAvailable" xml:space="preserve">Доступна версия {0} (у вас {1}).</sys:String>
+    <sys:String x:Key="Set.UpdEarlyAccess" xml:space="preserve">Ранний доступ (Ultimate): эта версия выходит для Ultimate на неделю раньше остальных. Если что-то не так, напишите нам в Discord.</sys:String>
     <sys:String x:Key="Set.UpdUpToDate" xml:space="preserve">У вас последняя версия ({0}).</sys:String>
     <sys:String x:Key="Set.UpdNoAsset" xml:space="preserve">К этому релизу не приложен установщик.</sys:String>
     <sys:String x:Key="Set.UpdDownloaded" xml:space="preserve">Загрузка завершена. Нажмите «Установить и перезапустить», чтобы закончить.</sys:String>

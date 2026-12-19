@@ -72,6 +72,8 @@ public sealed class AppServices
         SystemRestore = new SystemRestoreService();
         Update = new UpdateService(Settings);
         Auth = new AuthService();
+        // Early access (Ultimate): pre-releases are offered to Ultimate only.
+        ((UpdateService)Update).EarlyAccessCheck = async () => (await Auth.PlanStatusAsync()).IsUltimate;
         Crosshair = new CrosshairService();
         FrameBoostBeta = new FrameBoostBetaService();
         Picture = new PictureService(Settings);

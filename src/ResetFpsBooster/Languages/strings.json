@@ -2395,6 +2395,11 @@
     "de": "Version {0} ist verfügbar (du hast {1}).",
     "ru": "Доступна версия {0} (у вас {1})."
   },
+  "Set.UpdEarlyAccess": {
+    "en": "Early access (Ultimate): this version is out for Ultimate a week before everyone else. Tell us in Discord if something is off.",
+    "de": "Früher Zugriff (Ultimate): Diese Version gibt es für Ultimate eine Woche vor allen anderen. Sag uns im Discord Bescheid, wenn etwas nicht passt.",
+    "ru": "Ранний доступ (Ultimate): эта версия выходит для Ultimate на неделю раньше остальных. Если что-то не так, напишите нам в Discord."
+  },
   "Set.UpdUpToDate": {
     "en": "You're up to date (version {0}).",
     "de": "Du bist auf dem neuesten Stand (Version {0}).",

@@ -23,6 +23,16 @@ public sealed class UpdateService : IUpdateService
 
     public UpdateCheckResult? LastResult { get; private set; }
 
+    /// <summary>
+    /// EARLY ACCESS (Ultimate, 2026-12-20). Answers whether this user may get
+    /// pre-releases. Set once the account service exists; null = never.
+    ///
+    /// An early version is a GitHub release marked "pre-release". Everyone
+    /// else keeps asking releases/latest, which never returns one, so they get
+    /// it only once it is published as a normal release a week later.
+    /// </summary>
+    public Func<Task<bool>>? EarlyAccessCheck { get; set; }
+
     public UpdateService(ISettingsService settingsService)
     {
         _settingsService = settingsService;
@@ -51,6 +61,9 @@ public sealed class UpdateService : IUpdateService
 
         try
         {
+            var early = await TryEarlyAccessAsync(repository, ct);
+            if (early is not null) return early;
+
             using var response = await Http.GetAsync($"https://api.github.com/repos/{repository}/releases/latest", ct);
 
             if (!response.IsSuccessStatusCode)
@@ -63,8 +76,51 @@ public sealed class UpdateService : IUpdateService
 
             await using var stream = await response.Content.ReadAsStreamAsync(ct);
             using var doc = await JsonDocument.ParseAsync(stream, cancellationToken: ct);
-            var root = doc.RootElement;
+            return FromRelease(doc.RootElement, earlyAccess: false);
+        }
+        catch (TaskCanceledException)
+        {
+            return new UpdateCheckResult { Success = false, CurrentVersion = CurrentVersion, ErrorMessage = "The update check timed out." };
+        }
+        catch (HttpRequestException ex)
+        {
+            return new UpdateCheckResult { Success = false, CurrentVersion = CurrentVersion, ErrorMessage = $"Could not reach GitHub: {ex.Message}" };
+        }
+        catch (Exception ex)
+        {
+            return new UpdateCheckResult { Success = false, CurrentVersion = CurrentVersion, ErrorMessage = $"Unexpected error while checking for updates: {ex.Message}" };
+        }
+    }
 
+    // Ultimate only: the newest pre-release, if it is newer than this version.
+    // Null means "no early version for this user" and the normal check runs;
+    // any trouble here also falls back to it.
+    private async Task<UpdateCheckResult?> TryEarlyAccessAsync(string repository, CancellationToken ct)
+    {
+        if (EarlyAccessCheck is null) return null;
+        try
+        {
+            if (!await EarlyAccessCheck()) return null;
+            using var response = await Http.GetAsync($"https://api.github.com/repos/{repository}/releases?per_page=10", ct);
+            if (!response.IsSuccessStatusCode) return null;
+            await using var stream = await response.Content.ReadAsStreamAsync(ct);
+            using var doc = await JsonDocument.ParseAsync(stream, cancellationToken: ct);
+            foreach (var release in doc.RootElement.EnumerateArray())
+            {
+                if (release.TryGetProperty("draft", out var d) && d.GetBoolean()) continue;
+                if (!(release.TryGetProperty("prerelease", out var p) && p.GetBoolean())) continue;
+                var result = FromRelease(release, earlyAccess: true);
+                return result.Success && result.IsUpdateAvailable ? result : null;
+            }
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+        catch { /* the normal check decides */ }
+        return null;
+    }
+
+    private UpdateCheckResult FromRelease(JsonElement root, bool earlyAccess)
+    {
+        {
             var tagName = root.TryGetProperty("tag_name", out var tag) ? tag.GetString() : null;
             var body = root.TryGetProperty("body", out var b) ? b.GetString() : null;
 
@@ -86,7 +142,7 @@ public sealed class UpdateService : IUpdateService
             }
 
             var latestVersion = tagName.TrimStart('v', 'V');
-            var isNewer = TryCompareVersions(latestVersion, CurrentVersion, out var comparison) && comparison > 0;
+            var isNewer = IsNewer(latestVersion, CurrentVersion);
 
             _settingsService.Current.LastUpdateCheckUtc = DateTime.UtcNow;
             _settingsService.Save();
@@ -98,21 +154,21 @@ public sealed class UpdateService : IUpdateService
                 CurrentVersion = CurrentVersion,
                 LatestVersion = latestVersion,
                 DownloadUrl = downloadUrl,
-                ReleaseNotes = body
+                // Said where every update is shown (pop-up and Settings): this one is early.
+                ReleaseNotes = earlyAccess ? Core.Localization.Loc.T("Set.UpdEarlyAccess") + (string.IsNullOrWhiteSpace(body) ? "" : "\n\n" + body) : body,
+                IsEarlyAccess = earlyAccess
             };
         }
-        catch (TaskCanceledException)
-        {
-            return new UpdateCheckResult { Success = false, CurrentVersion = CurrentVersion, ErrorMessage = "The update check timed out." };
-        }
-        catch (HttpRequestException ex)
-        {
-            return new UpdateCheckResult { Success = false, CurrentVersion = CurrentVersion, ErrorMessage = $"Could not reach GitHub: {ex.Message}" };
-        }
-        catch (Exception ex)
-        {
-            return new UpdateCheckResult { Success = false, CurrentVersion = CurrentVersion, ErrorMessage = $"Unexpected error while checking for updates: {ex.Message}" };
-        }
+    }
+
+    // Numeric versions decide. On a tie, a plain version beats one with a
+    // suffix: someone on the early 1.6.0-early is offered the normal 1.6.0.
+    private static bool IsNewer(string latest, string current)
+    {
+        if (!TryCompareVersions(latest, current, out var comparison)) return false;
+        if (comparison != 0) return comparison > 0;
+        static bool Suffixed(string v) => v.SkipWhile(c => char.IsDigit(c) || c == '.').Any();
+        return Suffixed(current) && !Suffixed(latest);
     }
 
     public async Task<string> DownloadUpdateAsync(string downloadUrl, IProgress<UpdateDownloadProgress>? progress, CancellationToken ct = default)
