@@ -1679,10 +1679,17 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR lpCmdLine, int) {
         // backlog that set the brake off.
         if (autoMode && generate && cadenceMs > 0.0) {
             const double sourceFps = 1000.0 / cadenceMs;
-            int want = static_cast<int>(std::lround(autoTargetFps / sourceFps));
+            const double ideal = autoTargetFps / sourceFps;
+            int want = static_cast<int>(std::lround(ideal));
             want = std::clamp(want, 1, lowLatency ? 2 : 10);
             const bool braking = NowMs() - lastBrakeMs < 1000.0;
-            if (want == genFactor || (braking && want > genFactor)) {
+            // A STEP AWAY ONLY WHEN IT IS CLEARLY BETTER (2026-12-19). A film
+            // in a browser measured 25 to 34 FPS and Auto went 5x, 6x, 5x, 6x
+            // every few seconds - each switch a visible hitch. The ideal factor
+            // has to sit 0.9 of a step away from the current one before it
+            // changes, so a source wobbling across a boundary keeps its mode.
+            const bool clearlyBetter = std::abs(ideal - genFactor) >= 0.9;
+            if (want == genFactor || !clearlyBetter || (braking && want > genFactor)) {
                 autoCandidate = 0;
             } else if (want != autoCandidate) {
                 autoCandidate = want;
