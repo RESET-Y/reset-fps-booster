@@ -18,16 +18,37 @@ constexpr wchar_t kClassName[] = L"ResetFrameBoostV2Overlay";
 // directly BELOW the crosshair window (SetWindowPos with the crosshair as
 // insert-after) instead of to the top of the topmost band. Found by title
 // every half second; without a crosshair it is plain HWND_TOPMOST as before.
+//
+// THE LIVE DISPLAY TOO (2026-12-19). The app's "RESET FrameBoost Live" label
+// (Ultimate) is the same kind of window and was covered the same way - seen
+// only while the game was NOT in front, i.e. while this overlay was hidden.
+// With both present the presenter goes below whichever of the two is LOWER in
+// the z-order, so it sits under both; the app re-raises each of them itself.
+bool IsAbove(HWND upper, HWND lower) {
+    // Walk down from upper; bounded so a long window list costs little.
+    HWND h = upper;
+    for (int i = 0; i < 64 && h; ++i) {
+        h = GetWindow(h, GW_HWNDNEXT);
+        if (h == lower) return true;
+    }
+    return false;
+}
+
 HWND ZAboveCrosshairOrTopmost() {
-    static HWND crosshair = nullptr;
+    static HWND crosshair = nullptr, live = nullptr;
     static ULONGLONG nextLookup = 0;
     const ULONGLONG now = GetTickCount64();
-    if (now >= nextLookup || !crosshair || !IsWindow(crosshair)) {
+    if (now >= nextLookup || (crosshair && !IsWindow(crosshair)) || (live && !IsWindow(live))) {
         nextLookup = now + 500;
         crosshair = FindWindowW(nullptr, L"RESET Crosshair");
         if (crosshair && !IsWindowVisible(crosshair)) crosshair = nullptr;
+        live = FindWindowW(nullptr, L"RESET FrameBoost Live");
+        if (live && !IsWindowVisible(live)) live = nullptr;
     }
-    return crosshair ? crosshair : HWND_TOPMOST;
+    if (crosshair && live) return IsAbove(crosshair, live) ? live : crosshair;
+    if (crosshair) return crosshair;
+    if (live) return live;
+    return HWND_TOPMOST;
 }
 
 LRESULT CALLBACK OverlayProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
