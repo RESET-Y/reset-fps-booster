@@ -25,7 +25,11 @@ window.RFB = (function () {
   const CONFIRMED = location.origin + "/konto.html";
   const LINKS = {
     monthly: "https://buy.stripe.com/aFa7sL3O0cn96DX4MA8og00",
-    lifetime: "https://buy.stripe.com/6oUdR95W872P2nHena8og01"
+    lifetime: "https://buy.stripe.com/6oUdR95W872P2nHena8og01",
+    // Ultimate (since 1.6.0). The upgrade link (15 €, Premium Lifetime owners)
+    // is offered in the app only, where the account's plan is known.
+    "ultimate-monthly": "https://buy.stripe.com/dRmeVd0BO3QDfat0wk8og02",
+    "ultimate-lifetime": "https://buy.stripe.com/dRm28r5W872Pgex5QE8og03"
   };
 
   const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };

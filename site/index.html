@@ -501,13 +501,14 @@ ul.ticks li::before { content: ""; position: absolute; left: 0; top: 11px; width
 .plan.featured::before { content: ""; position: absolute; right: -1px; top: -1px; width: 96px; height: 8px; background: var(--hatch); }
 .plan .price { font: 900 italic clamp(58px, 5vw, 76px)/1 var(--display); margin: 22px 0 4px; letter-spacing: -.01em; }
 .plan .price small { font-size: 18px; color: var(--text-3); letter-spacing: 0; }
-.plan ul { list-style: none; padding: 0; margin: 20px 0 30px; display: grid; gap: 9px; flex: 1; }
+.plan ul { list-style: none; padding: 0; margin: 20px 0 30px; display: grid; gap: 9px; flex: 1; align-content: start; }
 .plan li { color: var(--text-2); font-size: 15px; padding-left: 22px; position: relative; }
 .plan li::before { content: ""; position: absolute; left: 0; top: 10px; width: 10px; height: 3px; background: var(--accent); transform: skewX(var(--skew)); }
 .acct { margin: 0 0 22px; font-size: 15px; color: var(--text-2); }
 .acct a { color: var(--accent-bright); }
 .acct b { color: var(--text); font-weight: 600; }
 .acct .offer { display: block; margin-bottom: 8px; padding: 10px 14px; border-left: 2px solid var(--success); background: var(--surface); color: var(--text); }
+.plans-ult { margin-top: 28px; }
 .plans-note { margin-top: 26px; font-size: 14px; color: var(--text-3); max-width: 90ch; }
 .plans-note a { color: var(--accent-bright); }
 
@@ -1073,19 +1074,21 @@ html { scrollbar-color: var(--accent) #0a0808; scrollbar-width: thin; }
     <div class="hs-stage">
       <div class="wrap hs-head">
         <div class="head rv">
-          <div class="eyebrow">Version 1.5.3</div>
-          <h2 class="wipe">Three times <span class="accent">the frames.</span></h2>
-          <p>FrameBoost 3x builds two frames between every two real ones, holds together in fast turns and stays clean in flicks. Plus a new Picture page for colour and contrast.</p>
+          <div class="eyebrow">Version 1.6.0</div>
+          <h2 class="wipe">Set it once. <span class="accent">It runs by itself.</span></h2>
+          <p>Ultimate is new: FrameBoost picks its own mode, goes up to 10x and starts per game on its own, with the picture colour and crosshair you saved for that game. Plus a fix for every FrameBoost user.</p>
         </div>
-        <p class="hs-more"><a href="https://github.com/RESET-Y/reset-fps-booster/releases/tag/v1.5.3">Read the full release notes</a></p>
+        <p class="hs-more"><a href="https://github.com/RESET-Y/reset-fps-booster/releases/tag/v1.6.0">Read the full release notes</a></p>
       </div>
       <div class="hs-track">
-        <article class="card rv"><div class="tags"><span class="tag red"><span>Premium</span></span></div><h3>FrameBoost 3x</h3><p>Two generated frames between every two real ones. Cap at 48 on a 144 Hz screen and it shows 144. Measured in War Thunder: 75 in, 225 out.</p><svg class="hs-art" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="7" aria-hidden="true"><text x="100" y="150" text-anchor="middle" font-family="Saira Condensed, Arial Narrow, sans-serif" font-weight="900" font-style="italic" font-size="150" fill="none" stroke-width="4">3x</text></svg></article>
-        <article class="card rv"><div class="tags"><span class="tag red"><span>Premium</span></span></div><h3>Fast turns hold</h3><p>The motion search reaches twice as far: 480 px per frame instead of 240. Fast camera turns no longer come apart into blocks.</p><svg class="hs-art" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="7" aria-hidden="true"><path d="M20 100h160M140 60l40 40-40 40"/><path d="M20 60h70M20 140h70" stroke-width="4"/></svg></article>
-        <article class="card rv"><div class="tags"><span class="tag red"><span>Premium</span></span></div><h3>Flick guard</h3><p>A flick moves the picture further than any in-between frame can follow. FrameBoost recognises it and shows the real frame instead of blocks.</p><svg class="hs-art" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="7" aria-hidden="true"><circle cx="100" cy="100" r="64"/><path d="M100 100L176 40" stroke-width="10"/><circle cx="100" cy="100" r="9" fill="currentColor" stroke="none"/></svg></article>
-        <article class="card rv"><div class="tags"><span class="tag red"><span>Premium</span></span></div><h3>HUD stays put</h3><p>Ammo counter and ability icons no longer leave copies in the scene behind them when you turn.</p><svg class="hs-art" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="7" aria-hidden="true"><rect x="24" y="120" width="152" height="50"/><path d="M44 145h40M110 145h46" stroke-width="10"/><path d="M24 40h152" stroke-dasharray="10 12"/></svg></article>
-        <article class="card rv"><div class="tags"><span class="tag"><span>App</span></span></div><h3>Picture</h3><p>Saturation, brightness and contrast with presets and your own. Pauses on its own when a game from your library starts.</p><svg class="hs-art" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="7" aria-hidden="true"><path d="M20 170L180 30"/><rect x="20" y="30" width="160" height="140"/><path d="M20 170h160V30z" fill="currentColor" stroke="none" opacity=".35"/></svg></article>
-        <article class="card rv"><div class="tags"><span class="tag red"><span>Premium</span></span></div><h3>0.05 ms pickup</h3><p>A new game frame wakes FrameBoost the moment it arrives. It used to wait for the next check, up to 2.3 ms later.</p><svg class="hs-art" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="7" aria-hidden="true"><circle cx="100" cy="110" r="66"/><path d="M100 110V62M100 28v16M84 28h32" stroke-width="10"/></svg></article>
+        <article class="card rv"><div class="tags"><span class="tag red"><span>Ultimate</span></span></div><h3>FrameBoost Auto</h3><p>Set a target, say 144. FrameBoost reads the game's frame rate and picks the mode that fits, changing only when another step is clearly better. Seen on a film: 25 to 34 FPS in, Auto chose 5x and 6x.</p><svg class="hs-art" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="7" aria-hidden="true"><path d="M30 150a70 70 0 1 1 140 0" /><path d="M100 150L146 84" stroke-width="10"/></svg></article>
+        <article class="card rv"><div class="tags"><span class="tag red"><span>Ultimate</span></span></div><h3>Up to 10x</h3><p>Fixed modes from 2x to 10x. The higher ones are made for 240 and 360 Hz screens; the fewer real frames, the more each in-between frame has to guess.</p><svg class="hs-art" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="7" aria-hidden="true"><text x="100" y="140" text-anchor="middle" font-family="Saira Condensed, Arial Narrow, sans-serif" font-weight="900" font-style="italic" font-size="110" fill="none" stroke-width="4">10x</text></svg></article>
+        <article class="card rv"><div class="tags"><span class="tag red"><span>Ultimate</span></span></div><h3>Per game, by itself</h3><p>Save the mode for a game. When that game comes to the front, FrameBoost starts on its own and stops when you close it. Stop it by hand and it stays off.</p><svg class="hs-art" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="7" aria-hidden="true"><rect x="30" y="40" width="140" height="100"/><path d="M80 170h40M100 140v30" /><path d="M86 70l40 20-40 20z" fill="currentColor" stroke="none"/></svg></article>
+        <article class="card rv"><div class="tags"><span class="tag red"><span>Ultimate</span></span></div><h3>Live display</h3><p>A small corner in the game shows game FPS, screen FPS, mode and delay, from the numbers the engine logs anyway. It stays out of recordings and streams.</p><svg class="hs-art" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="7" aria-hidden="true"><rect x="24" y="30" width="96" height="44"/><path d="M38 52h68" stroke-width="10"/><path d="M24 110h152v60H24z" stroke-dasharray="10 12"/></svg></article>
+        <article class="card rv"><div class="tags"><span class="tag red"><span>Ultimate</span></span></div><h3>Colour and crosshair per game</h3><p>Each game gets its own saturation, brightness and contrast, and its own crosshair. Both switch in when the game runs and back when it ends.</p><svg class="hs-art" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="7" aria-hidden="true"><circle cx="100" cy="100" r="64"/><path d="M100 20v40M100 140v40M20 100h40M140 100h40" stroke-width="10"/></svg></article>
+        <article class="card rv"><div class="tags"><span class="tag red"><span>Ultimate</span></span></div><h3>Crosshair Pro</h3><p>Four new shapes: X cross, square, chevron and cross with circle. Try them in the preview; on screen with Ultimate.</p><svg class="hs-art" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="7" aria-hidden="true"><path d="M50 50l40 40M150 50l-40 40M50 150l40-40M150 150l-40-40" stroke-width="10"/></svg></article>
+        <article class="card rv"><div class="tags"><span class="tag red"><span>Ultimate</span></span></div><h3>Early access</h3><p>New versions reach Ultimate a week before everyone else, straight through the update check in the app.</p><svg class="hs-art" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="7" aria-hidden="true"><path d="M100 170V40M60 80l40-40 40 40" stroke-width="10"/></svg></article>
+        <article class="card rv"><div class="tags"><span class="tag red"><span>Premium</span></span></div><h3>No more stalls</h3><p>FrameBoost no longer waits for the disk when it writes its log. Measured: a log write took up to 12 seconds on a busy drive, and the picture kept running.</p><svg class="hs-art" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="7" aria-hidden="true"><path d="M20 100h40l20-50 30 100 20-50h50" stroke-width="8"/></svg></article>
       </div>
       <div class="wrap"><div class="hs-prog" aria-hidden="true"><i></i></div></div>
     </div>
@@ -1264,7 +1267,7 @@ html { scrollbar-color: var(--accent) #0a0808; scrollbar-width: thin; }
             <p>One generated frame between every two real ones, at full resolution. The cleanest in-between frames.</p>
           </div>
           <div class="card mode tri rv">
-            <div class="tags"><span class="tag red"><span>3x</span></span><span class="risk">New</span></div>
+            <div class="tags"><span class="tag red"><span>3x</span></span><span class="risk">Ultimate</span></div>
             <div class="num">48 <span class="accent">//</span> 144</div>
             <p>Two generated frames between every two real ones. The smoothest picture, a few milliseconds more delay than 2x.</p>
           </div>
@@ -1407,9 +1410,9 @@ html { scrollbar-color: var(--accent) #0a0808; scrollbar-width: thin; }
   <section id="premium">
     <div class="wrap">
       <div class="head rv">
-        <div class="eyebrow">Premium</div>
+        <div class="eyebrow">Premium &amp; Ultimate</div>
         <h2 class="wipe">The optimizer is free. <span class="accent">FrameBoost is Premium.</span></h2>
-        <p>Premium unlocks RESET FrameBoost on your RESET account. Signed in on this site or in the app, a purchase lands straight on your account. Without signing in you get a code right after paying, which you redeem in the app. Payment runs through Stripe.</p>
+        <p>Premium unlocks RESET FrameBoost 2x on your RESET account. Ultimate adds Auto, 3x to 10x and everything that runs by itself per game. Signed in on this site or in the app, a purchase lands straight on your account. Without signing in you get a code right after paying, which you redeem in the app. Payment runs through Stripe.</p>
       </div>
       <p class="acct dyn" id="acctBar"></p>
       <div class="plans">
@@ -1431,7 +1434,7 @@ html { scrollbar-color: var(--accent) #0a0808; scrollbar-width: thin; }
           <div class="price">19,99 € <small>once</small></div>
           <ul>
             <li>Everything in Free</li>
-            <li>RESET FrameBoost, for good</li>
+            <li>RESET FrameBoost 2x, for good</li>
             <li>Smooth Motion: the “240 FPS” look</li>
             <li>Custom crosshair</li>
             <li>Future FrameBoost updates</li>
@@ -1443,11 +1446,46 @@ html { scrollbar-color: var(--accent) #0a0808; scrollbar-width: thin; }
           <div class="price">2,99 € <small>/ month</small></div>
           <ul>
             <li>Everything in Free</li>
-            <li>RESET FrameBoost</li>
+            <li>RESET FrameBoost 2x</li>
             <li>Smooth Motion and custom crosshair</li>
             <li>Cancel anytime</li>
           </ul>
           <a class="btn btn-secondary" data-plan="monthly" href="https://buy.stripe.com/aFa7sL3O0cn96DX4MA8og00"><span>Subscribe</span></a>
+        </article>
+      </div>
+      <div class="plans plans-ult">
+        <article class="card plan featured rv">
+          <span class="tag red"><span>Ultimate Lifetime</span></span>
+          <div class="price">34,99 € <small>once</small></div>
+          <ul>
+            <li>Everything in Premium</li>
+            <li>FrameBoost Auto: picks the mode for your target FPS</li>
+            <li>FrameBoost 3x to 10x</li>
+            <li>FrameBoost and picture colour per game, start by themselves</li>
+            <li>Live FPS display in game</li>
+            <li>Crosshair Pro: more shapes, one per game</li>
+            <li>Early access to new versions</li>
+          </ul>
+          <a class="btn btn-primary" data-plan="ultimate-lifetime" href="https://buy.stripe.com/dRm28r5W872Pgex5QE8og03"><span>Buy now</span></a>
+        </article>
+        <article class="card plan rv">
+          <span class="tag"><span>Ultimate Monthly</span></span>
+          <div class="price">6,99 € <small>/ month</small></div>
+          <ul>
+            <li>Everything in Ultimate</li>
+            <li>Cancel anytime</li>
+          </ul>
+          <a class="btn btn-secondary" data-plan="ultimate-monthly" href="https://buy.stripe.com/dRmeVd0BO3QDfat0wk8og02"><span>Subscribe</span></a>
+        </article>
+        <article class="card plan rv">
+          <span class="tag"><span>Already Premium?</span></span>
+          <div class="price">15 € <small>upgrade</small></div>
+          <ul>
+            <li>Premium Lifetime to Ultimate Lifetime for the difference</li>
+            <li>In the app under Account</li>
+            <li>Bought Premium before Ultimate existed? You keep 3x to 5x anyway.</li>
+          </ul>
+          <a class="btn btn-secondary" href="#download"><span>Open the app</span></a>
         </article>
       </div>
       <p class="plans-note">Buying needs a free RESET account: sign in or create one, and Premium is switched on for that account by itself, in the app and on every PC you sign in on. No code to keep. The monthly plan can be cancelled anytime, details in the <a href="agb.html">terms</a>. Questions? Ask in the <a href="https://discord.gg/a2Uz4vdCh9" target="_blank" rel="noopener">RESET Discord</a>.</p>
@@ -1848,6 +1886,46 @@ const DE = {
  "Smooth Motion: the “240 FPS” look": "Smooth Motion: der „240 FPS“-Look",
  "Custom crosshair": "Eigenes Fadenkreuz",
  "Smooth Motion and custom crosshair": "Smooth Motion und eigenes Fadenkreuz",
+ "Premium & Ultimate": "Premium & Ultimate",
+ "Premium unlocks RESET FrameBoost 2x on your RESET account. Ultimate adds Auto, 3x to 10x and everything that runs by itself per game. Signed in on this site or in the app, a purchase lands straight on your account. Without signing in you get a code right after paying, which you redeem in the app. Payment runs through Stripe.": "Premium schaltet RESET FrameBoost 2x für deinen RESET-Account frei. Ultimate bringt dazu Auto, 3x bis 10x und alles, was pro Spiel von selbst läuft. Bist du hier oder in der App angemeldet, landet der Kauf direkt auf deinem Account. Ohne Anmeldung bekommst du nach dem Bezahlen einen Code, den du in der App einlöst. Bezahlt wird über Stripe.",
+ "RESET FrameBoost 2x, for good": "RESET FrameBoost 2x, für immer",
+ "RESET FrameBoost 2x": "RESET FrameBoost 2x",
+ "Ultimate Lifetime": "Ultimate Lifetime",
+ "Ultimate Monthly": "Ultimate Monatlich",
+ "Everything in Premium": "Alles aus Premium",
+ "FrameBoost Auto: picks the mode for your target FPS": "FrameBoost Auto: wählt den Modus für deine Ziel-FPS",
+ "FrameBoost 3x to 10x": "FrameBoost 3x bis 10x",
+ "FrameBoost and picture colour per game, start by themselves": "FrameBoost und Bildfarbe pro Spiel, starten von selbst",
+ "Live FPS display in game": "Live-FPS-Anzeige im Spiel",
+ "Crosshair Pro: more shapes, one per game": "Fadenkreuz Pro: mehr Formen, eins pro Spiel",
+ "Early access to new versions": "Früher Zugriff auf neue Versionen",
+ "Everything in Ultimate": "Alles aus Ultimate",
+ "Already Premium?": "Schon Premium?",
+ "upgrade": "Upgrade",
+ "Premium Lifetime to Ultimate Lifetime for the difference": "Von Premium Lifetime auf Ultimate Lifetime für die Differenz",
+ "In the app under Account": "In der App unter Konto",
+ "Bought Premium before Ultimate existed? You keep 3x to 5x anyway.": "Premium gekauft, bevor es Ultimate gab? Dann behältst du 3x bis 5x trotzdem.",
+ "Open the app": "App öffnen",
+ "Version 1.6.0": "Version 1.6.0",
+ "Set it once.": "Einmal einstellen.",
+ "It runs by itself.": "Läuft von selbst.",
+ "Ultimate is new: FrameBoost picks its own mode, goes up to 10x and starts per game on its own, with the picture colour and crosshair you saved for that game. Plus a fix for every FrameBoost user.": "Neu ist Ultimate: FrameBoost wählt seinen Modus selbst, geht bis 10x und startet pro Spiel von allein, mit der Bildfarbe und dem Fadenkreuz, die du für das Spiel gespeichert hast. Dazu ein Fix für alle FrameBoost-Nutzer.",
+ "FrameBoost Auto": "FrameBoost Auto",
+ "Set a target, say 144. FrameBoost reads the game's frame rate and picks the mode that fits, changing only when another step is clearly better. Seen on a film: 25 to 34 FPS in, Auto chose 5x and 6x.": "Stell ein Ziel ein, zum Beispiel 144. FrameBoost liest die Bildrate des Spiels und wählt den passenden Modus. Gewechselt wird nur, wenn eine andere Stufe klar besser passt. Bei einem Film gesehen: 25 bis 34 FPS rein, Auto wählte 5x und 6x.",
+ "Up to 10x": "Bis 10x",
+ "Fixed modes from 2x to 10x. The higher ones are made for 240 and 360 Hz screens; the fewer real frames, the more each in-between frame has to guess.": "Feste Modi von 2x bis 10x. Die hohen sind für 240- und 360-Hz-Monitore gedacht: Je weniger echte Bilder, desto mehr muss jedes Zwischenbild raten.",
+ "Per game, by itself": "Pro Spiel, von selbst",
+ "Save the mode for a game. When that game comes to the front, FrameBoost starts on its own and stops when you close it. Stop it by hand and it stays off.": "Speichere den Modus für ein Spiel. Kommt das Spiel nach vorne, startet FrameBoost von allein und hört auf, wenn du es schließt. Stoppst du es von Hand, bleibt es aus.",
+ "Live display": "Live-Anzeige",
+ "A small corner in the game shows game FPS, screen FPS, mode and delay, from the numbers the engine logs anyway. It stays out of recordings and streams.": "Eine kleine Ecke im Spiel zeigt Spiel-FPS, Bildschirm-FPS, Modus und Verzögerung, aus den Werten, die die Engine sowieso protokolliert. In Aufnahmen und Streams taucht sie nicht auf.",
+ "Colour and crosshair per game": "Farbe und Fadenkreuz pro Spiel",
+ "Each game gets its own saturation, brightness and contrast, and its own crosshair. Both switch in when the game runs and back when it ends.": "Jedes Spiel bekommt eigene Sättigung, Helligkeit und Kontrast und ein eigenes Fadenkreuz. Beides schaltet sich ein, wenn das Spiel läuft, und zurück, wenn es endet.",
+ "Crosshair Pro": "Fadenkreuz Pro",
+ "Four new shapes: X cross, square, chevron and cross with circle. Try them in the preview; on screen with Ultimate.": "Vier neue Formen: X-Kreuz, Quadrat, Winkel und Kreuz mit Kreis. In der Vorschau zum Ausprobieren, auf dem Bildschirm mit Ultimate.",
+ "Early access": "Früher Zugriff",
+ "New versions reach Ultimate a week before everyone else, straight through the update check in the app.": "Neue Versionen kommen bei Ultimate eine Woche vor allen anderen an, direkt über die Update-Prüfung in der App.",
+ "No more stalls": "Keine Hänger mehr",
+ "FrameBoost no longer waits for the disk when it writes its log. Measured: a log write took up to 12 seconds on a busy drive, and the picture kept running.": "FrameBoost wartet beim Schreiben seines Logs nicht mehr auf die Festplatte. Gemessen: Ein Schreibvorgang dauerte auf einer ausgelasteten Platte bis zu 12 Sekunden, und das Bild lief weiter.",
  "Buy now": "Jetzt kaufen",
  "Subscribe": "Abonnieren",
  "Monthly": "Monatlich",
@@ -2311,6 +2389,7 @@ document.getElementById("hzPick").addEventListener("click", e => {
 // ================= RELEASES (live from GitHub, static fallback in the markup) =================
 let releases = null;
 const RELNOTES = {
+  "v1.6.0": { en: "Ultimate: FrameBoost Auto, up to 10x, per game", de: "Ultimate: FrameBoost Auto, bis 10x, pro Spiel" },
   "v1.5.3": { en: "FrameBoost 3x, flick guard, Picture page", de: "FrameBoost 3x, Flick-Schutz, Bildfarbe" },
   "v1.3.4": { en: "Buy Premium in the app", de: "Premium direkt in der App kaufen" },
   "v1.3.3": { en: "Full German and Russian translation, Discord link", de: "Komplett auf Deutsch und Russisch, Discord-Link" },
