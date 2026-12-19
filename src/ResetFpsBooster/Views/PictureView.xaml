@@ -187,7 +187,25 @@
                             <ItemsControl ItemsSource="{Binding Games}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <CheckBox IsChecked="{Binding Pauses}" Content="{Binding Name}" Foreground="{StaticResource Brush.TextPrimary}" Margin="0,0,0,8"/>
+                                        <!-- Pause switch, plus the game's own picture (Ultimate). -->
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <CheckBox IsChecked="{Binding Pauses}" Content="{Binding Name}" Foreground="{StaticResource Brush.TextPrimary}"/>
+                                                <TextBlock Text="{Binding OwnText}" Style="{StaticResource Text.Caption}" Margin="22,2,0,0"
+                                                           Visibility="{Binding HasOwn, Converter={StaticResource BoolToVis}}"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Button Content="{DynamicResource Picture.OwnSave}" Style="{StaticResource Button.Secondary}" Padding="10,4"
+                                                        Command="{Binding SaveOwnCommand}" ToolTip="{DynamicResource Picture.OwnSaveTip}"/>
+                                                <Button Content="{DynamicResource Picture.OwnRemove}" Style="{StaticResource Button.Secondary}" Padding="10,4" Margin="6,0,0,0"
+                                                        Command="{Binding RemoveOwnCommand}"
+                                                        Visibility="{Binding HasOwn, Converter={StaticResource BoolToVis}}"/>
+                                            </StackPanel>
+                                        </Grid>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>

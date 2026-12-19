@@ -74,7 +74,7 @@ public sealed class AppServices
         Crosshair = new CrosshairService();
         FrameBoostBeta = new FrameBoostBetaService();
         Picture = new PictureService(Settings);
-        PictureWatch = new PictureWatcher(Picture, GameLibrary, Settings);
+        PictureWatch = new PictureWatcher(Picture, GameLibrary, Settings, Auth);
         FrameBoostAutoStart = new FrameBoostAutoStarter(FrameBoostBeta, Settings, Auth);
         FrameBoostLive = new FrameBoostLiveOverlay(FrameBoostBeta, Settings, Auth);
     }

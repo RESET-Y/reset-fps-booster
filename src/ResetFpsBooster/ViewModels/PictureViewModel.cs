@@ -26,12 +26,18 @@ public sealed partial class PresetItem : ObservableObject
 public sealed partial class PictureGameItem : ObservableObject
 {
     private readonly Action<PictureGameItem> _changed;
+    private readonly Action<PictureGameItem> _saveOwn;
+    private readonly Action<PictureGameItem> _removeOwn;
 
-    public PictureGameItem(string name, bool pauses, Action<PictureGameItem> changed)
+    public PictureGameItem(string name, bool pauses, PicturePreset? own, Action<PictureGameItem> changed,
+                           Action<PictureGameItem> saveOwn, Action<PictureGameItem> removeOwn)
     {
         Name = name;
         _pauses = pauses;
         _changed = changed;
+        _saveOwn = saveOwn;
+        _removeOwn = removeOwn;
+        SetOwn(own);
     }
 
     public string Name { get; }
@@ -39,6 +45,19 @@ public sealed partial class PictureGameItem : ObservableObject
     [ObservableProperty] private bool _pauses;
 
     partial void OnPausesChanged(bool value) => _changed(this);
+
+    // PICTURE PER GAME (Ultimate): the game's own saturation / brightness / contrast.
+    [ObservableProperty] private bool _hasOwn;
+    [ObservableProperty] private string _ownText = "";
+
+    public void SetOwn(PicturePreset? own)
+    {
+        HasOwn = own is not null;
+        OwnText = own is null ? "" : Loc.F("Picture.OwnValues", own.Saturation, own.Brightness, own.Contrast);
+    }
+
+    [RelayCommand] private void SaveOwn() => _saveOwn(this);
+    [RelayCommand] private void RemoveOwn() => _removeOwn(this);
 }
 
 /// <summary>
@@ -51,6 +70,7 @@ public sealed partial class PictureViewModel : ViewModelBase
     private readonly PictureWatcher _watch;
     private readonly IGameLibraryService _library;
     private readonly ISettingsService _settings;
+    private readonly IAuthService _auth;
     private bool _loading;
 
     public ObservableCollection<PresetItem> PresetItems { get; } = new();
@@ -69,12 +89,13 @@ public sealed partial class PictureViewModel : ViewModelBase
     [ObservableProperty] private bool _hasGames;
     [ObservableProperty] private bool _gammaAvailable;
 
-    public PictureViewModel(IPictureService picture, PictureWatcher watch, IGameLibraryService library, ISettingsService settings)
+    public PictureViewModel(IPictureService picture, PictureWatcher watch, IGameLibraryService library, ISettingsService settings, IAuthService auth)
     {
         _picture = picture;
         _watch = watch;
         _library = library;
         _settings = settings;
+        _auth = auth;
 
         _loading = true;
         var current = _settings.Current.PictureCurrent;
@@ -240,7 +261,9 @@ public sealed partial class PictureViewModel : ViewModelBase
     private void ApplyNow()
     {
         MessageText = null;
-        if (AutoOff && _watch.PausingGame is not null)
+        // A game with its own picture is running: the sliders change the
+        // usual picture, which comes back when that game ends.
+        if (_watch.ProfileGame is not null || (AutoOff && _watch.PausingGame is not null))
         {
             RefreshStatus();
             return;
@@ -267,9 +290,43 @@ public sealed partial class PictureViewModel : ViewModelBase
             .Select(g => g.Name)
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .OrderBy(n => n, StringComparer.OrdinalIgnoreCase);
+        var profiles = _settings.Current.PictureGameProfiles;
         foreach (var name in names)
-            Games.Add(new PictureGameItem(name, !ignored.Contains(name, StringComparer.OrdinalIgnoreCase), OnGameToggled));
+            Games.Add(new PictureGameItem(name, !ignored.Contains(name, StringComparer.OrdinalIgnoreCase),
+                profiles.FirstOrDefault(kv => kv.Key.Equals(name, StringComparison.OrdinalIgnoreCase)).Value,
+                OnGameToggled, SaveOwnPicture, RemoveOwnPicture));
         HasGames = Games.Count > 0;
+    }
+
+    // The sliders' current values become this game's own picture.
+    private async void SaveOwnPicture(PictureGameItem item)
+    {
+        var plan = await _auth.PlanStatusAsync();
+        if (!plan.IsUltimate) { MessageText = Loc.T("Picture.OwnNeedsUltimate"); return; }
+        var own = new PicturePreset { Name = item.Name, Saturation = Saturation, Brightness = Brightness, Contrast = Contrast };
+        RemoveProfileKey(item.Name);
+        _settings.Current.PictureGameProfiles[item.Name] = own;
+        _settings.Save();
+        item.SetOwn(own);
+        MessageText = Loc.F("Picture.OwnSaved", item.Name);
+        _watch.RefreshPlan();
+        _watch.CheckNow();
+    }
+
+    private void RemoveOwnPicture(PictureGameItem item)
+    {
+        RemoveProfileKey(item.Name);
+        _settings.Save();
+        item.SetOwn(null);
+        _watch.CheckNow();
+    }
+
+    // Keys are compared without case, whatever the dictionary was loaded with.
+    private void RemoveProfileKey(string name)
+    {
+        var profiles = _settings.Current.PictureGameProfiles;
+        foreach (var key in profiles.Keys.Where(k => k.Equals(name, StringComparison.OrdinalIgnoreCase)).ToList())
+            profiles.Remove(key);
     }
 
     private void OnGameToggled(PictureGameItem item)
@@ -284,7 +341,9 @@ public sealed partial class PictureViewModel : ViewModelBase
 
     private void RefreshStatus()
     {
-        if (AutoOff && _watch.PausingGame is not null)
+        if (_watch.ProfileGame is not null)
+            PictureStatus = Loc.F("Picture.Status.Own", _watch.ProfileGame);
+        else if (AutoOff && _watch.PausingGame is not null)
             PictureStatus = Loc.F("Picture.Status.Paused", _watch.PausingGame);
         else if (_picture.IsApplied)
             PictureStatus = Loc.T("Picture.Status.Active");

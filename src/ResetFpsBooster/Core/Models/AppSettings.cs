@@ -103,6 +103,10 @@ public sealed class AppSettings
     /// <summary>The picture the player set on the Picture page: saturation, brightness and contrast, -100..100.</summary>
     public PicturePreset PictureCurrent { get; set; } = new();
 
+    /// <summary>Picture per game (Ultimate): library game name -> its own saturation, brightness and contrast,
+    /// shown while that game runs instead of the usual picture or the pause.</summary>
+    public Dictionary<string, PicturePreset> PictureGameProfiles { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+
     /// <summary>The player's own presets (the built-in ones are not stored).</summary>
     public List<PicturePreset> PictureCustomPresets { get; set; } = new();
 

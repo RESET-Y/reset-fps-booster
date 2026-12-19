@@ -723,7 +723,14 @@
     <sys:String x:Key="Picture.Reset" xml:space="preserve">BACK TO STANDARD</sys:String>
     <sys:String x:Key="Picture.AutoOff" xml:space="preserve">Off automatically while a game runs</sys:String>
     <sys:String x:Key="Picture.AutoOffHint" xml:space="preserve">As soon as a game from your library runs, the picture goes back to Windows' own. When it ends, your picture comes back.</sys:String>
-    <sys:String x:Key="Picture.GamesTitle" xml:space="preserve">These programs pause the picture</sys:String>
+    <sys:String x:Key="Picture.GamesTitle" xml:space="preserve">Your games: pause the picture, or give one its own (Ultimate)</sys:String>
+    <sys:String x:Key="Picture.OwnSave" xml:space="preserve">Use current for this game</sys:String>
+    <sys:String x:Key="Picture.OwnSaveTip" xml:space="preserve">Saves the sliders as this game’s own picture. It is shown by itself while the game runs. Ultimate.</sys:String>
+    <sys:String x:Key="Picture.OwnRemove" xml:space="preserve">Remove</sys:String>
+    <sys:String x:Key="Picture.OwnValues" xml:space="preserve">Own picture: saturation {0}, brightness {1}, contrast {2}</sys:String>
+    <sys:String x:Key="Picture.OwnSaved" xml:space="preserve">Saved as the own picture for {0}. It switches on by itself while the game runs.</sys:String>
+    <sys:String x:Key="Picture.OwnNeedsUltimate" xml:space="preserve">Picture per game is part of Ultimate.</sys:String>
+    <sys:String x:Key="Picture.Status.Own" xml:space="preserve">{0} is running: its own picture is on.</sys:String>
     <sys:String x:Key="Picture.NoGames" xml:space="preserve">No games in the library yet. Detection is under Game Profiles.</sys:String>
     <sys:String x:Key="Picture.Status.Standard" xml:space="preserve">Standard: nothing changed.</sys:String>
     <sys:String x:Key="Picture.Status.Active" xml:space="preserve">Your picture is active.</sys:String>

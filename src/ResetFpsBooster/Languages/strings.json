@@ -3606,9 +3606,44 @@
     "ru": "Как только запускается игра из вашей библиотеки, изображение возвращается к стандартному Windows. Когда игра закрывается, ваше изображение возвращается."
   },
   "Picture.GamesTitle": {
-    "en": "These programs pause the picture",
-    "de": "Diese Programme pausieren das Bild",
-    "ru": "Эти программы приостанавливают изображение"
+    "en": "Your games: pause the picture, or give one its own (Ultimate)",
+    "de": "Deine Spiele: Bild pausieren, oder ein eigenes Bild geben (Ultimate)",
+    "ru": "Ваши игры: приостановить изображение или задать своё (Ultimate)"
+  },
+  "Picture.OwnSave": {
+    "en": "Use current for this game",
+    "de": "Aktuelle Werte für dieses Spiel",
+    "ru": "Текущие значения для этой игры"
+  },
+  "Picture.OwnSaveTip": {
+    "en": "Saves the sliders as this game’s own picture. It is shown by itself while the game runs. Ultimate.",
+    "de": "Speichert die Regler als eigenes Bild für dieses Spiel. Es wird von selbst gezeigt, solange das Spiel läuft. Ultimate.",
+    "ru": "Сохраняет ползунки как собственное изображение этой игры. Оно включается само, пока игра запущена. Ultimate."
+  },
+  "Picture.OwnRemove": {
+    "en": "Remove",
+    "de": "Entfernen",
+    "ru": "Удалить"
+  },
+  "Picture.OwnValues": {
+    "en": "Own picture: saturation {0}, brightness {1}, contrast {2}",
+    "de": "Eigenes Bild: Sättigung {0}, Helligkeit {1}, Kontrast {2}",
+    "ru": "Своё изображение: насыщенность {0}, яркость {1}, контраст {2}"
+  },
+  "Picture.OwnSaved": {
+    "en": "Saved as the own picture for {0}. It switches on by itself while the game runs.",
+    "de": "Als eigenes Bild für {0} gespeichert. Es schaltet sich von selbst ein, solange das Spiel läuft.",
+    "ru": "Сохранено как собственное изображение для {0}. Оно включается само, пока игра запущена."
+  },
+  "Picture.OwnNeedsUltimate": {
+    "en": "Picture per game is part of Ultimate.",
+    "de": "Bildfarbe pro Spiel gehört zu Ultimate.",
+    "ru": "Цвет изображения для каждой игры входит в Ultimate."
+  },
+  "Picture.Status.Own": {
+    "en": "{0} is running: its own picture is on.",
+    "de": "{0} läuft: Das eigene Bild für dieses Spiel ist an.",
+    "ru": "{0} запущена: включено её собственное изображение."
   },
   "Picture.NoGames": {
     "en": "No games in the library yet. Detection is under Game Profiles.",

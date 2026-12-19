@@ -200,7 +200,7 @@ public sealed partial class MainViewModel : ObservableObject
             NavigationSection.Crosshair => new CrosshairViewModel(_services.Crosshair, _services.Settings, _services.Auth,
                 () => NavigateTo(NavigationSection.Account)),
             NavigationSection.SensFinder => new SensFinderViewModel(_services.Settings),
-            NavigationSection.Picture => new PictureViewModel(_services.Picture, _services.PictureWatch, _services.GameLibrary, _services.Settings),
+            NavigationSection.Picture => new PictureViewModel(_services.Picture, _services.PictureWatch, _services.GameLibrary, _services.Settings, _services.Auth),
             NavigationSection.ApexConfig => new ApexConfigViewModel(
                 new ApexSettingsService(_services.Backup, ApexInstallFolder), _services.Settings),
             NavigationSection.System => new SystemViewModel(_services.Hardware, _services.SystemScan),

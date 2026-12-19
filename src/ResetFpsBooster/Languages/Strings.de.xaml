@@ -723,7 +723,14 @@
     <sys:String x:Key="Picture.Reset" xml:space="preserve">ZURÜCK AUF STANDARD</sys:String>
     <sys:String x:Key="Picture.AutoOff" xml:space="preserve">Automatisch aus, während ein Spiel läuft</sys:String>
     <sys:String x:Key="Picture.AutoOffHint" xml:space="preserve">Sobald ein Spiel aus deiner Bibliothek läuft, geht das Bild auf Windows' Standard. Wenn es endet, kommt dein Bild zurück.</sys:String>
-    <sys:String x:Key="Picture.GamesTitle" xml:space="preserve">Diese Programme pausieren das Bild</sys:String>
+    <sys:String x:Key="Picture.GamesTitle" xml:space="preserve">Deine Spiele: Bild pausieren, oder ein eigenes Bild geben (Ultimate)</sys:String>
+    <sys:String x:Key="Picture.OwnSave" xml:space="preserve">Aktuelle Werte für dieses Spiel</sys:String>
+    <sys:String x:Key="Picture.OwnSaveTip" xml:space="preserve">Speichert die Regler als eigenes Bild für dieses Spiel. Es wird von selbst gezeigt, solange das Spiel läuft. Ultimate.</sys:String>
+    <sys:String x:Key="Picture.OwnRemove" xml:space="preserve">Entfernen</sys:String>
+    <sys:String x:Key="Picture.OwnValues" xml:space="preserve">Eigenes Bild: Sättigung {0}, Helligkeit {1}, Kontrast {2}</sys:String>
+    <sys:String x:Key="Picture.OwnSaved" xml:space="preserve">Als eigenes Bild für {0} gespeichert. Es schaltet sich von selbst ein, solange das Spiel läuft.</sys:String>
+    <sys:String x:Key="Picture.OwnNeedsUltimate" xml:space="preserve">Bildfarbe pro Spiel gehört zu Ultimate.</sys:String>
+    <sys:String x:Key="Picture.Status.Own" xml:space="preserve">{0} läuft: Das eigene Bild für dieses Spiel ist an.</sys:String>
     <sys:String x:Key="Picture.NoGames" xml:space="preserve">Noch keine Spiele in der Bibliothek. Die Erkennung findest du unter Spielprofile.</sys:String>
     <sys:String x:Key="Picture.Status.Standard" xml:space="preserve">Standard: nichts verändert.</sys:String>
     <sys:String x:Key="Picture.Status.Active" xml:space="preserve">Dein Bild ist aktiv.</sys:String>

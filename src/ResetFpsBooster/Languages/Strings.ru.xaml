@@ -723,7 +723,14 @@
     <sys:String x:Key="Picture.Reset" xml:space="preserve">ВЕРНУТЬ СТАНДАРТ</sys:String>
     <sys:String x:Key="Picture.AutoOff" xml:space="preserve">Выключать автоматически во время игры</sys:String>
     <sys:String x:Key="Picture.AutoOffHint" xml:space="preserve">Как только запускается игра из вашей библиотеки, изображение возвращается к стандартному Windows. Когда игра закрывается, ваше изображение возвращается.</sys:String>
-    <sys:String x:Key="Picture.GamesTitle" xml:space="preserve">Эти программы приостанавливают изображение</sys:String>
+    <sys:String x:Key="Picture.GamesTitle" xml:space="preserve">Ваши игры: приостановить изображение или задать своё (Ultimate)</sys:String>
+    <sys:String x:Key="Picture.OwnSave" xml:space="preserve">Текущие значения для этой игры</sys:String>
+    <sys:String x:Key="Picture.OwnSaveTip" xml:space="preserve">Сохраняет ползунки как собственное изображение этой игры. Оно включается само, пока игра запущена. Ultimate.</sys:String>
+    <sys:String x:Key="Picture.OwnRemove" xml:space="preserve">Удалить</sys:String>
+    <sys:String x:Key="Picture.OwnValues" xml:space="preserve">Своё изображение: насыщенность {0}, яркость {1}, контраст {2}</sys:String>
+    <sys:String x:Key="Picture.OwnSaved" xml:space="preserve">Сохранено как собственное изображение для {0}. Оно включается само, пока игра запущена.</sys:String>
+    <sys:String x:Key="Picture.OwnNeedsUltimate" xml:space="preserve">Цвет изображения для каждой игры входит в Ultimate.</sys:String>
+    <sys:String x:Key="Picture.Status.Own" xml:space="preserve">{0} запущена: включено её собственное изображение.</sys:String>
     <sys:String x:Key="Picture.NoGames" xml:space="preserve">В библиотеке пока нет игр. Поиск находится в разделе «Профили игр».</sys:String>
     <sys:String x:Key="Picture.Status.Standard" xml:space="preserve">Стандарт: ничего не изменено.</sys:String>
     <sys:String x:Key="Picture.Status.Active" xml:space="preserve">Ваше изображение активно.</sys:String>
