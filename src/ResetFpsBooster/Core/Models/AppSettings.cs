@@ -94,6 +94,9 @@ public sealed class AppSettings
     /// now and then, the tools above it are used every day.</summary>
     public List<string> NavCollapsedGroups { get; set; } = new() { "analysis" };
 
+    /// <summary>FrameBoost per game (Ultimate): process name in lower case -> saved mode.</summary>
+    public Dictionary<string, FrameBoostGameProfile> FrameBoostGameProfiles { get; set; } = new();
+
     /// <summary>The picture the player set on the Picture page: saturation, brightness and contrast, -100..100.</summary>
     public PicturePreset PictureCurrent { get; set; } = new();
 

@@ -48,3 +48,18 @@ public sealed class FrameBoostBetaTelemetry
     public double? InterpolationGpuMs { get; init; }
     public DateTime? LastUpdatedUtc { get; init; }
 }
+
+/// FRAMEBOOST PER GAME (Ultimate, 2026-12-19): the mode a game was last saved
+/// with, keyed by its process name in lower case ("aces.exe"). With AutoStart
+/// the watcher turns FrameBoost on with these settings as soon as the game's
+/// window is in front, and the engine stops by itself when that window goes.
+public sealed class FrameBoostGameProfile
+{
+    /// The window title when it was saved, only for the list on the page.
+    public string DisplayName { get; set; } = "";
+    /// 0 = Auto, otherwise 2 to 10.
+    public int Factor { get; set; } = 2;
+    public int AutoFps { get; set; }
+    public bool LowLatency { get; set; }
+    public bool AutoStart { get; set; } = true;
+}

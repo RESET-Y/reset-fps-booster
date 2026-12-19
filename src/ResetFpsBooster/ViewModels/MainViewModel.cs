@@ -195,7 +195,7 @@ public sealed partial class MainViewModel : ObservableObject
             NavigationSection.BottleneckEngine => new BottleneckEngineViewModel(_services.GameLibrary),
             NavigationSection.SmoothMotion => new SmoothMotionViewModel(_services.FrameBoostBeta, _services.Settings, _services.Auth,
                 () => NavigateTo(NavigationSection.Account)),
-            NavigationSection.FrameBoostBeta => new FrameBoostBetaViewModel(_services.FrameBoostBeta, _services.Settings, _services.Auth,
+            NavigationSection.FrameBoostBeta => new FrameBoostBetaViewModel(_services.FrameBoostBeta, _services.Settings, _services.Auth, _services.FrameBoostAutoStart,
                 () => NavigateTo(NavigationSection.Account)),
             NavigationSection.Crosshair => new CrosshairViewModel(_services.Crosshair, _services.Settings, _services.Auth,
                 () => NavigateTo(NavigationSection.Account)),

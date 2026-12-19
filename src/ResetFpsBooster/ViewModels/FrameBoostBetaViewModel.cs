@@ -12,7 +12,9 @@ public sealed partial class FrameBoostBetaViewModel : ViewModelBase, IDisposable
     private readonly IFrameBoostBetaService _service;
     private DispatcherTimer? _telemetryTimer;
 
-    [ObservableProperty] private bool _isRunning;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanSaveForGame))]
+    private bool _isRunning;
     [ObservableProperty] private string? _statusMessage;
     [ObservableProperty] private FrameBoostBetaTelemetry _telemetry = new();
 
@@ -108,7 +110,9 @@ public sealed partial class FrameBoostBetaViewModel : ViewModelBase, IDisposable
     /// the one that is captured is the one that was chosen.
     public System.Collections.ObjectModel.ObservableCollection<GameWindowChoice> GameWindows { get; } = new();
 
-    [ObservableProperty] private GameWindowChoice? _selectedGameWindow;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanSaveForGame))]
+    private GameWindowChoice? _selectedGameWindow;
 
     partial void OnSelectedGameWindowChanged(GameWindowChoice? value)
     {
@@ -216,12 +220,18 @@ public sealed partial class FrameBoostBetaViewModel : ViewModelBase, IDisposable
     public bool IsSignedIn => _auth.IsSignedIn;
 
     public FrameBoostBetaViewModel(IFrameBoostBetaService service, ISettingsService settings,
-                                   IAuthService auth, Action openAccount)
+                                   IAuthService auth, FrameBoostAutoStarter autoStart, Action openAccount)
     {
         _service = service;
         _settings = settings;
         _auth = auth;
+        _autoStart = autoStart;
         _openAccount = openAccount;
+        RefreshGameProfiles();
+        // Started by the per-game watcher, or still running from before the
+        // page was opened: show it as running and follow it.
+        _autoStart.Started += (_, _) => FollowRunning();
+        if (_service.FrameBoostOn) FollowRunning();
         _auth.SignInStateChanged += (_, _) =>
         {
             OnPropertyChanged(nameof(IsSignedIn));
@@ -241,6 +251,94 @@ public sealed partial class FrameBoostBetaViewModel : ViewModelBase, IDisposable
             RefreshGameWindows();   // relabels the "automatic" entry
         };
         RefreshGameWindows();
+    }
+
+    private readonly FrameBoostAutoStarter _autoStart;
+
+    // ---- FRAMEBOOST PER GAME (Ultimate) ------------------------------------
+
+    /// The saved games, for the list on the page.
+    public System.Collections.ObjectModel.ObservableCollection<GameProfileRow> GameProfiles { get; } = new();
+    public bool HasGameProfiles => GameProfiles.Count > 0;
+
+    /// Saving needs a real game window picked (not the countdown) and Ultimate.
+    public bool CanSaveForGame => SelectedGameWindow is { Handle: not 0 } && !IsRunning;
+
+    private void RefreshGameProfiles()
+    {
+        GameProfiles.Clear();
+        foreach (var (exe, p) in _settings.Current.FrameBoostGameProfiles.OrderBy(kv => kv.Value.DisplayName))
+            GameProfiles.Add(new GameProfileRow(exe, p, this));
+        OnPropertyChanged(nameof(HasGameProfiles));
+    }
+
+    [RelayCommand]
+    private async Task SaveForGameAsync()
+    {
+        if (SelectedGameWindow is not { Handle: not 0 } game) return;
+        await CheckPremiumAsync();
+        if (!Plan.IsUltimate) { StatusMessage = Loc.T("FB.PerGameNeedsUltimate"); return; }
+        _settings.Current.FrameBoostGameProfiles[game.ProcessName.ToLowerInvariant()] = new FrameBoostGameProfile
+        {
+            DisplayName = game.Title,
+            Factor = Factor,
+            AutoFps = AutoTargetFps,
+            LowLatency = LowLatency,
+            AutoStart = true,
+        };
+        _settings.Save();
+        _autoStart.RefreshPlan();
+        RefreshGameProfiles();
+        StatusMessage = Loc.F("FB.PerGameSaved", game.Title);
+    }
+
+    internal void RemoveGameProfile(string exe)
+    {
+        _settings.Current.FrameBoostGameProfiles.Remove(exe);
+        _settings.Save();
+        RefreshGameProfiles();
+    }
+
+    internal void SetGameAutoStart(string exe, bool on)
+    {
+        if (!_settings.Current.FrameBoostGameProfiles.TryGetValue(exe, out var p)) return;
+        p.AutoStart = on;
+        _settings.Save();
+    }
+
+    public sealed partial class GameProfileRow : ObservableObject
+    {
+        private readonly string _exe;
+        private readonly FrameBoostBetaViewModel _owner;
+
+        public GameProfileRow(string exe, FrameBoostGameProfile p, FrameBoostBetaViewModel owner)
+        {
+            _exe = exe;
+            _owner = owner;
+            Name = string.IsNullOrWhiteSpace(p.DisplayName) ? exe : p.DisplayName;
+            Mode = (p.Factor == 0 ? Loc.T("FB.FactorAuto") + " " + p.AutoFps + " FPS" : p.Factor + "x")
+                   + (p.LowLatency ? " · " + Loc.T("FB.LowLatency") : "");
+            _autoStart = p.AutoStart;
+        }
+
+        public string Name { get; }
+        public string Exe => _exe;
+        public string Mode { get; }
+
+        [ObservableProperty] private bool _autoStart;
+        partial void OnAutoStartChanged(bool value) => _owner.SetGameAutoStart(_exe, value);
+
+        [RelayCommand] private void Remove() => _owner.RemoveGameProfile(_exe);
+    }
+
+    // Shows a run the page did not start itself (the watcher, or one left on
+    // from before) and polls it like its own.
+    private void FollowRunning()
+    {
+        if (IsRunning || !_service.FrameBoostOn) return;
+        IsRunning = true;
+        StatusMessage = _autoStart.ActiveGame is { } g ? Loc.F("FB.PerGameStarted", g) : null;
+        StartTelemetry();
     }
 
     private async Task CheckPremiumAsync()
@@ -303,7 +401,12 @@ public sealed partial class FrameBoostBetaViewModel : ViewModelBase, IDisposable
 
         StatusMessage = null;
         IsRunning = true;
+        StartTelemetry();
+    }
 
+    private void StartTelemetry()
+    {
+        _telemetryTimer?.Stop();
         _telemetryTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
         _telemetryTimer.Tick += (_, _) =>
         {
@@ -314,15 +417,23 @@ public sealed partial class FrameBoostBetaViewModel : ViewModelBase, IDisposable
                 // The native engine exited on its own (failsafe path or a
                 // genuine failure) - reflect that honestly instead of
                 // pretending it's still running.
-                StopCapture();
+                EndRun();
                 StatusMessage = Loc.T("FB.Stopped") + (_service.LastExitReason is { } why ? " (" + why + ")" : "");
             }
         };
         _telemetryTimer.Start();
     }
 
+    /// The stop button. Also tells the per-game watcher not to start again on
+    /// this window - it must never fight the user.
     [RelayCommand]
     public void StopCapture()
+    {
+        _autoStart.NoteUserStopped();
+        EndRun();
+    }
+
+    private void EndRun()
     {
         _telemetryTimer?.Stop();
         _telemetryTimer = null;
@@ -331,7 +442,7 @@ public sealed partial class FrameBoostBetaViewModel : ViewModelBase, IDisposable
         Telemetry = new FrameBoostBetaTelemetry();
     }
 
-    public void Dispose() => StopCapture();
+    public void Dispose() => EndRun();
 }
 
 /// One entry of the mode list: 0 = Auto, otherwise the fixed factor.

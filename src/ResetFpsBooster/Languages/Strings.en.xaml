@@ -92,6 +92,14 @@
     <sys:String x:Key="FB.PremiumFeature" xml:space="preserve">FrameBoost is a Premium feature</sys:String>
     <sys:String x:Key="FB.PremiumFeatureDot" xml:space="preserve">FrameBoost is a Premium feature.</sys:String>
     <sys:String x:Key="FB.NeedsUltimate" xml:space="preserve">This mode is part of Ultimate. Premium includes 2x; Ultimate adds Auto and 3x to 10x.</sys:String>
+    <sys:String x:Key="FB.PerGameTitle" xml:space="preserve">FrameBoost per game · Ultimate</sys:String>
+    <sys:String x:Key="FB.PerGameHint" xml:space="preserve">Pick the game above, set the mode, then save it. With autostart on, FrameBoost turns on by itself with this mode whenever the game is in front, and turns off when you close it. Stopping it by hand keeps it off until the game is closed.</sys:String>
+    <sys:String x:Key="FB.PerGameSave" xml:space="preserve">Save for this game</sys:String>
+    <sys:String x:Key="FB.PerGameRemove" xml:space="preserve">Remove</sys:String>
+    <sys:String x:Key="FB.PerGameAutoStart" xml:space="preserve">Autostart</sys:String>
+    <sys:String x:Key="FB.PerGameSaved" xml:space="preserve">Saved for {0}. FrameBoost starts by itself the next time it is in front.</sys:String>
+    <sys:String x:Key="FB.PerGameStarted" xml:space="preserve">Started by itself for {0}.</sys:String>
+    <sys:String x:Key="FB.PerGameNeedsUltimate" xml:space="preserve">FrameBoost per game is part of Ultimate.</sys:String>
     <sys:String x:Key="FB.PremiumHint" xml:space="preserve">Sign in with an account that has Premium to turn FrameBoost on.</sys:String>
     <sys:String x:Key="FB.GoToAccount" xml:space="preserve">Go to Account</sys:String>
     <sys:String x:Key="FB.TurnOn" xml:space="preserve">Turn FrameBoost on</sys:String>

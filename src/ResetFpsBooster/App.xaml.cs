@@ -75,6 +75,7 @@ public partial class App : Application
         _services?.FrameBoostBeta.Stop();
         // The picture goes back to Windows' own, whatever the app had changed.
         _services?.PictureWatch.Stop();
+        _services?.FrameBoostAutoStart.Dispose();
         _services?.Picture.Restore();
         base.OnExit(e);
     }
@@ -85,6 +86,7 @@ public partial class App : Application
         // A picture left changed by an earlier run (a crash) is put back first; then the player's picture is applied.
         _services.Picture.Restore();
         _services.PictureWatch.Start();
+        _services.FrameBoostAutoStart.Start();
         var mainViewModel = new MainViewModel(_services);
 
         var window = new MainWindow { DataContext = mainViewModel, Opacity = 0, Settings = _services.Settings };

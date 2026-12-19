@@ -450,6 +450,46 @@
     "de": "Dieser Modus gehört zu Ultimate. Premium enthält 2x, Ultimate bringt Auto und 3x bis 10x dazu.",
     "ru": "Этот режим входит в Ultimate. Premium включает 2x, Ultimate добавляет Авто и от 3x до 10x."
   },
+  "FB.PerGameTitle": {
+    "en": "FrameBoost per game · Ultimate",
+    "de": "FrameBoost pro Spiel · Ultimate",
+    "ru": "FrameBoost для каждой игры · Ultimate"
+  },
+  "FB.PerGameHint": {
+    "en": "Pick the game above, set the mode, then save it. With autostart on, FrameBoost turns on by itself with this mode whenever the game is in front, and turns off when you close it. Stopping it by hand keeps it off until the game is closed.",
+    "de": "Wähle oben das Spiel, stell den Modus ein und speichere ihn. Mit Autostart schaltet sich FrameBoost mit diesem Modus von selbst ein, sobald das Spiel im Vordergrund ist, und aus, wenn du es schließt. Stoppst du es von Hand, bleibt es aus, bis das Spiel geschlossen wird.",
+    "ru": "Выберите игру выше, настройте режим и сохраните. С автозапуском FrameBoost сам включается в этом режиме, когда игра на переднем плане, и выключается, когда вы её закрываете. Если остановить его вручную, он не включится, пока игра не будет закрыта."
+  },
+  "FB.PerGameSave": {
+    "en": "Save for this game",
+    "de": "Für dieses Spiel speichern",
+    "ru": "Сохранить для этой игры"
+  },
+  "FB.PerGameRemove": {
+    "en": "Remove",
+    "de": "Entfernen",
+    "ru": "Удалить"
+  },
+  "FB.PerGameAutoStart": {
+    "en": "Autostart",
+    "de": "Autostart",
+    "ru": "Автозапуск"
+  },
+  "FB.PerGameSaved": {
+    "en": "Saved for {0}. FrameBoost starts by itself the next time it is in front.",
+    "de": "Für {0} gespeichert. FrameBoost startet von selbst, wenn es das nächste Mal im Vordergrund ist.",
+    "ru": "Сохранено для {0}. FrameBoost запустится сам, когда игра снова будет на переднем плане."
+  },
+  "FB.PerGameStarted": {
+    "en": "Started by itself for {0}.",
+    "de": "Von selbst gestartet für {0}.",
+    "ru": "Запущен автоматически для {0}."
+  },
+  "FB.PerGameNeedsUltimate": {
+    "en": "FrameBoost per game is part of Ultimate.",
+    "de": "FrameBoost pro Spiel gehört zu Ultimate.",
+    "ru": "FrameBoost для каждой игры входит в Ultimate."
+  },
   "FB.PremiumHint": {
     "en": "Sign in with an account that has Premium to turn FrameBoost on.",
     "de": "Melde dich mit einem Konto mit Premium an, um FrameBoost einzuschalten.",
