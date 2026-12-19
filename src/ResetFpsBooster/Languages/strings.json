@@ -455,6 +455,16 @@
     "de": "FrameBoost pro Spiel · Ultimate",
     "ru": "FrameBoost для каждой игры · Ultimate"
   },
+  "FB.LiveOverlay": {
+    "en": "Live display in game · Ultimate",
+    "de": "Live-Anzeige im Spiel · Ultimate",
+    "ru": "Показ в игре · Ultimate"
+  },
+  "FB.LiveOverlayHint": {
+    "en": "A small label in the top left corner while FrameBoost runs: game FPS → screen FPS, the mode and the latency, updated twice a second. It is not visible in screenshots or recordings, and clicks go through it.",
+    "de": "Ein kleines Feld oben links, solange FrameBoost läuft: Spiel-FPS → Bildschirm-FPS, der Modus und die Verzögerung, zweimal pro Sekunde aktualisiert. Auf Screenshots und Aufnahmen ist es nicht zu sehen, und Klicks gehen durch.",
+    "ru": "Небольшая надпись в левом верхнем углу, пока работает FrameBoost: FPS игры → FPS на экране, режим и задержка, обновляется дважды в секунду. Не видна на скриншотах и записях, клики проходят сквозь неё."
+  },
   "FB.PerGameHint": {
     "en": "Pick the game above, set the mode, then save it. With autostart on, FrameBoost turns on by itself with this mode whenever the game is in front, and turns off when you close it. Stopping it by hand keeps it off until the game is closed.",
     "de": "Wähle oben das Spiel, stell den Modus ein und speichere ihn. Mit Autostart schaltet sich FrameBoost mit diesem Modus von selbst ein, sobald das Spiel im Vordergrund ist, und aus, wenn du es schließt. Stoppst du es von Hand, bleibt es aus, bis das Spiel geschlossen wird.",

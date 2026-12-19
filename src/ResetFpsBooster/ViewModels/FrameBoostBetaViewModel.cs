@@ -255,6 +255,22 @@ public sealed partial class FrameBoostBetaViewModel : ViewModelBase, IDisposable
 
     private readonly FrameBoostAutoStarter _autoStart;
 
+    // ---- LIVE DISPLAY IN GAME (Ultimate) -----------------------------------
+
+    /// The corner label while FrameBoost runs (FrameBoostLiveOverlay); the
+    /// service reads this setting every half second, so it applies at once.
+    public bool LiveOverlay
+    {
+        get => _settings.Current.FrameBoostLiveOverlay;
+        set
+        {
+            if (_settings.Current.FrameBoostLiveOverlay == value) return;
+            _settings.Current.FrameBoostLiveOverlay = value;
+            _settings.Save();
+            OnPropertyChanged();
+        }
+    }
+
     // ---- FRAMEBOOST PER GAME (Ultimate) ------------------------------------
 
     /// The saved games, for the list on the page.

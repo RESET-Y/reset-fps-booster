@@ -24,6 +24,8 @@ public sealed class FrameBoostBetaTelemetry
     // number a player feels, so it is reported separately rather than folded
     // into CaptureLatencyMs.
     public double? OnScreenAgeMs { get; init; }
+    /// Capture to on screen, the engine's own mean for the last second.
+    public double? PipelineLatencyMs { get; init; }
 
     // The display the boost is running on. The panel needs it to say whether
     // doubling can still reach the screen: above half the refresh rate the

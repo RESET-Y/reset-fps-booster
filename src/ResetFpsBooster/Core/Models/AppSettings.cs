@@ -97,6 +97,9 @@ public sealed class AppSettings
     /// <summary>FrameBoost per game (Ultimate): process name in lower case -> saved mode.</summary>
     public Dictionary<string, FrameBoostGameProfile> FrameBoostGameProfiles { get; set; } = new();
 
+    /// <summary>Live display in game while FrameBoost runs (Ultimate).</summary>
+    public bool FrameBoostLiveOverlay { get; set; } = true;
+
     /// <summary>The picture the player set on the Picture page: saturation, brightness and contrast, -100..100.</summary>
     public PicturePreset PictureCurrent { get; set; } = new();
 

@@ -76,6 +76,7 @@ public partial class App : Application
         // The picture goes back to Windows' own, whatever the app had changed.
         _services?.PictureWatch.Stop();
         _services?.FrameBoostAutoStart.Dispose();
+        _services?.FrameBoostLive.Dispose();
         _services?.Picture.Restore();
         base.OnExit(e);
     }
@@ -87,6 +88,7 @@ public partial class App : Application
         _services.Picture.Restore();
         _services.PictureWatch.Start();
         _services.FrameBoostAutoStart.Start();
+        _services.FrameBoostLive.Start();
         var mainViewModel = new MainViewModel(_services);
 
         var window = new MainWindow { DataContext = mainViewModel, Opacity = 0, Settings = _services.Settings };

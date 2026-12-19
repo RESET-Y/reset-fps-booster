@@ -33,6 +33,7 @@ public sealed class AppServices
     public IPictureService Picture { get; }
     public PictureWatcher PictureWatch { get; }
     public FrameBoostAutoStarter FrameBoostAutoStart { get; }
+    public FrameBoostLiveOverlay FrameBoostLive { get; }
 
     public AppServices()
     {
@@ -75,5 +76,6 @@ public sealed class AppServices
         Picture = new PictureService(Settings);
         PictureWatch = new PictureWatcher(Picture, GameLibrary, Settings);
         FrameBoostAutoStart = new FrameBoostAutoStarter(FrameBoostBeta, Settings, Auth);
+        FrameBoostLive = new FrameBoostLiveOverlay(FrameBoostBeta, Settings, Auth);
     }
 }

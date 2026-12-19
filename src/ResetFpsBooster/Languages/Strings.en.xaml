@@ -93,6 +93,8 @@
     <sys:String x:Key="FB.PremiumFeatureDot" xml:space="preserve">FrameBoost is a Premium feature.</sys:String>
     <sys:String x:Key="FB.NeedsUltimate" xml:space="preserve">This mode is part of Ultimate. Premium includes 2x; Ultimate adds Auto and 3x to 10x.</sys:String>
     <sys:String x:Key="FB.PerGameTitle" xml:space="preserve">FrameBoost per game · Ultimate</sys:String>
+    <sys:String x:Key="FB.LiveOverlay" xml:space="preserve">Live display in game · Ultimate</sys:String>
+    <sys:String x:Key="FB.LiveOverlayHint" xml:space="preserve">A small label in the top left corner while FrameBoost runs: game FPS → screen FPS, the mode and the latency, updated twice a second. It is not visible in screenshots or recordings, and clicks go through it.</sys:String>
     <sys:String x:Key="FB.PerGameHint" xml:space="preserve">Pick the game above, set the mode, then save it. With autostart on, FrameBoost turns on by itself with this mode whenever the game is in front, and turns off when you close it. Stopping it by hand keeps it off until the game is closed.</sys:String>
     <sys:String x:Key="FB.PerGameSave" xml:space="preserve">Save for this game</sys:String>
     <sys:String x:Key="FB.PerGameRemove" xml:space="preserve">Remove</sys:String>

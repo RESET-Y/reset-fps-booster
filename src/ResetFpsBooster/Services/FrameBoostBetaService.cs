@@ -270,6 +270,7 @@ public sealed class FrameBoostBetaService : IFrameBoostBetaService, IDisposable
                 PollTimeMs = ReadField(lastMatchLine, "Poll time"),
                 CaptureLatencyMs = ReadField(lastMatchLine, "Capture latency (real, avg)"),
                 OnScreenAgeMs = ReadField(lastMatchLine, "On-screen age"),
+                PipelineLatencyMs = ReadField(lastMatchLine, "Pipeline latency"),
                 DisplayHz = ReadField(lastMatchLine, "Display Hz"),
                 DuplicateFps = ReadField(lastMatchLine, "Duplicate frames skipped/s"),
                 DoublingActive = lastMatchLine.Contains("Doubling: on", StringComparison.Ordinal) ? 1 : 0,

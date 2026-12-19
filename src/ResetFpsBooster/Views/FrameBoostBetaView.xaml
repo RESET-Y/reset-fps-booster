@@ -228,6 +228,15 @@
                         <TextBlock Style="{StaticResource Text.Caption}" Margin="54,4,0,0" TextWrapping="Wrap"
                                    Text="{DynamicResource FB.LowLatencyHint}"/>
 
+                        <!-- Live display in game (Ultimate): applies at once, also while running. -->
+                        <StackPanel Orientation="Horizontal" Margin="0,18,0,0">
+                            <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding LiveOverlay}" VerticalAlignment="Center"/>
+                            <TextBlock Text="{DynamicResource FB.LiveOverlay}" FontFamily="Segoe UI Bold" FontStyle="Italic" Margin="12,0,0,0"
+                                       VerticalAlignment="Center" Foreground="{StaticResource Brush.TextPrimary}"/>
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource Text.Caption}" Margin="54,4,0,0" TextWrapping="Wrap"
+                                   Text="{DynamicResource FB.LiveOverlayHint}"/>
+
                         <!-- FrameBoost per game (Ultimate): save the mode for the picked
                              game; with autostart it turns on when that game is in front. -->
                         <TextBlock Text="{DynamicResource FB.PerGameTitle}" FontFamily="Segoe UI Bold" FontStyle="Italic" Margin="0,22,0,0"

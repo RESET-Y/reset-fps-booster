@@ -93,6 +93,8 @@
     <sys:String x:Key="FB.PremiumFeatureDot" xml:space="preserve">FrameBoost — премиум-функция.</sys:String>
     <sys:String x:Key="FB.NeedsUltimate" xml:space="preserve">Этот режим входит в Ultimate. Premium включает 2x, Ultimate добавляет Авто и от 3x до 10x.</sys:String>
     <sys:String x:Key="FB.PerGameTitle" xml:space="preserve">FrameBoost для каждой игры · Ultimate</sys:String>
+    <sys:String x:Key="FB.LiveOverlay" xml:space="preserve">Показ в игре · Ultimate</sys:String>
+    <sys:String x:Key="FB.LiveOverlayHint" xml:space="preserve">Небольшая надпись в левом верхнем углу, пока работает FrameBoost: FPS игры → FPS на экране, режим и задержка, обновляется дважды в секунду. Не видна на скриншотах и записях, клики проходят сквозь неё.</sys:String>
     <sys:String x:Key="FB.PerGameHint" xml:space="preserve">Выберите игру выше, настройте режим и сохраните. С автозапуском FrameBoost сам включается в этом режиме, когда игра на переднем плане, и выключается, когда вы её закрываете. Если остановить его вручную, он не включится, пока игра не будет закрыта.</sys:String>
     <sys:String x:Key="FB.PerGameSave" xml:space="preserve">Сохранить для этой игры</sys:String>
     <sys:String x:Key="FB.PerGameRemove" xml:space="preserve">Удалить</sys:String>
