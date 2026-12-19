@@ -8,7 +8,13 @@ public enum CrosshairShape
     Circle,
     CircleDot,
     TShape,
-    Image
+    Image,
+    // CROSSHAIR PRO (Ultimate, 2026-12-20). Appended, so the numbers of the
+    // shapes above - which is how the settings file stores them - stay put.
+    XCross,
+    Box,
+    Chevron,
+    CrossCircle
 }
 
 /// <summary>
@@ -47,4 +53,11 @@ public sealed class CrosshairStyle
 
     /// <summary>0 = the primary monitor, then the others in Windows' order.</summary>
     public int Screen { get; set; }
+
+    /// <summary>Ultimate-only shapes (Crosshair Pro).</summary>
+    public static bool IsProShape(CrosshairShape shape) =>
+        shape is CrosshairShape.XCross or CrosshairShape.Box or CrosshairShape.Chevron or CrosshairShape.CrossCircle;
+
+    /// <summary>A separate copy, for a game's own crosshair.</summary>
+    public CrosshairStyle Clone() => (CrosshairStyle)MemberwiseClone();
 }

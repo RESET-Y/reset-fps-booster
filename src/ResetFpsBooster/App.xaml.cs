@@ -77,6 +77,7 @@ public partial class App : Application
         _services?.PictureWatch.Stop();
         _services?.FrameBoostAutoStart.Dispose();
         _services?.FrameBoostLive.Dispose();
+        _services?.CrosshairGames.Dispose();
         _services?.Picture.Restore();
         base.OnExit(e);
     }
@@ -89,6 +90,7 @@ public partial class App : Application
         _services.PictureWatch.Start();
         _services.FrameBoostAutoStart.Start();
         _services.FrameBoostLive.Start();
+        _services.CrosshairGames.Start();
         var mainViewModel = new MainViewModel(_services);
 
         var window = new MainWindow { DataContext = mainViewModel, Opacity = 0, Settings = _services.Settings };

@@ -85,8 +85,11 @@ public sealed class CrosshairService : ICrosshairService
         if (!settings.Current.CrosshairEnabled) return;
         try
         {
-            if (await auth.IsPremiumAsync())
-                Application.Current.Dispatcher.Invoke(() => Show(settings.Current.Crosshair));
+            var plan = await auth.PlanStatusAsync();
+            if (!plan.IsPremium) return;
+            // A Pro shape left saved after Ultimate ended stays off, not swapped.
+            if (CrosshairStyle.IsProShape(settings.Current.Crosshair.Shape) && !plan.IsUltimate) return;
+            Application.Current.Dispatcher.Invoke(() => Show(settings.Current.Crosshair));
         }
         catch { /* stays off; the page can turn it on */ }
     }

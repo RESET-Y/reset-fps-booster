@@ -74,6 +74,12 @@ public sealed class AppSettings
     /// back on at the next start once premium is confirmed.</summary>
     public bool CrosshairEnabled { get; set; }
 
+    /// <summary>Crosshair per game (Ultimate): process name in lower case -> that game's own crosshair.</summary>
+    public Dictionary<string, CrosshairStyle> CrosshairGameProfiles { get; set; } = new();
+
+    /// <summary>Show the crosshair only while a game with its own crosshair is in front.</summary>
+    public bool CrosshairOnlyInSavedGames { get; set; }
+
     /// <summary>Sens-Finder: the game last chosen, the mouse's DPI, and each game's own sensitivity,
     /// field of view and resolution (by game name), so the next test starts from the same values.</summary>
     public ResetFpsBooster.Core.Sensitivity.SensGame SensGame { get; set; } = ResetFpsBooster.Core.Sensitivity.SensGame.CounterStrike2;

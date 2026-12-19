@@ -553,6 +553,18 @@
     <sys:String x:Key="Cross.ShapeCircle" xml:space="preserve">Круг</sys:String>
     <sys:String x:Key="Cross.ShapeCircleDot" xml:space="preserve">Круг с точкой</sys:String>
     <sys:String x:Key="Cross.ShapeT" xml:space="preserve">Т-образный</sys:String>
+    <sys:String x:Key="Cross.ShapeX" xml:space="preserve">X-крест</sys:String>
+    <sys:String x:Key="Cross.ShapeBox" xml:space="preserve">Квадрат</sys:String>
+    <sys:String x:Key="Cross.ShapeChevron" xml:space="preserve">Уголок</sys:String>
+    <sys:String x:Key="Cross.ShapeCrossCircle" xml:space="preserve">Крест + круг</sys:String>
+    <sys:String x:Key="Cross.NeedsUltimate" xml:space="preserve">Это часть Crosshair Pro в Ultimate. В предпросмотре можно попробовать, на экране нужен Ultimate.</sys:String>
+    <sys:String x:Key="Cross.PerGameTitle" xml:space="preserve">Прицел для каждой игры · Ultimate</sys:String>
+    <sys:String x:Key="Cross.PerGameHint" xml:space="preserve">Настройте прицел выше, выберите окно игры и сохраните. Когда эта игра на переднем плане, её прицел показывается сам, даже если прицел выключен, а при выходе возвращается обычный.</sys:String>
+    <sys:String x:Key="Cross.PerGameSave" xml:space="preserve">Сохранить для этой игры</sys:String>
+    <sys:String x:Key="Cross.PerGameRefresh" xml:space="preserve">Обновить список окон</sys:String>
+    <sys:String x:Key="Cross.PerGameRemove" xml:space="preserve">Удалить</sys:String>
+    <sys:String x:Key="Cross.PerGameSaved" xml:space="preserve">Сохранено для {0}. Прицел появится сам, когда игра на переднем плане.</sys:String>
+    <sys:String x:Key="Cross.OnlyInSaved" xml:space="preserve">Показывать прицел только в сохранённых играх</sys:String>
     <sys:String x:Key="Cross.ShapeImage" xml:space="preserve">Своё изображение</sys:String>
     <sys:String x:Key="Cross.PreviewLabel" xml:space="preserve">Предпросмотр</sys:String>
     <sys:String x:Key="Cross.PreviewHint" xml:space="preserve">Увеличено в три раза, чтобы был виден каждый пиксель. В игре он рисуется точно по пикселям в центре экрана.</sys:String>

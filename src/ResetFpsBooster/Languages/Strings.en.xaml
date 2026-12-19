@@ -553,6 +553,18 @@
     <sys:String x:Key="Cross.ShapeCircle" xml:space="preserve">Circle</sys:String>
     <sys:String x:Key="Cross.ShapeCircleDot" xml:space="preserve">Circle with dot</sys:String>
     <sys:String x:Key="Cross.ShapeT" xml:space="preserve">T shape</sys:String>
+    <sys:String x:Key="Cross.ShapeX" xml:space="preserve">X cross</sys:String>
+    <sys:String x:Key="Cross.ShapeBox" xml:space="preserve">Square</sys:String>
+    <sys:String x:Key="Cross.ShapeChevron" xml:space="preserve">Chevron</sys:String>
+    <sys:String x:Key="Cross.ShapeCrossCircle" xml:space="preserve">Cross + circle</sys:String>
+    <sys:String x:Key="Cross.NeedsUltimate" xml:space="preserve">This is part of Crosshair Pro in Ultimate. You can try it in the preview; on screen it needs Ultimate.</sys:String>
+    <sys:String x:Key="Cross.PerGameTitle" xml:space="preserve">Crosshair per game · Ultimate</sys:String>
+    <sys:String x:Key="Cross.PerGameHint" xml:space="preserve">Set the crosshair above, pick the game window and save. Whenever that game is in front, its own crosshair is shown by itself - also when the crosshair is switched off - and the usual one comes back when you leave it.</sys:String>
+    <sys:String x:Key="Cross.PerGameSave" xml:space="preserve">Save for this game</sys:String>
+    <sys:String x:Key="Cross.PerGameRefresh" xml:space="preserve">Read the window list again</sys:String>
+    <sys:String x:Key="Cross.PerGameRemove" xml:space="preserve">Remove</sys:String>
+    <sys:String x:Key="Cross.PerGameSaved" xml:space="preserve">Saved for {0}. It shows by itself whenever the game is in front.</sys:String>
+    <sys:String x:Key="Cross.OnlyInSaved" xml:space="preserve">Show the crosshair only in saved games</sys:String>
     <sys:String x:Key="Cross.ShapeImage" xml:space="preserve">Own image</sys:String>
     <sys:String x:Key="Cross.PreviewLabel" xml:space="preserve">Preview</sys:String>
     <sys:String x:Key="Cross.PreviewHint" xml:space="preserve">Three times enlarged, so every pixel can be seen. In the game it is drawn pixel-exact in the centre of the screen.</sys:String>

@@ -2755,6 +2755,66 @@
     "de": "T-Form",
     "ru": "Т-образный"
   },
+  "Cross.ShapeX": {
+    "en": "X cross",
+    "de": "X-Kreuz",
+    "ru": "X-крест"
+  },
+  "Cross.ShapeBox": {
+    "en": "Square",
+    "de": "Quadrat",
+    "ru": "Квадрат"
+  },
+  "Cross.ShapeChevron": {
+    "en": "Chevron",
+    "de": "Winkel",
+    "ru": "Уголок"
+  },
+  "Cross.ShapeCrossCircle": {
+    "en": "Cross + circle",
+    "de": "Kreuz + Kreis",
+    "ru": "Крест + круг"
+  },
+  "Cross.NeedsUltimate": {
+    "en": "This is part of Crosshair Pro in Ultimate. You can try it in the preview; on screen it needs Ultimate.",
+    "de": "Das gehört zu Fadenkreuz Pro in Ultimate. In der Vorschau kannst du es ausprobieren, auf dem Bildschirm braucht es Ultimate.",
+    "ru": "Это часть Crosshair Pro в Ultimate. В предпросмотре можно попробовать, на экране нужен Ultimate."
+  },
+  "Cross.PerGameTitle": {
+    "en": "Crosshair per game · Ultimate",
+    "de": "Fadenkreuz pro Spiel · Ultimate",
+    "ru": "Прицел для каждой игры · Ultimate"
+  },
+  "Cross.PerGameHint": {
+    "en": "Set the crosshair above, pick the game window and save. Whenever that game is in front, its own crosshair is shown by itself - also when the crosshair is switched off - and the usual one comes back when you leave it.",
+    "de": "Stell oben das Fadenkreuz ein, wähle das Spielfenster und speichere. Sobald dieses Spiel im Vordergrund ist, wird sein eigenes Fadenkreuz von selbst gezeigt, auch wenn das Fadenkreuz ausgeschaltet ist. Verlässt du das Spiel, kommt das normale zurück.",
+    "ru": "Настройте прицел выше, выберите окно игры и сохраните. Когда эта игра на переднем плане, её прицел показывается сам, даже если прицел выключен, а при выходе возвращается обычный."
+  },
+  "Cross.PerGameSave": {
+    "en": "Save for this game",
+    "de": "Für dieses Spiel speichern",
+    "ru": "Сохранить для этой игры"
+  },
+  "Cross.PerGameRefresh": {
+    "en": "Read the window list again",
+    "de": "Fensterliste neu lesen",
+    "ru": "Обновить список окон"
+  },
+  "Cross.PerGameRemove": {
+    "en": "Remove",
+    "de": "Entfernen",
+    "ru": "Удалить"
+  },
+  "Cross.PerGameSaved": {
+    "en": "Saved for {0}. It shows by itself whenever the game is in front.",
+    "de": "Für {0} gespeichert. Es erscheint von selbst, sobald das Spiel im Vordergrund ist.",
+    "ru": "Сохранено для {0}. Прицел появится сам, когда игра на переднем плане."
+  },
+  "Cross.OnlyInSaved": {
+    "en": "Show the crosshair only in saved games",
+    "de": "Fadenkreuz nur in gespeicherten Spielen zeigen",
+    "ru": "Показывать прицел только в сохранённых играх"
+  },
   "Cross.ShapeImage": {
     "en": "Own image",
     "de": "Eigenes Bild",

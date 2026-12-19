@@ -22,7 +22,76 @@ public static class CrosshairRenderer
 {
     public static BitmapSource? Render(CrosshairStyle s)
     {
-        return s.Shape == CrosshairShape.Image ? RenderImage(s) : RenderShape(s);
+        if (s.Shape == CrosshairShape.Image) return RenderImage(s);
+        if (s.Shape is CrosshairShape.XCross or CrosshairShape.Box or CrosshairShape.Chevron) return RenderPro(s);
+        return RenderShape(s);
+    }
+
+    // CROSSHAIR PRO (Ultimate): the shapes that are not axis-aligned bars.
+    // Diagonals cannot be whole pixels, so these are drawn smooth, with the
+    // outline as a wider black stroke underneath, like the circle.
+    //   XCross   four diagonal arms around the gap
+    //   Box      a square outline, half its side = the length
+    //   Chevron  an upward ^ with its tip just below the centre, arms = length
+    private static BitmapSource RenderPro(CrosshairStyle s)
+    {
+        int t = Math.Clamp(s.Thickness, 1, 20);
+        int len = Math.Clamp(s.Length, 0, 100);
+        int gap = Math.Clamp(s.Gap, 0, 60);
+        int o = s.Outline ? Math.Clamp(s.OutlineThickness, 1, 4) : 0;
+
+        int reach = gap + Math.Max(len, t + 2) + t + o + 4;
+        int size = Math.Max(16, 2 * reach);
+        size += size % 2;
+        double c = size / 2.0;
+
+        var geometry = new StreamGeometry();
+        using (var g = geometry.Open())
+        {
+            void Line(double x1, double y1, double x2, double y2)
+            {
+                g.BeginFigure(new Point(x1, y1), false, false);
+                g.LineTo(new Point(x2, y2), true, false);
+            }
+            const double d = 0.70710678;   // 45 degrees
+            switch (s.Shape)
+            {
+                case CrosshairShape.XCross:
+                    foreach (var (sx, sy) in new[] { (1, 1), (1, -1), (-1, 1), (-1, -1) })
+                        Line(c + sx * gap * d, c + sy * gap * d, c + sx * (gap + len) * d, c + sy * (gap + len) * d);
+                    break;
+                case CrosshairShape.Box:
+                {
+                    double h = Math.Max(len, t + 2);
+                    g.BeginFigure(new Point(c - h, c - h), false, true);
+                    g.LineTo(new Point(c + h, c - h), true, false);
+                    g.LineTo(new Point(c + h, c + h), true, false);
+                    g.LineTo(new Point(c - h, c + h), true, false);
+                    break;
+                }
+                case CrosshairShape.Chevron:
+                {
+                    double tipY = c + gap;
+                    g.BeginFigure(new Point(c - len * d, tipY + len * d), false, false);
+                    g.LineTo(new Point(c, tipY), true, false);
+                    g.LineTo(new Point(c + len * d, tipY + len * d), true, false);
+                    break;
+                }
+            }
+        }
+        geometry.Freeze();
+
+        var fill = new SolidColorBrush(ParseColor(s.Color));
+        fill.Freeze();
+        var bmp = new RenderTargetBitmap(size, size, 96, 96, PixelFormats.Pbgra32);
+        bmp.Render(Visual(aliased: false, dc =>
+        {
+            Pen P(Brush b, double w) => new(b, w) { StartLineCap = PenLineCap.Flat, EndLineCap = PenLineCap.Flat, LineJoin = PenLineJoin.Miter };
+            if (o > 0) dc.DrawGeometry(null, P(Brushes.Black, t + 2 * o), geometry);
+            dc.DrawGeometry(null, P(fill, t), geometry);
+        }));
+        bmp.Freeze();
+        return bmp;
     }
 
     private static BitmapSource RenderShape(CrosshairStyle s)
@@ -39,9 +108,9 @@ public static class CrosshairRenderer
         int st = c - t / 2;   // first pixel of the centre block
 
         var bars = new List<Int32Rect>();
-        bool arms = s.Shape is CrosshairShape.Cross or CrosshairShape.CrossDot or CrosshairShape.TShape;
+        bool arms = s.Shape is CrosshairShape.Cross or CrosshairShape.CrossDot or CrosshairShape.TShape or CrosshairShape.CrossCircle;
         bool dot = s.Shape is CrosshairShape.CrossDot or CrosshairShape.Dot or CrosshairShape.CircleDot;
-        bool circle = s.Shape is CrosshairShape.Circle or CrosshairShape.CircleDot;
+        bool circle = s.Shape is CrosshairShape.Circle or CrosshairShape.CircleDot or CrosshairShape.CrossCircle;
 
         if (arms && len > 0)
         {
@@ -70,7 +139,8 @@ public static class CrosshairRenderer
         // 2) the circle, smooth; its radius is the length, at least clear of the dot
         if (circle)
         {
-            double radius = Math.Max(len, t + 2);
+            // Cross + circle (Pro): the ring runs through the middle of the arms.
+            double radius = s.Shape == CrosshairShape.CrossCircle ? gap + len / 2.0 + t / 2.0 : Math.Max(len, t + 2);
             var centre = new Point(st + t / 2.0, st + t / 2.0);
             bmp.Render(Visual(aliased: false, dc =>
             {

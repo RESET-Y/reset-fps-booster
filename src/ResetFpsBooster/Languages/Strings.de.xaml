@@ -553,6 +553,18 @@
     <sys:String x:Key="Cross.ShapeCircle" xml:space="preserve">Kreis</sys:String>
     <sys:String x:Key="Cross.ShapeCircleDot" xml:space="preserve">Kreis mit Punkt</sys:String>
     <sys:String x:Key="Cross.ShapeT" xml:space="preserve">T-Form</sys:String>
+    <sys:String x:Key="Cross.ShapeX" xml:space="preserve">X-Kreuz</sys:String>
+    <sys:String x:Key="Cross.ShapeBox" xml:space="preserve">Quadrat</sys:String>
+    <sys:String x:Key="Cross.ShapeChevron" xml:space="preserve">Winkel</sys:String>
+    <sys:String x:Key="Cross.ShapeCrossCircle" xml:space="preserve">Kreuz + Kreis</sys:String>
+    <sys:String x:Key="Cross.NeedsUltimate" xml:space="preserve">Das gehört zu Fadenkreuz Pro in Ultimate. In der Vorschau kannst du es ausprobieren, auf dem Bildschirm braucht es Ultimate.</sys:String>
+    <sys:String x:Key="Cross.PerGameTitle" xml:space="preserve">Fadenkreuz pro Spiel · Ultimate</sys:String>
+    <sys:String x:Key="Cross.PerGameHint" xml:space="preserve">Stell oben das Fadenkreuz ein, wähle das Spielfenster und speichere. Sobald dieses Spiel im Vordergrund ist, wird sein eigenes Fadenkreuz von selbst gezeigt, auch wenn das Fadenkreuz ausgeschaltet ist. Verlässt du das Spiel, kommt das normale zurück.</sys:String>
+    <sys:String x:Key="Cross.PerGameSave" xml:space="preserve">Für dieses Spiel speichern</sys:String>
+    <sys:String x:Key="Cross.PerGameRefresh" xml:space="preserve">Fensterliste neu lesen</sys:String>
+    <sys:String x:Key="Cross.PerGameRemove" xml:space="preserve">Entfernen</sys:String>
+    <sys:String x:Key="Cross.PerGameSaved" xml:space="preserve">Für {0} gespeichert. Es erscheint von selbst, sobald das Spiel im Vordergrund ist.</sys:String>
+    <sys:String x:Key="Cross.OnlyInSaved" xml:space="preserve">Fadenkreuz nur in gespeicherten Spielen zeigen</sys:String>
     <sys:String x:Key="Cross.ShapeImage" xml:space="preserve">Eigenes Bild</sys:String>
     <sys:String x:Key="Cross.PreviewLabel" xml:space="preserve">Vorschau</sys:String>
     <sys:String x:Key="Cross.PreviewHint" xml:space="preserve">Dreifach vergrößert, damit jeder Pixel zu sehen ist. Im Spiel wird es pixelgenau in die Bildschirmmitte gezeichnet.</sys:String>

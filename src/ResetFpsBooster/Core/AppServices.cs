@@ -34,6 +34,7 @@ public sealed class AppServices
     public PictureWatcher PictureWatch { get; }
     public FrameBoostAutoStarter FrameBoostAutoStart { get; }
     public FrameBoostLiveOverlay FrameBoostLive { get; }
+    public CrosshairGameWatcher CrosshairGames { get; }
 
     public AppServices()
     {
@@ -77,5 +78,6 @@ public sealed class AppServices
         PictureWatch = new PictureWatcher(Picture, GameLibrary, Settings, Auth);
         FrameBoostAutoStart = new FrameBoostAutoStarter(FrameBoostBeta, Settings, Auth);
         FrameBoostLive = new FrameBoostLiveOverlay(FrameBoostBeta, Settings, Auth);
+        CrosshairGames = new CrosshairGameWatcher(Crosshair, Settings, Auth);
     }
 }

@@ -78,12 +78,17 @@ public sealed partial class CrosshairViewModel : ViewModelBase
     public bool HasSeveralScreens => Screens.Count > 1;
     [ObservableProperty] private CrosshairScreenChoice? _selectedScreen;
 
-    public CrosshairViewModel(ICrosshairService crosshair, ISettingsService settings, IAuthService auth, Action openAccount)
+    public CrosshairViewModel(ICrosshairService crosshair, ISettingsService settings, IAuthService auth,
+                              CrosshairGameWatcher games, Action openAccount)
     {
         _crosshair = crosshair;
         _settings = settings;
         _auth = auth;
+        _games = games;
         _openAccount = openAccount;
+        _onlyInSavedGames = settings.Current.CrosshairOnlyInSavedGames;
+        RefreshGameWindows();
+        RefreshGameProfiles();
 
         _loading = true;
         var s = Style;
@@ -119,6 +124,10 @@ public sealed partial class CrosshairViewModel : ViewModelBase
             new(CrosshairShape.CircleDot, Loc.T("Cross.ShapeCircleDot")),
             new(CrosshairShape.TShape, Loc.T("Cross.ShapeT")),
             new(CrosshairShape.Image, Loc.T("Cross.ShapeImage")),
+            new(CrosshairShape.XCross, Loc.T("Cross.ShapeX") + " · Ultimate"),
+            new(CrosshairShape.Box, Loc.T("Cross.ShapeBox") + " · Ultimate"),
+            new(CrosshairShape.Chevron, Loc.T("Cross.ShapeChevron") + " · Ultimate"),
+            new(CrosshairShape.CrossCircle, Loc.T("Cross.ShapeCrossCircle") + " · Ultimate"),
         };
         OnPropertyChanged(nameof(Shapes));
         SelectedShape = Shapes.FirstOrDefault(x => x.Shape == Style.Shape) ?? Shapes[0];
@@ -138,6 +147,7 @@ public sealed partial class CrosshairViewModel : ViewModelBase
         change(Style);
         _settings.Save();
         Redraw();
+        if (_crosshair.IsShown && CrosshairStyle.IsProShape(Style.Shape) && !Plan.IsUltimate) return;
         if (_crosshair.IsShown && !_crosshair.Show(Style))
             StatusMessage = Loc.T("Cross.ImageUnreadable");
     }
@@ -151,7 +161,16 @@ public sealed partial class CrosshairViewModel : ViewModelBase
             StatusMessage = null;
     }
 
-    partial void OnSelectedShapeChanged(CrosshairShapeChoice? value) { if (value is not null) Apply(s => s.Shape = value.Shape); }
+    // A Pro shape can be picked and previewed by anyone - seeing it is part of
+    // the offer - but only shown on screen with Ultimate (TurnOn, and the
+    // overlay refuses it while it is up without Ultimate).
+    partial void OnSelectedShapeChanged(CrosshairShapeChoice? value)
+    {
+        if (value is null) return;
+        Apply(s => s.Shape = value.Shape);
+        if (!_loading && CrosshairStyle.IsProShape(value.Shape) && !Plan.IsUltimate)
+            StatusMessage = Loc.T("Cross.NeedsUltimate");
+    }
     partial void OnSelectedScreenChanged(CrosshairScreenChoice? value) { if (value is not null) Apply(s => s.Screen = value.Index); }
     partial void OnColorChanged(string value)
     {
@@ -203,11 +222,74 @@ public sealed partial class CrosshairViewModel : ViewModelBase
         _loading = false;
     }
 
+    // ---- CROSSHAIR PER GAME (Ultimate) -------------------------------------
+    private readonly CrosshairGameWatcher _games;
+
+    public System.Collections.ObjectModel.ObservableCollection<GameWindowChoice> GameWindows { get; } = new();
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanSaveForGame))]
+    private GameWindowChoice? _selectedGameWindow;
+    public bool CanSaveForGame => SelectedGameWindow is not null;
+
+    public System.Collections.ObjectModel.ObservableCollection<CrosshairGameRow> GameProfiles { get; } = new();
+    public bool HasGameProfiles => GameProfiles.Count > 0;
+
+    [ObservableProperty] private bool _onlyInSavedGames;
+    partial void OnOnlyInSavedGamesChanged(bool value)
+    {
+        _settings.Current.CrosshairOnlyInSavedGames = value;
+        _settings.Save();
+        _games.Refresh();
+    }
+
+    [RelayCommand]
+    private void RefreshGameWindows()
+    {
+        var keep = SelectedGameWindow?.ProcessName;
+        GameWindows.Clear();
+        foreach (var w in FrameBoostBetaWindowList.Read()) GameWindows.Add(w);
+        SelectedGameWindow = GameWindows.FirstOrDefault(w => w.ProcessName == keep) ?? GameWindows.FirstOrDefault();
+    }
+
+    private void RefreshGameProfiles()
+    {
+        GameProfiles.Clear();
+        foreach (var (exe, style) in _settings.Current.CrosshairGameProfiles.OrderBy(kv => kv.Key))
+            GameProfiles.Add(new CrosshairGameRow(exe, CrosshairRenderer.Render(style), () => RemoveGameProfile(exe)));
+        OnPropertyChanged(nameof(HasGameProfiles));
+    }
+
+    // The crosshair as it is set on the page becomes that game's own.
+    [RelayCommand]
+    private async Task SaveForGameAsync()
+    {
+        if (SelectedGameWindow is not { } game) return;
+        await CheckPremiumAsync();
+        if (!Plan.IsUltimate) { StatusMessage = Loc.T("Cross.NeedsUltimate"); return; }
+        _settings.Current.CrosshairGameProfiles[game.ProcessName.ToLowerInvariant()] = Style.Clone();
+        _settings.Save();
+        _games.Refresh();
+        RefreshGameProfiles();
+        StatusMessage = Loc.F("Cross.PerGameSaved", game.ProcessName);
+    }
+
+    private void RemoveGameProfile(string exe)
+    {
+        _settings.Current.CrosshairGameProfiles.Remove(exe);
+        _settings.Save();
+        _games.Refresh();
+        RefreshGameProfiles();
+    }
+
     private async Task CheckPremiumAsync()
     {
-        IsPremium = await _auth.IsPremiumAsync();
+        Plan = await _auth.PlanStatusAsync();
+        IsPremium = Plan.IsPremium;
         PremiumChecked = true;
     }
+
+    /// The paid tier; Pro shapes and the crosshair per game need Ultimate.
+    public PlanStatus Plan { get; private set; } = PlanStatus.Free;
 
     [RelayCommand]
     private void OpenAccount() => _openAccount();
@@ -217,6 +299,7 @@ public sealed partial class CrosshairViewModel : ViewModelBase
     {
         await CheckPremiumAsync();
         if (!IsPremium) { StatusMessage = Loc.T("Cross.PremiumDot"); return; }
+        if (CrosshairStyle.IsProShape(Style.Shape) && !Plan.IsUltimate) { StatusMessage = Loc.T("Cross.NeedsUltimate"); return; }
 
         if (!_crosshair.Show(Style))
         {
@@ -236,4 +319,14 @@ public sealed partial class CrosshairViewModel : ViewModelBase
         _settings.Save();
         IsOn = false;
     }
+}
+
+/// One saved game on the crosshair page: its program, a picture of its crosshair, remove.
+public sealed partial class CrosshairGameRow
+{
+    private readonly Action _remove;
+    public CrosshairGameRow(string exe, ImageSource? preview, Action remove) { Exe = exe; Preview = preview; _remove = remove; }
+    public string Exe { get; }
+    public ImageSource? Preview { get; }
+    [RelayCommand] private void Remove() => _remove();
 }
