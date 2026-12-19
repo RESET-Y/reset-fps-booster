@@ -1128,12 +1128,27 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR lpCmdLine, int) {
     // Low latency stays at 2: it shows frames the moment they are ready, and
     // three frames with no spacing between them would land back to back on one
     // refresh - counted, and never seen.
-    int genFactor = static_cast<int>(std::clamp(ArgValue(args, L"factor", 2.0), 2.0, 5.0) + 0.5);
+    // Up to 10x since 2026-12-19 ("6x 7x 8x 9x und 10x").
+    int genFactor = static_cast<int>(std::clamp(ArgValue(args, L"factor", 2.0), 2.0, 10.0) + 0.5);
+    // AUTO (2026-12-19): "autofps N" asks for N frames a second on screen. The
+    // factor follows the measured source rate - N / source, rounded, 1 to 10 -
+    // and changes only after the new value has held for a whole second, so a
+    // source hovering between two factors does not switch back and forth. At
+    // 1x the real frames go out alone, with no hold.
+    const double autoTargetFps = std::clamp(ArgValue(args, L"autofps", 0.0), 0.0, 1000.0);
+    const bool autoMode = autoTargetFps > 0.0;
+    int autoCandidate = 0;
+    double autoCandidateSince = 0.0;
+    if (autoMode) genFactor = 2;
     if (genFactor > 2 && lowLatency) {
         genFactor = 2;
         Logger::Log("[FrameBoostV2] factor above 2 ignored in low latency mode - running 2x.");
     }
-    if (generate) Logger::Log("[FrameBoostV2] Generation factor " + std::to_string(genFactor)
+    if (generate && autoMode)
+        Logger::Log("[FrameBoostV2] AUTO mode: target " + std::to_string(static_cast<int>(autoTargetFps))
+                    + " FPS on screen, factor chosen from the measured source rate (1x to "
+                    + std::string(lowLatency ? "2" : "10") + "x).");
+    else if (generate) Logger::Log("[FrameBoostV2] Generation factor " + std::to_string(genFactor)
                               + "x: " + std::to_string(genFactor - 1) + " generated frame(s) per real frame.");
     const bool blurOn = smoothAuto || HasArg(args, L"blur");
     // PREDICTION instead of interpolation (see the block after the real
@@ -1658,6 +1673,29 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR lpCmdLine, int) {
             if (srtIntervalMs <= 0.0) telemetry.NoteContentDtZero();
         }
 
+        // AUTO: follow the source rate (see autoTargetFps). Not upward while the
+        // brake has fired in the last second: skipped frames make the source
+        // look slower than it is, and a higher factor would only deepen the
+        // backlog that set the brake off.
+        if (autoMode && generate && cadenceMs > 0.0) {
+            const double sourceFps = 1000.0 / cadenceMs;
+            int want = static_cast<int>(std::lround(autoTargetFps / sourceFps));
+            want = std::clamp(want, 1, lowLatency ? 2 : 10);
+            const bool braking = NowMs() - lastBrakeMs < 1000.0;
+            if (want == genFactor || (braking && want > genFactor)) {
+                autoCandidate = 0;
+            } else if (want != autoCandidate) {
+                autoCandidate = want;
+                autoCandidateSince = NowMs();
+            } else if (NowMs() - autoCandidateSince >= 1000.0) {
+                Logger::Log("[FrameBoostV2] AUTO: " + std::to_string(genFactor) + "x -> " + std::to_string(want)
+                            + "x (source " + std::to_string(static_cast<int>(sourceFps + 0.5)) + " FPS, target "
+                            + std::to_string(static_cast<int>(autoTargetFps)) + ").");
+                genFactor = want;
+                autoCandidate = 0;
+            }
+        }
+
         // dt > 0 IS STILL THE WHOLE RULE, and it is still not a tolerance.
         //
         // QPC is monotonic, so on this clock dtQpc <= 0 should never happen. If
@@ -1833,7 +1871,8 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR lpCmdLine, int) {
         // switch on and off between skips.
         const bool behind = !syntheticMode
             && (capture.QueueDepth() > 1 || NowMs() - lastBrakeMs < 1000.0);
-        if (pairUsable && generate && !predictMode && stepFraction > 0.0 && !behind) {
+        // genFactor > 1: at 1x (auto, fast source) there is nothing to space out.
+        if (pairUsable && generate && !predictMode && genFactor > 1 && stepFraction > 0.0 && !behind) {
             const double holdFrom = NowMs();
             holdRequestedMs = (cadenceMs > 0.0 ? cadenceMs : pairIntervalMs) * stepFraction;
             STAGE(8); WaitUntil(holdFrom + holdRequestedMs, timer);
