@@ -24,12 +24,27 @@ public sealed partial class FrameBoostBetaViewModel : ViewModelBase, IDisposable
     [NotifyPropertyChangedFor(nameof(CapAdvice))]
     private bool _lowLatency;
 
-    /// 2x or 3x: one or two generated frames per real frame. Picked before
-    /// starting, like low latency, which keeps the engine at 2x.
-    public IReadOnlyList<int> Factors { get; } = new[] { 2, 3, 4, 5 };
+    /// The mode: Auto (0) or a fixed 2x to 10x, i.e. one to nine generated
+    /// frames per real frame. Picked before starting, like low latency, which
+    /// keeps the engine at 2x.
+    public IReadOnlyList<FactorChoice> Factors { get; } = BuildFactors();
+
+    private static IReadOnlyList<FactorChoice> BuildFactors()
+    {
+        // Modes above the plan stay in the list, marked: seeing what Ultimate
+        // adds is part of the offer. Starting one says why it does not run.
+        var list = new List<FactorChoice> { new(0, Loc.T("FB.FactorAuto") + " · Ultimate") };
+        list.Add(new FactorChoice(2, "2x"));
+        // 3x to 5x carry the mark too: premium bought before ultimate keeps
+        // them (PlanStatus.Legacy) and can still start them despite the label.
+        for (int f = 3; f <= 10; f++) list.Add(new FactorChoice(f, $"{f}x · Ultimate"));
+        return list;
+    }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CapAdvice))]
+    [NotifyPropertyChangedFor(nameof(IsAuto))]
+    [NotifyPropertyChangedFor(nameof(ModeLockNotice))]
     private int _factor;
 
     partial void OnFactorChanged(int value)
@@ -38,8 +53,22 @@ public sealed partial class FrameBoostBetaViewModel : ViewModelBase, IDisposable
         _settings.Save();
     }
 
+    /// AUTO: the frames a second the screen should get. The engine picks the
+    /// factor from the game's measured frame rate and follows it.
+    public bool IsAuto => Factor == 0;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CapAdvice))]
+    private int _autoTargetFps;
+
+    partial void OnAutoTargetFpsChanged(int value)
+    {
+        _settings.Current.FrameBoostAutoFps = value;
+        _settings.Save();
+    }
+
     /// The factor the engine will really run: low latency stays at 2x.
-    private int EffectiveFactor => LowLatency ? 2 : Factor;
+    private int EffectiveFactor => LowLatency ? 2 : Math.Max(Factor, 2);
 
     /// THE CAP TO RECOMMEND, from the refresh rate the user picks.
     ///
@@ -67,7 +96,9 @@ public sealed partial class FrameBoostBetaViewModel : ViewModelBase, IDisposable
         _settings.Save();
     }
 
-    public string CapAdvice => Loc.F("FB.CapAdvice", DisplayHz / EffectiveFactor, DisplayHz, EffectiveFactor);
+    public string CapAdvice => IsAuto && !LowLatency
+        ? Loc.F("FB.CapAdviceAuto", AutoTargetFps)
+        : Loc.F("FB.CapAdvice", DisplayHz / EffectiveFactor, DisplayHz, EffectiveFactor);
 
     /// THE GAME WINDOW, picked from a list like the refresh rate.
     ///
@@ -198,7 +229,9 @@ public sealed partial class FrameBoostBetaViewModel : ViewModelBase, IDisposable
         };
         _ = CheckPremiumAsync();
         _displayHz = settings.Current.FrameBoostDisplayHz > 0 ? settings.Current.FrameBoostDisplayHz : 144;
-        _factor = Math.Clamp(settings.Current.FrameBoostFactor, 2, 5);
+        var savedFactor = settings.Current.FrameBoostFactor;
+        _factor = savedFactor == 0 ? 0 : Math.Clamp(savedFactor, 2, 10);
+        _autoTargetFps = settings.Current.FrameBoostAutoFps > 0 ? settings.Current.FrameBoostAutoFps : _displayHz;
 
         // Built in code from a format string, so it has to be re-announced
         // when the language changes; the XAML texts follow on their own.
@@ -212,9 +245,21 @@ public sealed partial class FrameBoostBetaViewModel : ViewModelBase, IDisposable
 
     private async Task CheckPremiumAsync()
     {
-        IsPremium = await _auth.IsPremiumAsync();
+        Plan = await _auth.PlanStatusAsync();
+        IsPremium = Plan.IsPremium;
         PremiumChecked = true;
+        OnPropertyChanged(nameof(ModeLockNotice));
     }
+
+    /// The paid tier, asked from the server with premium (see CheckPremiumAsync).
+    public PlanStatus Plan { get; private set; } = PlanStatus.Free;
+
+    /// Whether the picked mode is in the plan: Auto and 6x to 10x are
+    /// ultimate, 3x to 5x ultimate or premium bought before ultimate existed.
+    private bool ModeAllowed => Factor == 0 ? Plan.AllowsAuto : Factor <= Plan.MaxFactor;
+
+    /// Shown under the mode box when the picked mode needs ultimate.
+    public string? ModeLockNotice => PremiumChecked && IsPremium && !ModeAllowed ? Loc.T("FB.NeedsUltimate") : null;
 
     [RelayCommand]
     private void OpenAccount() => _openAccount();
@@ -230,6 +275,11 @@ public sealed partial class FrameBoostBetaViewModel : ViewModelBase, IDisposable
             StatusMessage = Loc.T("FB.PremiumFeatureDot");
             return;
         }
+        if (!ModeAllowed)
+        {
+            StatusMessage = Loc.T("FB.NeedsUltimate");
+            return;
+        }
 
         // A game restarted since the list was read has a new window; the old
         // handle would make the engine exit. Read the list again first.
@@ -243,7 +293,7 @@ public sealed partial class FrameBoostBetaViewModel : ViewModelBase, IDisposable
             }
         }
 
-        var error = _service.StartFrameBoost(LowLatency, Factor, SelectedGameWindow?.Handle ?? 0, DisplayHz);
+        var error = _service.StartFrameBoost(LowLatency, Factor, AutoTargetFps, SelectedGameWindow?.Handle ?? 0, DisplayHz);
         if (error is not null)
         {
             StatusMessage = error;
@@ -283,3 +333,6 @@ public sealed partial class FrameBoostBetaViewModel : ViewModelBase, IDisposable
 
     public void Dispose() => StopCapture();
 }
+
+/// One entry of the mode list: 0 = Auto, otherwise the fixed factor.
+public sealed record FactorChoice(int Value, string Label);

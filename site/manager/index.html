@@ -143,6 +143,8 @@ dialog .dhead { display: flex; align-items: center; justify-content: space-betwe
   .kv { grid-template-columns: 1fr; gap: 2px; }
   .kv > span { font-size: 10px; }
 }
+  label.check { display: flex; align-items: center; gap: 8px; margin: 12px 0 4px; cursor: pointer; }
+  label.check input { width: auto; margin: 0; }
 </style>
 </head>
 <body>
@@ -257,6 +259,7 @@ dialog .dhead { display: flex; align-items: center; justify-content: space-betwe
   </div>
   <label for="note">Notiz (für wen?)</label>
   <input id="note" type="text" placeholder="z. B. Max, Discord">
+  <label class="check"><input id="ultimate" type="checkbox"> Ultimate-Code (statt Premium)</label>
   <button class="btn block" id="create" type="button">Code erstellen</button>
   <div class="msg" id="createMsg"></div>
   <div class="created" id="created" hidden>
@@ -529,7 +532,10 @@ $("newCode").addEventListener("click", () => {
 $("create").addEventListener("click", async () => {
   const btn = $("create"); btn.disabled = true; $("createMsg").textContent = "";
   try {
-    const code = await rpc("create_premium_code", { p_duration_days: days, p_max_uses: uses, p_note: $("note").value.trim() || null });
+    // p_product only for ultimate, so a premium code also works before migration 0017.
+    const args = { p_duration_days: days, p_max_uses: uses, p_note: $("note").value.trim() || null };
+    if ($("ultimate").checked) args.p_product = "ultimate";
+    const code = await rpc("create_premium_code", args);
     lastCode = code;
     $("newCode2").textContent = code;
     $("copyHint").textContent = (await copy(code)) ? "In die Zwischenablage kopiert" : "Zum Kopieren gedrückt halten";
@@ -556,7 +562,7 @@ function renderCodes() {
       <article class="card ${c.active ? "" : "off"}">
         <div class="card-top">
           <div style="min-width:0"><div class="code">${esc(c.code)}</div>
-            <div class="when">${c.duration_days ? c.duration_days + " Tage" : "unbegrenzt"} · ${c.uses}/${c.max_uses} eingelöst · ${new Date(c.created_at).toLocaleDateString("de-DE")}</div></div>
+            <div class="when">${c.product === "ultimate" ? "ULTIMATE · " : ""}${c.duration_days ? c.duration_days + " Tage" : "unbegrenzt"} · ${c.uses}/${c.max_uses} eingelöst · ${new Date(c.created_at).toLocaleDateString("de-DE")}</div></div>
           <span class="pill ${c.active ? "ok" : ""}">${c.active ? "Aktiv" : "Aus"}</span>
         </div>
         ${c.note ? `<div class="name">${esc(c.note)}</div>` : ""}

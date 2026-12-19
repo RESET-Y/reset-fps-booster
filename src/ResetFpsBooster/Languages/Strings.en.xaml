@@ -83,11 +83,15 @@
     <sys:String x:Key="FB.YourMonitor" xml:space="preserve">Your monitor:</sys:String>
     <sys:String x:Key="FB.CapAdvice" xml:space="preserve">Cap the game at {0} FPS. FrameBoost {2}x turns that into {1}, which is what a {1} Hz monitor can show.</sys:String>
     <sys:String x:Key="FB.Factor" xml:space="preserve">Mode</sys:String>
-    <sys:String x:Key="FB.FactorHint" xml:space="preserve">2x adds one generated frame per real frame, 3x two, 4x three, 5x four. Higher modes are smoother when the game runs at a fraction of your refresh rate (cap it at refresh rate divided by the mode), but cost more GPU time, and every generated frame is a guess: mistakes show more often, and 4x and 5x need a source of at least 30 FPS to look clean. Low latency mode always runs 2x.</sys:String>
+    <sys:String x:Key="FB.FactorAuto" xml:space="preserve">Auto</sys:String>
+    <sys:String x:Key="FB.AutoTarget" xml:space="preserve">Target</sys:String>
+    <sys:String x:Key="FB.CapAdviceAuto" xml:space="preserve">Auto picks the mode from the game frame rate so the screen gets about {0} FPS (1x to 10x), and follows it when the game gets faster or slower. A steady game frame rate (cap it) looks best.</sys:String>
+    <sys:String x:Key="FB.FactorHint" xml:space="preserve">2x adds one generated frame per real frame, 3x two, up to 10x nine. Higher modes are smoother when the game runs at a fraction of your refresh rate (cap it at refresh rate divided by the mode), but cost more GPU time, and every generated frame is a guess: mistakes show more often, and high modes need a source of at least 30 FPS to look clean. Auto picks the mode for you. Low latency mode always runs 2x.</sys:String>
     <sys:String x:Key="FB.GpuRoom" xml:space="preserve">Leave the GPU some room. FrameBoost needs a few milliseconds of GPU time for every frame it generates. If the game already runs the GPU at 100%, lower the resolution or graphics settings until it doesn't.</sys:String>
     <sys:String x:Key="FB.SteadyCap" xml:space="preserve">A steady, capped frame rate works much better than an uncapped one that jumps around.</sys:String>
     <sys:String x:Key="FB.PremiumFeature" xml:space="preserve">FrameBoost is a Premium feature</sys:String>
     <sys:String x:Key="FB.PremiumFeatureDot" xml:space="preserve">FrameBoost is a Premium feature.</sys:String>
+    <sys:String x:Key="FB.NeedsUltimate" xml:space="preserve">This mode is part of Ultimate. Premium includes 2x; Ultimate adds Auto and 3x to 10x.</sys:String>
     <sys:String x:Key="FB.PremiumHint" xml:space="preserve">Sign in with an account that has Premium to turn FrameBoost on.</sys:String>
     <sys:String x:Key="FB.GoToAccount" xml:space="preserve">Go to Account</sys:String>
     <sys:String x:Key="FB.TurnOn" xml:space="preserve">Turn FrameBoost on</sys:String>
@@ -110,6 +114,11 @@
     <sys:String x:Key="Account.UpgradeHint" xml:space="preserve">Premium unlocks FrameBoost. Payment is handled securely by Stripe; your purchase is linked to this account automatically.</sys:String>
     <sys:String x:Key="Account.BuyMonthly" xml:space="preserve">Monthly</sys:String>
     <sys:String x:Key="Account.BuyLifetime" xml:space="preserve">Lifetime</sys:String>
+    <sys:String x:Key="Account.UltimateTitle" xml:space="preserve">RESET Ultimate</sys:String>
+    <sys:String x:Key="Account.UltimateHint" xml:space="preserve">Everything in Premium, plus FrameBoost Auto and 3x to 10x, FrameBoost and picture colour per game with autostart, the live FPS display in game, Crosshair Pro and early access to new engine versions.</sys:String>
+    <sys:String x:Key="Account.BuyUltimateMonthly" xml:space="preserve">Ultimate monthly</sys:String>
+    <sys:String x:Key="Account.BuyUltimateLifetime" xml:space="preserve">Ultimate lifetime</sys:String>
+    <sys:String x:Key="Account.UpgradeUltimate" xml:space="preserve">Upgrade lifetime to Ultimate</sys:String>
     <sys:String x:Key="Account.CheckAgain" xml:space="preserve">I have paid - check again</sys:String>
     <sys:String x:Key="Account.StoreSoon" xml:space="preserve">Purchasing is not open yet.</sys:String>
     <sys:String x:Key="Account.StillFree" xml:space="preserve">No Premium yet. If you just paid, wait a few seconds and check again.</sys:String>
@@ -134,6 +143,7 @@
     <sys:String x:Key="Manager.MaxUses" xml:space="preserve">Can be used</sys:String>
     <sys:String x:Key="Manager.Times" xml:space="preserve">times</sys:String>
     <sys:String x:Key="Manager.Note" xml:space="preserve">Note (who is it for?)</sys:String>
+    <sys:String x:Key="Manager.UltimateCode" xml:space="preserve">Ultimate code (instead of Premium)</sys:String>
     <sys:String x:Key="Manager.Create" xml:space="preserve">Create code</sys:String>
     <sys:String x:Key="Manager.Created" xml:space="preserve">Created - copied to the clipboard:</sys:String>
     <sys:String x:Key="Manager.CreateFailed" xml:space="preserve">The code could not be created.</sys:String>

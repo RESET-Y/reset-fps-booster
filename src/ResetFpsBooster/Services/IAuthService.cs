@@ -49,6 +49,10 @@ public interface IAuthService
     /// assumed.
     Task<bool> IsPremiumAsync(CancellationToken ct = default);
 
+    /// The tier: free, premium (legacy or not) or ultimate. Free when signed
+    /// out, offline or on any error - a paid tier is never assumed.
+    Task<Core.Models.PlanStatus> PlanStatusAsync(CancellationToken ct = default);
+
     // ---- manager role and free-premium codes ------------------------------
     // Every one of these is decided by a database function that checks the
     // caller itself. The app asking is a convenience; the server deciding is
@@ -67,7 +71,8 @@ public interface IAuthService
 
     /// Manager only. durationDays null = does not expire. Returns the new code,
     /// or null when the server refused or could not be reached.
-    Task<string?> CreateCodeAsync(int? durationDays, int maxUses, string? note, CancellationToken ct = default);
+    /// ultimate false creates a premium code exactly as before.
+    Task<string?> CreateCodeAsync(int? durationDays, int maxUses, string? note, bool ultimate = false, CancellationToken ct = default);
 
     /// Manager only; empty for anyone else.
     Task<IReadOnlyList<ResetFpsBooster.Core.Models.PremiumCode>> ListCodesAsync(CancellationToken ct = default);

@@ -33,6 +33,8 @@ public sealed partial class ManagerViewModel : ViewModelBase
 
     [ObservableProperty] private DurationChoice _selectedDuration;
     [ObservableProperty] private int _maxUses = 1;
+    /// Off = a premium code, as before; on = an ultimate code.
+    [ObservableProperty] private bool _ultimateCode;
     [ObservableProperty] private string _note = "";
     [ObservableProperty] private string? _lastCreatedCode;
     [ObservableProperty] private string? _message;
@@ -61,7 +63,7 @@ public sealed partial class ManagerViewModel : ViewModelBase
         Message = null;
         try
         {
-            var code = await _auth.CreateCodeAsync(SelectedDuration.Days, MaxUses, Note);
+            var code = await _auth.CreateCodeAsync(SelectedDuration.Days, MaxUses, Note, UltimateCode);
             if (code is null)
             {
                 Message = Loc.T("Manager.CreateFailed");
@@ -105,6 +107,7 @@ public sealed partial class ManagerViewModel : ViewModelBase
         public string Code => _c.Code;
         public bool Active => _c.Active;
         public string? Note => _c.Note;
+        public string Tier => _c.Product == "ultimate" ? "ULTIMATE" : "PREMIUM";
         public string Duration => _c.DurationDays is { } d ? Loc.F("Manager.DaysFmt", d) : Loc.T("Manager.Forever");
         public string Usage => Loc.F("Manager.UsesFmt", _c.Uses, _c.MaxUses)
                                + (_c.Active ? "" : " · " + Loc.T("Manager.Inactive"));

@@ -39,9 +39,13 @@ public sealed class AppSettings
     /// wrong display often enough to be asked to go.</summary>
     public int FrameBoostDisplayHz { get; set; } = 144;
 
-    /// <summary>FrameBoost generation factor: 2 = one generated frame per real
+    /// <summary>FrameBoost generation factor: 0 = auto, 2 = one generated frame per real
     /// frame, 3 = two. Read by the engine once at launch.</summary>
     public int FrameBoostFactor { get; set; } = 2;
+
+    /// <summary>Auto mode (FrameBoostFactor 0): the frames a second the screen
+    /// should get; 0 = the monitor refresh rate picked on the page.</summary>
+    public int FrameBoostAutoFps { get; set; }
 
     /// <summary>The program (e.g. "r5apex_dx12.exe") whose window was last picked
     /// for FrameBoost, so the list preselects the same game next time. The

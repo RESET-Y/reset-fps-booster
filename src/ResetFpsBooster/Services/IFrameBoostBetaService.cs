@@ -20,9 +20,12 @@ public interface IFrameBoostBetaService
     /// <param name="gameWindow">The window handle picked in the list, or 0 for
     /// the engine's own five-second countdown.</param>
     /// <param name="displayHz">The refresh rate picked in the app.</param>
-    /// <param name="factor">2 = one generated frame per real frame, 3 = two.
+    /// <param name="factor">0 = auto, 2 = one generated frame per real frame,
+    /// up to 10 = nine.
     /// The engine stays at 2x in low latency mode whatever is asked.</param>
-    string? StartFrameBoost(bool lowLatency, int factor, long gameWindow, int displayHz);
+    /// <param name="autoFps">With factor 0 (auto): the target frames a second
+    /// on screen; the engine picks the factor from the measured game rate.</param>
+    string? StartFrameBoost(bool lowLatency, int factor, int autoFps, long gameWindow, int displayHz);
 
     /// Turns frame generation off. The engine keeps running if Smooth Motion
     /// is still on, otherwise it stops.

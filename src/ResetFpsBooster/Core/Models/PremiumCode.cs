@@ -13,4 +13,6 @@ public sealed class PremiumCode
     [JsonPropertyName("uses")]          public int Uses { get; set; }
     [JsonPropertyName("active")]        public bool Active { get; set; }
     [JsonPropertyName("note")]          public string? Note { get; set; }
+    /// premium or ultimate; null from a server before migration 0017 = premium.
+    [JsonPropertyName("product")]       public string? Product { get; set; }
 }

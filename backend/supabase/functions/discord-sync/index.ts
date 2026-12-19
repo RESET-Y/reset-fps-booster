@@ -68,7 +68,7 @@ async function hasPremium(userId: string): Promise<boolean> {
     .from("entitlements")
     .select("valid_until")
     .eq("user_id", userId)
-    .eq("product", "premium");
+    .in("product", ["premium", "ultimate"]);
   if (error) { console.log("ENTITLEMENTS FAILED", error.message); return false; }
   const now = Date.now();
   return (data ?? []).some((e) => e.valid_until === null || Date.parse(e.valid_until) > now);

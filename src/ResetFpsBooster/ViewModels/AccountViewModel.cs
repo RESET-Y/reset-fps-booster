@@ -2,6 +2,7 @@ using System.Diagnostics;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ResetFpsBooster.Core;
+using ResetFpsBooster.Core.Models;
 using ResetFpsBooster.Core.Localization;
 using ResetFpsBooster.Services;
 
@@ -22,6 +23,24 @@ public sealed partial class AccountViewModel : ViewModelBase
     /// Offered only to someone signed in without premium: buying needs an
     /// account to attach the purchase to, and a premium user has nothing to buy.
     public bool CanUpgrade => _auth.IsSignedIn && !IsPremium;
+
+    /// The tier from the server; the badge and the Ultimate offer follow it.
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PlanBadge))]
+    [NotifyPropertyChangedFor(nameof(CanGetUltimate))]
+    [NotifyPropertyChangedFor(nameof(OffersUltimateUpgrade))]
+    [NotifyPropertyChangedFor(nameof(OffersUltimateFull))]
+    private PlanStatus _plan = PlanStatus.Free;
+
+    public string PlanBadge => Plan.IsUltimate ? "ULTIMATE" : "PREMIUM";
+
+    /// Ultimate is offered to everyone signed in who does not have it yet -
+    /// premium users included, who are the likeliest to want it.
+    public bool CanGetUltimate => _auth.IsSignedIn && !Plan.IsUltimate && StoreConfig.UltimateConfigured;
+
+    /// Premium lifetime owners get the difference price instead of paying twice.
+    public bool OffersUltimateUpgrade => CanGetUltimate && Plan.IsPremium && Plan.Lifetime && StoreConfig.UltimateUpgradeConfigured;
+    public bool OffersUltimateFull => CanGetUltimate && !OffersUltimateUpgrade;
     public bool StoreOpen => StoreConfig.IsConfigured;
 
     [ObservableProperty] private string _redeemCode = "";
@@ -115,6 +134,7 @@ public sealed partial class AccountViewModel : ViewModelBase
         OnPropertyChanged(nameof(IsSignedOut));
         OnPropertyChanged(nameof(SignedInEmail));
         OnPropertyChanged(nameof(CanUpgrade));
+        OnPropertyChanged(nameof(CanGetUltimate));
         OnPropertyChanged(nameof(IsDiscordUnlinked));
         _ = RefreshPremiumAsync();
         _ = RefreshDiscordAsync();
@@ -125,6 +145,7 @@ public sealed partial class AccountViewModel : ViewModelBase
         var (active, until) = await _auth.PremiumStatusAsync();
         _premiumUntil = until;
         IsPremium = active;
+        Plan = await _auth.PlanStatusAsync();
         OnPropertyChanged(nameof(PremiumUntilText));
     }
 
@@ -136,6 +157,9 @@ public sealed partial class AccountViewModel : ViewModelBase
 
     [RelayCommand] private void BuyMonthly() => OpenCheckout(StoreConfig.MonthlyPaymentLink);
     [RelayCommand] private void BuyLifetime() => OpenCheckout(StoreConfig.LifetimePaymentLink);
+    [RelayCommand] private void BuyUltimateMonthly() => OpenCheckout(StoreConfig.UltimateMonthlyPaymentLink);
+    [RelayCommand] private void BuyUltimateLifetime() => OpenCheckout(StoreConfig.UltimateLifetimePaymentLink);
+    [RelayCommand] private void UpgradeToUltimate() => OpenCheckout(StoreConfig.UltimateUpgradePaymentLink);
 
     /// Opens the Stripe Payment Link in the browser with the user's id as
     /// client_reference_id - the one thing that lets the webhook attach the

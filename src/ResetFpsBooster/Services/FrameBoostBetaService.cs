@@ -30,6 +30,7 @@ public sealed class FrameBoostBetaService : IFrameBoostBetaService, IDisposable
     private bool _smooth;
     private bool _lowLatency;
     private int _factor = 2;
+    private int _autoFps;
     private long _window;
     private int _hz;
     private int _screen;
@@ -80,11 +81,12 @@ public sealed class FrameBoostBetaService : IFrameBoostBetaService, IDisposable
     }
     public event EventHandler? StateChanged;
 
-    public string? StartFrameBoost(bool lowLatency, int factor, long gameWindow, int displayHz)
+    public string? StartFrameBoost(bool lowLatency, int factor, int autoFps, long gameWindow, int displayHz)
     {
         _frameBoost = true;
         _lowLatency = lowLatency;
-        _factor = Math.Clamp(factor, 2, 5);
+        _factor = factor == 0 ? 0 : Math.Clamp(factor, 2, 10);
+        _autoFps = autoFps > 0 ? autoFps : displayHz;
         _window = gameWindow;
         _hz = displayHz;
         return Relaunch();
@@ -190,6 +192,7 @@ public sealed class FrameBoostBetaService : IFrameBoostBetaService, IDisposable
                           + (gameWindow != 0 ? $" hwnd {gameWindow}" : "")
                           + (smoothMotion ? $" smooth {SmoothMotionScreens.Multiplier(_strength).ToString("0.###", CultureInfo.InvariantCulture)}" : "")
                           + (noGeneration ? " nogen" : "")
+                          + (!noGeneration && _factor == 0 && _autoFps > 0 ? $" autofps {_autoFps}" : "")
                           + (!noGeneration && _factor > 2 ? $" factor {_factor}" : "")
                           + (displayHz > 0 ? $" hz {displayHz}" : ""),
                 UseShellExecute = false,

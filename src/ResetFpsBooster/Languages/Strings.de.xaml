@@ -83,11 +83,15 @@
     <sys:String x:Key="FB.YourMonitor" xml:space="preserve">Dein Monitor:</sys:String>
     <sys:String x:Key="FB.CapAdvice" xml:space="preserve">Begrenze das Spiel auf {0} FPS. FrameBoost {2}x macht daraus {1} – genau so viel, wie ein {1}-Hz-Monitor anzeigen kann.</sys:String>
     <sys:String x:Key="FB.Factor" xml:space="preserve">Modus</sys:String>
-    <sys:String x:Key="FB.FactorHint" xml:space="preserve">2x fügt pro echtem Bild ein berechnetes hinzu, 3x zwei, 4x drei, 5x vier. Höhere Modi sind flüssiger, wenn das Spiel nur mit einem Bruchteil deiner Bildwiederholrate läuft (begrenze es auf Bildwiederholrate geteilt durch den Modus), kosten aber mehr GPU-Zeit, und jedes berechnete Bild ist eine Schätzung – Fehler sieht man öfter, und 4x und 5x brauchen mindestens 30 FPS im Spiel, um sauber auszusehen. Der Modus mit geringer Latenz läuft immer mit 2x.</sys:String>
+    <sys:String x:Key="FB.FactorAuto" xml:space="preserve">Auto</sys:String>
+    <sys:String x:Key="FB.AutoTarget" xml:space="preserve">Ziel</sys:String>
+    <sys:String x:Key="FB.CapAdviceAuto" xml:space="preserve">Auto wählt den Modus nach den FPS des Spiels, sodass etwa {0} FPS auf dem Bildschirm ankommen (1x bis 10x), und passt ihn an, wenn das Spiel schneller oder langsamer wird. Am besten sieht es mit gleichmäßigen Spiel-FPS aus (begrenze sie).</sys:String>
+    <sys:String x:Key="FB.FactorHint" xml:space="preserve">2x fügt pro echtem Bild ein berechnetes hinzu, 3x zwei, bis 10x neun. Höhere Modi sind flüssiger, wenn das Spiel nur mit einem Bruchteil deiner Bildwiederholrate läuft (begrenze es auf Bildwiederholrate geteilt durch den Modus), kosten aber mehr GPU-Zeit, und jedes berechnete Bild ist eine Schätzung – Fehler sieht man öfter, und hohe Modi brauchen mindestens 30 FPS im Spiel, um sauber auszusehen. Auto wählt den Modus für dich. Der Modus mit geringer Latenz läuft immer mit 2x.</sys:String>
     <sys:String x:Key="FB.GpuRoom" xml:space="preserve">Lass der Grafikkarte etwas Luft. FrameBoost braucht für jedes erzeugte Bild ein paar Millisekunden GPU-Zeit. Läuft die GPU im Spiel schon auf 100 %, senke Auflösung oder Grafikeinstellungen, bis das nicht mehr so ist.</sys:String>
     <sys:String x:Key="FB.SteadyCap" xml:space="preserve">Eine feste, begrenzte Bildrate funktioniert viel besser als eine unbegrenzte, die ständig schwankt.</sys:String>
     <sys:String x:Key="FB.PremiumFeature" xml:space="preserve">FrameBoost ist eine Premium-Funktion</sys:String>
     <sys:String x:Key="FB.PremiumFeatureDot" xml:space="preserve">FrameBoost ist eine Premium-Funktion.</sys:String>
+    <sys:String x:Key="FB.NeedsUltimate" xml:space="preserve">Dieser Modus gehört zu Ultimate. Premium enthält 2x, Ultimate bringt Auto und 3x bis 10x dazu.</sys:String>
     <sys:String x:Key="FB.PremiumHint" xml:space="preserve">Melde dich mit einem Konto mit Premium an, um FrameBoost einzuschalten.</sys:String>
     <sys:String x:Key="FB.GoToAccount" xml:space="preserve">Zum Konto</sys:String>
     <sys:String x:Key="FB.TurnOn" xml:space="preserve">FrameBoost einschalten</sys:String>
@@ -110,6 +114,11 @@
     <sys:String x:Key="Account.UpgradeHint" xml:space="preserve">Premium schaltet FrameBoost frei. Die Zahlung läuft sicher über Stripe, der Kauf wird automatisch mit diesem Konto verknüpft.</sys:String>
     <sys:String x:Key="Account.BuyMonthly" xml:space="preserve">Monatlich</sys:String>
     <sys:String x:Key="Account.BuyLifetime" xml:space="preserve">Lifetime</sys:String>
+    <sys:String x:Key="Account.UltimateTitle" xml:space="preserve">RESET Ultimate</sys:String>
+    <sys:String x:Key="Account.UltimateHint" xml:space="preserve">Alles aus Premium, dazu FrameBoost Auto und 3x bis 10x, FrameBoost und Bildfarbe pro Spiel mit Autostart, die Live-FPS-Anzeige im Spiel, Fadenkreuz Pro und früher Zugriff auf neue Engine-Versionen.</sys:String>
+    <sys:String x:Key="Account.BuyUltimateMonthly" xml:space="preserve">Ultimate monatlich</sys:String>
+    <sys:String x:Key="Account.BuyUltimateLifetime" xml:space="preserve">Ultimate Lifetime</sys:String>
+    <sys:String x:Key="Account.UpgradeUltimate" xml:space="preserve">Lifetime auf Ultimate upgraden</sys:String>
     <sys:String x:Key="Account.CheckAgain" xml:space="preserve">Ich habe bezahlt – erneut prüfen</sys:String>
     <sys:String x:Key="Account.StoreSoon" xml:space="preserve">Der Kauf ist noch nicht freigeschaltet.</sys:String>
     <sys:String x:Key="Account.StillFree" xml:space="preserve">Noch kein Premium. Falls du gerade bezahlt hast, warte ein paar Sekunden und prüfe erneut.</sys:String>
@@ -134,6 +143,7 @@
     <sys:String x:Key="Manager.MaxUses" xml:space="preserve">Einlösbar</sys:String>
     <sys:String x:Key="Manager.Times" xml:space="preserve">mal</sys:String>
     <sys:String x:Key="Manager.Note" xml:space="preserve">Notiz (für wen?)</sys:String>
+    <sys:String x:Key="Manager.UltimateCode" xml:space="preserve">Ultimate-Code (statt Premium)</sys:String>
     <sys:String x:Key="Manager.Create" xml:space="preserve">Code erstellen</sys:String>
     <sys:String x:Key="Manager.Created" xml:space="preserve">Erstellt – in die Zwischenablage kopiert:</sys:String>
     <sys:String x:Key="Manager.CreateFailed" xml:space="preserve">Der Code konnte nicht erstellt werden.</sys:String>

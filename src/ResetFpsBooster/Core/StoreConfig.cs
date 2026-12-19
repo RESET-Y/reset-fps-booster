@@ -21,6 +21,23 @@ public static class StoreConfig
     /// page says purchasing is not open yet, and Premium comes only from codes.
     public const bool StoreLive = true;
 
+    // ULTIMATE (2026-12-19). Empty until the products exist in Stripe: create
+    // each Payment Link with metadata product=ultimate - that key is what the
+    // webhook reads to grant ultimate instead of premium. The upgrade link is
+    // the lifetime difference for people who already own premium lifetime.
+    // An empty link hides its button.
+    public const string UltimateMonthlyPaymentLink = "https://buy.stripe.com/dRmeVd0BO3QDfat0wk8og02";   // 6.99 EUR/month
+    public const string UltimateLifetimePaymentLink = "https://buy.stripe.com/dRm28r5W872Pgex5QE8og03";  // 34.99 EUR once
+    public const string UltimateUpgradePaymentLink = "https://buy.stripe.com/aFa00j98k9aX8M5dj68og04";   // 15 EUR, premium lifetime owners
+
+    public static bool UltimateConfigured =>
+        StoreLive
+        && !string.IsNullOrWhiteSpace(UltimateMonthlyPaymentLink)
+        && !string.IsNullOrWhiteSpace(UltimateLifetimePaymentLink);
+
+    public static bool UltimateUpgradeConfigured =>
+        StoreLive && !string.IsNullOrWhiteSpace(UltimateUpgradePaymentLink);
+
     public static bool IsConfigured =>
         StoreLive
         && !string.IsNullOrWhiteSpace(MonthlyPaymentLink)

@@ -46,8 +46,14 @@
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
-const PRODUCT = "premium";
 const SOURCE = "stripe";
+
+// THE TIER (2026-12-19): a Payment Link with metadata product=ultimate sells
+// ultimate; everything else is premium, so the existing links are unchanged.
+// Stripe copies a Payment Link's metadata onto its checkout session; for a
+// subscription the tier is then read back from the row the checkout wrote.
+type Product = "premium" | "ultimate";
+const tierOf = (metadata: any): Product => metadata?.product === "ultimate" ? "ultimate" : "premium";
 
 // A renewal can land a little after the period ends. Premium is kept this long
 // past current_period_end so a paying user is never locked out by a late event.
@@ -128,9 +134,9 @@ Deno.serve(async (req) => {
     { auth: { persistSession: false } },
   );
 
-  const upsert = (userId: string, externalRef: string, validUntil: string | null) =>
+  const upsert = (userId: string, product: Product, externalRef: string, validUntil: string | null) =>
     db.from("entitlements").upsert(
-      { user_id: userId, product: PRODUCT, source: SOURCE, external_ref: externalRef, valid_until: validUntil },
+      { user_id: userId, product, source: SOURCE, external_ref: externalRef, valid_until: validUntil },
       { onConflict: "user_id,product,source,external_ref" },
     );
 
@@ -138,9 +144,9 @@ Deno.serve(async (req) => {
   // subscription id stored on the first event.
   const userForSubscription = async (subId: string) => {
     const { data } = await db.from("entitlements")
-      .select("user_id").eq("source", SOURCE).eq("external_ref", `sub_${subId}`)
+      .select("user_id, product").eq("source", SOURCE).eq("external_ref", `sub_${subId}`)
       .limit(1).maybeSingle();
-    return data?.user_id as string | undefined;
+    return data ? { userId: data.user_id as string, product: data.product as Product } : undefined;
   };
 
   const fail = (what: unknown) => { console.error(what); return new Response("db error", { status: 500 }); };
@@ -180,15 +186,26 @@ Deno.serve(async (req) => {
         break;
       }
 
+      const product = tierOf(obj.metadata);
       const userId: string | undefined = obj.client_reference_id;
       if (userId && UUID.test(userId)) {
+        // THE UPGRADE LINK (15 EUR) is meant for premium lifetime owners and
+        // the app shows it only to them, but a Payment Link URL is public.
+        // A buyer without premium lifetime still gets what they paid for -
+        // refusing a completed payment helps nobody - and the log says so,
+        // to be checked and refunded the difference by hand if it is abuse.
+        if (obj.metadata?.kind === "upgrade") {
+          const { data: owned } = await db.from("entitlements").select("id")
+            .eq("user_id", userId).eq("product", "premium").is("valid_until", null).limit(1);
+          if (!owned?.length) console.warn(`UPGRADE WITHOUT PREMIUM LIFETIME: user=${userId} session=${obj.id} - check by hand`);
+        }
         // Bought in the app: straight onto the account.
-        const { error } = await upsert(userId, ref, validUntil);
+        const { error } = await upsert(userId, product, ref, validUntil);
         if (error) return fail(error);
         const { error: logError } = await db.from("purchases")
           .upsert({ session_id: obj.id, plan, user_id: userId }, { onConflict: "session_id", ignoreDuplicates: true });
         if (logError) return fail(logError);
-        console.log(`${plan} granted: user=${userId} ref=${ref}`);
+        console.log(`${product} ${plan} granted: user=${userId} ref=${ref}`);
       } else {
         // Bought on the website: a code for the buyer to redeem in the app.
         const email = obj.customer_details?.email ?? "?";
@@ -197,8 +214,9 @@ Deno.serve(async (req) => {
           p_plan: plan,
           p_stripe_ref: ref,
           p_valid_until: validUntil,
-          p_note: `Website ${plan} · ${email}`,
+          p_note: `Website ${product} ${plan} · ${email}`,
           p_email: obj.customer_details?.email ?? null,
+          p_product: product,
         });
         if (error) return fail(error);
         console.log(`${plan} code issued: code=${code} ref=${ref} session=${obj.id}`);
@@ -265,8 +283,8 @@ Deno.serve(async (req) => {
         .update({ valid_until: validUntil }).eq("stripe_ref", `sub_${subId}`).select("code");
       if (codeError) return fail(codeError);
 
-      const userId = await userForSubscription(subId);
-      if (!userId) {
+      const owner = await userForSubscription(subId);
+      if (!owner) {
         // Either a website code not redeemed yet (updated above), or this
         // arrived before checkout.session.completed - that event creates the
         // row, and the next update sets the exact date.
@@ -274,9 +292,10 @@ Deno.serve(async (req) => {
         break;
       }
 
-      const { error } = await upsert(userId, `sub_${subId}`, validUntil);
+      // The row's own tier: an ultimate subscription stays ultimate.
+      const { error } = await upsert(owner.userId, owner.product, `sub_${subId}`, validUntil);
       if (error) return fail(error);
-      console.log(`subscription ${event.type}: user=${userId} sub=${subId} status=${status} until=${validUntil}`);
+      console.log(`subscription ${event.type}: user=${owner.userId} ${owner.product} sub=${subId} status=${status} until=${validUntil}`);
       break;
     }
 

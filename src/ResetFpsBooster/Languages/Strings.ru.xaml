@@ -83,11 +83,15 @@
     <sys:String x:Key="FB.YourMonitor" xml:space="preserve">Ваш монитор:</sys:String>
     <sys:String x:Key="FB.CapAdvice" xml:space="preserve">Ограничьте игру до {0} FPS. FrameBoost {2}x превратит это в {1} — ровно столько, сколько может показать монитор {1} Гц.</sys:String>
     <sys:String x:Key="FB.Factor" xml:space="preserve">Режим</sys:String>
-    <sys:String x:Key="FB.FactorHint" xml:space="preserve">2x добавляет один сгенерированный кадр на каждый настоящий, 3x — два, 4x — три, 5x — четыре. Высокие режимы плавнее, когда игра работает на доле частоты обновления (ограничьте её до частоты обновления, делённой на режим), но требуют больше времени GPU, а каждый сгенерированный кадр — это оценка: ошибки видны чаще, и для 4x и 5x нужно минимум 30 FPS в игре. Режим низкой задержки всегда работает в 2x.</sys:String>
+    <sys:String x:Key="FB.FactorAuto" xml:space="preserve">Авто</sys:String>
+    <sys:String x:Key="FB.AutoTarget" xml:space="preserve">Цель</sys:String>
+    <sys:String x:Key="FB.CapAdviceAuto" xml:space="preserve">Авто подбирает режим по FPS игры, чтобы на экран приходило около {0} FPS (от 1x до 10x), и меняет его, когда игра ускоряется или замедляется. Лучше всего выглядит при стабильном FPS в игре (ограничьте его).</sys:String>
+    <sys:String x:Key="FB.FactorHint" xml:space="preserve">2x добавляет один сгенерированный кадр на каждый настоящий, 3x — два, до 10x — девять. Высокие режимы плавнее, когда игра работает на доле частоты обновления (ограничьте её до частоты обновления, делённой на режим), но требуют больше времени GPU, а каждый сгенерированный кадр — это оценка: ошибки видны чаще, и высоким режимам нужно минимум 30 FPS в игре. Авто выбирает режим за вас. Режим низкой задержки всегда работает в 2x.</sys:String>
     <sys:String x:Key="FB.GpuRoom" xml:space="preserve">Оставьте видеокарте запас. FrameBoost тратит несколько миллисекунд GPU на каждый созданный кадр. Если игра уже загружает GPU на 100 %, снизьте разрешение или настройки графики.</sys:String>
     <sys:String x:Key="FB.SteadyCap" xml:space="preserve">Стабильная ограниченная частота кадров работает гораздо лучше, чем неограниченная и скачущая.</sys:String>
     <sys:String x:Key="FB.PremiumFeature" xml:space="preserve">FrameBoost — премиум-функция</sys:String>
     <sys:String x:Key="FB.PremiumFeatureDot" xml:space="preserve">FrameBoost — премиум-функция.</sys:String>
+    <sys:String x:Key="FB.NeedsUltimate" xml:space="preserve">Этот режим входит в Ultimate. Premium включает 2x, Ultimate добавляет Авто и от 3x до 10x.</sys:String>
     <sys:String x:Key="FB.PremiumHint" xml:space="preserve">Войдите в аккаунт с Премиумом, чтобы включить FrameBoost.</sys:String>
     <sys:String x:Key="FB.GoToAccount" xml:space="preserve">Перейти в аккаунт</sys:String>
     <sys:String x:Key="FB.TurnOn" xml:space="preserve">Включить FrameBoost</sys:String>
@@ -110,6 +114,11 @@
     <sys:String x:Key="Account.UpgradeHint" xml:space="preserve">Премиум открывает FrameBoost. Оплата безопасно проходит через Stripe, покупка автоматически привязывается к этому аккаунту.</sys:String>
     <sys:String x:Key="Account.BuyMonthly" xml:space="preserve">Ежемесячно</sys:String>
     <sys:String x:Key="Account.BuyLifetime" xml:space="preserve">Навсегда</sys:String>
+    <sys:String x:Key="Account.UltimateTitle" xml:space="preserve">RESET Ultimate</sys:String>
+    <sys:String x:Key="Account.UltimateHint" xml:space="preserve">Всё из Premium, а также FrameBoost Авто и от 3x до 10x, FrameBoost и цвет изображения для каждой игры с автозапуском, FPS в игре в реальном времени, Crosshair Pro и ранний доступ к новым версиям движка.</sys:String>
+    <sys:String x:Key="Account.BuyUltimateMonthly" xml:space="preserve">Ultimate на месяц</sys:String>
+    <sys:String x:Key="Account.BuyUltimateLifetime" xml:space="preserve">Ultimate навсегда</sys:String>
+    <sys:String x:Key="Account.UpgradeUltimate" xml:space="preserve">Повысить Lifetime до Ultimate</sys:String>
     <sys:String x:Key="Account.CheckAgain" xml:space="preserve">Я оплатил — проверить снова</sys:String>
     <sys:String x:Key="Account.StoreSoon" xml:space="preserve">Покупка пока недоступна.</sys:String>
     <sys:String x:Key="Account.StillFree" xml:space="preserve">Премиума пока нет. Если вы только что оплатили, подождите несколько секунд и проверьте снова.</sys:String>
@@ -134,6 +143,7 @@
     <sys:String x:Key="Manager.MaxUses" xml:space="preserve">Можно использовать</sys:String>
     <sys:String x:Key="Manager.Times" xml:space="preserve">раз</sys:String>
     <sys:String x:Key="Manager.Note" xml:space="preserve">Заметка (для кого?)</sys:String>
+    <sys:String x:Key="Manager.UltimateCode" xml:space="preserve">Код Ultimate (вместо Premium)</sys:String>
     <sys:String x:Key="Manager.Create" xml:space="preserve">Создать код</sys:String>
     <sys:String x:Key="Manager.Created" xml:space="preserve">Создано — скопировано в буфер обмена:</sys:String>
     <sys:String x:Key="Manager.CreateFailed" xml:space="preserve">Не удалось создать код.</sys:String>

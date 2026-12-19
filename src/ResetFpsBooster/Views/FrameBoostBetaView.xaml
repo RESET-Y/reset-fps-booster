@@ -191,16 +191,30 @@
                                     Visibility="{Binding IsRunning, Converter={StaticResource BoolToVis}}"/>
                         </Grid>
 
-                        <!-- 2x / 3x, read once at launch like low latency below. -->
+                        <!-- Auto or 2x to 10x, read once at launch like low latency below.
+                             Auto shows the target FPS box beside it. -->
                         <StackPanel Orientation="Horizontal" Margin="0,18,0,0">
                             <TextBlock Text="{DynamicResource FB.Factor}" FontFamily="Segoe UI Bold" FontStyle="Italic"
                                        VerticalAlignment="Center" Foreground="{StaticResource Brush.TextPrimary}"/>
-                            <ComboBox ItemsSource="{Binding Factors}" SelectedItem="{Binding Factor}"
-                                      ItemStringFormat="{}{0}x" Width="80" Margin="12,0,0,0"
+                            <ComboBox ItemsSource="{Binding Factors}" SelectedValuePath="Value" DisplayMemberPath="Label"
+                                      SelectedValue="{Binding Factor}" Width="90" Margin="12,0,0,0"
                                       IsEnabled="{Binding IsRunning, Converter={StaticResource InverseBool}}"/>
+                            <TextBlock Text="{DynamicResource FB.AutoTarget}" Margin="18,0,0,0" VerticalAlignment="Center"
+                                       Foreground="{StaticResource Brush.TextPrimary}"
+                                       Visibility="{Binding IsAuto, Converter={StaticResource BoolToVis}}"/>
+                            <TextBox Text="{Binding AutoTargetFps, UpdateSourceTrigger=PropertyChanged}" Width="60" Margin="8,0,0,0"
+                                     VerticalContentAlignment="Center"
+                                     Visibility="{Binding IsAuto, Converter={StaticResource BoolToVis}}"
+                                     IsEnabled="{Binding IsRunning, Converter={StaticResource InverseBool}}"/>
+                            <TextBlock Text="FPS" Margin="6,0,0,0" VerticalAlignment="Center"
+                                       Foreground="{StaticResource Brush.TextPrimary}"
+                                       Visibility="{Binding IsAuto, Converter={StaticResource BoolToVis}}"/>
                         </StackPanel>
                         <TextBlock Style="{StaticResource Text.Caption}" Margin="0,4,0,0" TextWrapping="Wrap"
                                    Text="{DynamicResource FB.FactorHint}"/>
+                        <TextBlock Style="{StaticResource Text.Caption}" Margin="0,4,0,0" TextWrapping="Wrap"
+                                   Foreground="{StaticResource Brush.Accent}" Text="{Binding ModeLockNotice}"
+                                   Visibility="{Binding ModeLockNotice, Converter={StaticResource NullToVis}}"/>
 
                         <!-- Disabled while running, not hidden: the engine reads this
                              once at launch, so toggling it mid-run would look like it

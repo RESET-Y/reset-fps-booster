@@ -36,6 +36,9 @@
                         </StackPanel>
                     </Grid>
 
+                    <CheckBox Content="{DynamicResource Manager.UltimateCode}" IsChecked="{Binding UltimateCode}" Margin="0,14,0,0"
+                              Foreground="{StaticResource Brush.TextPrimary}"/>
+
                     <TextBlock Text="{DynamicResource Manager.Note}" Style="{StaticResource Text.Caption}" Margin="0,14,0,4"/>
                     <TextBox Text="{Binding Note, UpdateSourceTrigger=PropertyChanged}" Padding="8,6" MaxWidth="420" HorizontalAlignment="Left" Width="420"/>
 
@@ -81,6 +84,8 @@
                                             <TextBlock Text="{Binding Code}" FontFamily="Consolas" FontSize="15"
                                                        Foreground="{StaticResource Brush.TextPrimary}"/>
                                             <TextBlock Style="{StaticResource Text.Caption}" Margin="0,2,0,0">
+                                                <Run Text="{Binding Tier, Mode=OneWay}"/>
+                                                <Run Text=" · "/>
                                                 <Run Text="{Binding Duration, Mode=OneWay}"/>
                                                 <Run Text=" · "/>
                                                 <Run Text="{Binding Usage, Mode=OneWay}"/>

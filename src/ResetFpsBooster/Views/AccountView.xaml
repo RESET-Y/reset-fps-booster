@@ -65,7 +65,7 @@
                         <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
                             <Border CornerRadius="2" Padding="8,3" Background="{StaticResource Brush.Success}"
                                     Visibility="{Binding IsPremium, Converter={StaticResource BoolToVis}}">
-                                <TextBlock Text="PREMIUM" FontFamily="Segoe UI Semibold" FontSize="11" Foreground="White"/>
+                                <TextBlock Text="{Binding PlanBadge}" FontFamily="Segoe UI Semibold" FontSize="11" Foreground="White"/>
                             </Border>
                             <TextBlock Text="{Binding PremiumUntilText}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="10,0,0,0"
                                        Visibility="{Binding IsPremium, Converter={StaticResource BoolToVis}}"/>
@@ -92,6 +92,25 @@
                                 <Button Content="{DynamicResource Account.CheckAgain}" Style="{StaticResource Button.Secondary}" HorizontalAlignment="Left"
                                         Margin="0,10,0,0" Command="{Binding CheckAgainCommand}"
                                         Visibility="{Binding StoreOpen, Converter={StaticResource BoolToVis}}"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Ultimate: for everyone signed in without it, premium included.
+                             Premium lifetime owners see the upgrade price instead. -->
+                        <Border Background="{StaticResource Brush.SurfaceElevated}" CornerRadius="2" Padding="14,12" Margin="0,18,0,0"
+                                BorderBrush="{StaticResource Brush.Accent}" BorderThickness="1"
+                                Visibility="{Binding CanGetUltimate, Converter={StaticResource BoolToVis}}">
+                            <StackPanel>
+                                <TextBlock Text="{DynamicResource Account.UltimateTitle}" FontWeight="SemiBold" Foreground="{StaticResource Brush.TextPrimary}"/>
+                                <TextBlock Text="{DynamicResource Account.UltimateHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,12,0,0"
+                                            Visibility="{Binding OffersUltimateFull, Converter={StaticResource BoolToVis}}">
+                                    <Button Content="{DynamicResource Account.BuyUltimateMonthly}" Style="{StaticResource Button.Primary}" Command="{Binding BuyUltimateMonthlyCommand}"/>
+                                    <Button Content="{DynamicResource Account.BuyUltimateLifetime}" Style="{StaticResource Button.Primary}" Margin="10,0,0,0" Command="{Binding BuyUltimateLifetimeCommand}"/>
+                                </StackPanel>
+                                <Button Content="{DynamicResource Account.UpgradeUltimate}" Style="{StaticResource Button.Primary}" HorizontalAlignment="Left"
+                                        Margin="0,12,0,0" Command="{Binding UpgradeToUltimateCommand}"
+                                        Visibility="{Binding OffersUltimateUpgrade, Converter={StaticResource BoolToVis}}"/>
                             </StackPanel>
                         </Border>
 

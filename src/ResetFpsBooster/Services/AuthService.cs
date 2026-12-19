@@ -325,6 +325,38 @@ public sealed class AuthService : IAuthService
         catch { return false; }
     }
 
+    public async Task<Core.Models.PlanStatus> PlanStatusAsync(CancellationToken ct = default)
+    {
+        if (!SupabaseConfig.IsConfigured || !IsSignedIn) return Core.Models.PlanStatus.Free;
+        var (ok, body) = await RpcAsync("plan_status", new { }, ct);
+        if (!ok)
+        {
+            // A server without plan_status yet (migration 0017 not run): fall
+            // back to the premium question, as legacy, so nobody who paid
+            // loses a mode they had because the database lags the app.
+            return await IsPremiumAsync(ct)
+                ? new Core.Models.PlanStatus(Core.Models.Plan.Premium, true, false, null)
+                : Core.Models.PlanStatus.Free;
+        }
+        try
+        {
+            using var doc = JsonDocument.Parse(body);
+            var r = doc.RootElement;
+            var plan = r.TryGetProperty("plan", out var p) ? p.GetString() : null;
+            var tier = plan switch
+            {
+                "ultimate" => Core.Models.Plan.Ultimate,
+                "premium" => Core.Models.Plan.Premium,
+                _ => Core.Models.Plan.Free,
+            };
+            bool Flag(string name) => r.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.True;
+            DateTimeOffset? until = r.TryGetProperty("until", out var u) && u.ValueKind == JsonValueKind.String
+                && DateTimeOffset.TryParse(u.GetString(), out var parsed) ? parsed : null;
+            return new Core.Models.PlanStatus(tier, Flag("legacy"), Flag("lifetime"), until);
+        }
+        catch { return Core.Models.PlanStatus.Free; }
+    }
+
     // ---- manager role and codes ----------------------------------------------
 
     public async Task<bool> IsManagerAsync(CancellationToken ct = default)
@@ -358,10 +390,14 @@ public sealed class AuthService : IAuthService
         catch { return "error"; }
     }
 
-    public async Task<string?> CreateCodeAsync(int? durationDays, int maxUses, string? note, CancellationToken ct = default)
+    public async Task<string?> CreateCodeAsync(int? durationDays, int maxUses, string? note, bool ultimate = false, CancellationToken ct = default)
     {
-        var (ok, body) = await RpcAsync("create_premium_code",
-            new { p_duration_days = durationDays, p_max_uses = maxUses, p_note = note }, ct);
+        // p_product only for ultimate, so a premium code still works against a
+        // server that does not know the parameter yet.
+        object args = ultimate
+            ? new { p_duration_days = durationDays, p_max_uses = maxUses, p_note = note, p_product = "ultimate" }
+            : new { p_duration_days = durationDays, p_max_uses = maxUses, p_note = note };
+        var (ok, body) = await RpcAsync("create_premium_code", args, ct);
         if (!ok) return null;
         try { return JsonSerializer.Deserialize<string>(body); }
         catch { return null; }
