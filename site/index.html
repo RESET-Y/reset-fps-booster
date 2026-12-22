@@ -509,6 +509,13 @@ ul.ticks li::before { content: ""; position: absolute; left: 0; top: 11px; width
 .acct b { color: var(--text); font-weight: 600; }
 .acct .offer { display: block; margin-bottom: 8px; padding: 10px 14px; border-left: 2px solid var(--success); background: var(--surface); color: var(--text); }
 .plans-ult { margin-top: 28px; }
+/* Christmas deal (XMAS50, until 26.12.2026): hidden by script after the date. */
+.deal { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; margin: 0 0 26px; padding: 18px 22px; border: 1px solid var(--accent); background: linear-gradient(90deg, rgba(232,18,31,.16), rgba(232,18,31,.03)); }
+.deal p { margin: 0; color: var(--text); max-width: 80ch; }
+.deal-code { font: 600 16px var(--mono); padding: 3px 9px; background: var(--accent); color: #fff; letter-spacing: .08em; }
+.deal-pill { position: fixed; left: 18px; bottom: 18px; z-index: 60; padding: 10px 16px; background: var(--accent); color: #fff; font: 800 italic 17px var(--display); text-transform: uppercase; text-decoration: none; transform: skewX(var(--skew)); box-shadow: 0 18px 40px -14px rgba(232,18,31,.8); }
+.deal-pill span { font-family: var(--mono); font-style: normal; font-weight: 600; margin-right: 8px; }
+.deal-pill:hover { background: var(--accent-bright); }
 .plans-note { margin-top: 26px; font-size: 14px; color: var(--text-3); max-width: 90ch; }
 .plans-note a { color: var(--accent-bright); }
 
@@ -927,6 +934,7 @@ html { scrollbar-color: var(--accent) #0a0808; scrollbar-width: thin; }
 <body>
 <a class="skip-link" href="#modules">Skip to content</a>
 <div class="stripe"></div>
+<a class="deal-pill" href="#premium" data-deal-until="2026-12-26T23:59:59+01:00" hidden><span>XMAS50</span> −50 % until 26.12.</a>
 <header id="hdr">
   <div class="wrap nav">
     <a href="#top" aria-label="RESET FPS BOOSTER home"><img src="assets/logo_wide.png" alt="RESET FPS BOOSTER" width="112" height="28"></a>
@@ -1414,6 +1422,10 @@ html { scrollbar-color: var(--accent) #0a0808; scrollbar-width: thin; }
         <h2 class="wipe">The optimizer is free. <span class="accent">FrameBoost is Premium.</span></h2>
         <p>Premium unlocks RESET FrameBoost 2x on your RESET account. Ultimate adds Auto, 3x to 10x and everything that runs by itself per game. Signed in on this site or in the app, a purchase lands straight on your account. Without signing in you get a code right after paying, which you redeem in the app. Payment runs through Stripe.</p>
       </div>
+      <div class="deal" data-deal-until="2026-12-26T23:59:59+01:00" hidden>
+        <span class="tag red"><span>Christmas deal</span></span>
+        <p><b>50 % off</b> Premium and Ultimate with the code <code class="deal-code">XMAS50</code> at checkout. Monthly plans: half price for the first 3 months. Until 26 December, 23:59.</p>
+      </div>
       <p class="acct dyn" id="acctBar"></p>
       <div class="plans">
         <article class="card plan rv">
@@ -1886,6 +1898,11 @@ const DE = {
  "Smooth Motion: the “240 FPS” look": "Smooth Motion: der „240 FPS“-Look",
  "Custom crosshair": "Eigenes Fadenkreuz",
  "Smooth Motion and custom crosshair": "Smooth Motion und eigenes Fadenkreuz",
+ "Christmas deal": "Weihnachtsdeal",
+ "50 % off": "50 % Rabatt",
+ "Premium and Ultimate with the code": "auf Premium und Ultimate mit dem Code",
+ "at checkout. Monthly plans: half price for the first 3 months. Until 26 December, 23:59.": "an der Kasse. Monats-Abos: die ersten 3 Monate zum halben Preis. Bis 26. Dezember, 23:59 Uhr.",
+ "−50 % until 26.12.": "−50 % bis 26.12.",
  "Premium & Ultimate": "Premium & Ultimate",
  "Premium unlocks RESET FrameBoost 2x on your RESET account. Ultimate adds Auto, 3x to 10x and everything that runs by itself per game. Signed in on this site or in the app, a purchase lands straight on your account. Without signing in you get a code right after paying, which you redeem in the app. Payment runs through Stripe.": "Premium schaltet RESET FrameBoost 2x für deinen RESET-Account frei. Ultimate bringt dazu Auto, 3x bis 10x und alles, was pro Spiel von selbst läuft. Bist du hier oder in der App angemeldet, landet der Kauf direkt auf deinem Account. Ohne Anmeldung bekommst du nach dem Bezahlen einen Code, den du in der App einlöst. Bezahlt wird über Stripe.",
  "RESET FrameBoost 2x, for good": "RESET FrameBoost 2x, für immer",
@@ -2475,6 +2492,8 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && Da
 function renderAcct() {
   const u = window.RFB && RFB.user;
   document.querySelectorAll("[data-plan]").forEach(a => { a.href = RFB.checkoutUrl(a.dataset.plan); });
+  // Christmas deal: shown only until its end, so nothing has to be removed by hand.
+  document.querySelectorAll("[data-deal-until]").forEach(el => { el.hidden = Date.now() > Date.parse(el.dataset.dealUntil); });
   const bar = document.getElementById("acctBar");
   const offer = window.__offer
     ? (LANG === "de" ? `<span class="offer">Code <b>${esc(__offer.code)}</b> aktiv: ${__offer.discount_percent} % Rabatt${__offer.discount_forever ? "" : " (beim Abo auf den ersten Monat)"}. Wird beim Bezahlen automatisch eingetragen.</span>`
