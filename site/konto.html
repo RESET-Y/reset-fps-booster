@@ -107,10 +107,13 @@ input.mono { font-family: var(--mono); letter-spacing: .06em; text-transform: up
       state: { open: "Offen", redeemed: "Eingelöst", ended: "Beendet" },
       plan: { monthly: "Monthly", lifetime: "Lifetime" },
       bought: "gekauft",
-      redeemHere: "Einlösen", redeemTitle: "Code einlösen", redeemHint: "Löse einen Premium-Code direkt für diesen Account ein.", code: "Code",
+      redeemHere: "Einlösen", redeemTitle: "Code einlösen", redeemHint: "Löse einen Code direkt für diesen Account ein.", code: "Code",
       signInToRedeem: "Melde dich oben an, um einen Code hier einzulösen, oder löse ihn in der App ein.",
       remove: "Entfernen",
       r: { ok: "Eingelöst. Premium ist jetzt auf deinem Account aktiv.", not_found: "Diesen Code gibt es nicht.", inactive: "Dieser Code ist nicht mehr gültig.", used_up: "Dieser Code wurde schon eingelöst.", already_redeemed: "Du hast diesen Code schon eingelöst.", error: "Das hat nicht geklappt. Versuch es noch mal." },
+      okEarly: "Eingelöst. Die Vorab-Version ist jetzt für deinen Account freigeschaltet.", okUltimate: "Eingelöst. Ultimate ist jetzt auf deinem Account aktiv.",
+      earlyTitle: "Vorab-Version", earlyHint: "Du darfst neue Versionen laden, bevor sie für alle erscheinen. Sie können noch Fehler haben.",
+      earlyLoad: tag => tag + " herunterladen", earlyNone: "Gerade gibt es keine Vorab-Version. Sobald eine da ist, kannst du sie hier laden.", earlyFail: "Der Download lässt sich gerade nicht laden. Versuch es in ein paar Minuten noch mal.",
       loadFail: "Konnte deine Daten nicht laden. Lade die Seite neu."
     },
     en: {
@@ -139,10 +142,13 @@ input.mono { font-family: var(--mono); letter-spacing: .06em; text-transform: up
       state: { open: "Open", redeemed: "Redeemed", ended: "Ended" },
       plan: { monthly: "Monthly", lifetime: "Lifetime" },
       bought: "bought",
-      redeemHere: "Redeem", redeemTitle: "Redeem a code", redeemHint: "Redeem a Premium code for this account right here.", code: "Code",
+      redeemHere: "Redeem", redeemTitle: "Redeem a code", redeemHint: "Redeem a code for this account right here.", code: "Code",
       signInToRedeem: "Sign in above to redeem a code here, or redeem it in the app.",
       remove: "Remove",
       r: { ok: "Redeemed. Premium is now active on your account.", not_found: "This code doesn't exist.", inactive: "This code is no longer valid.", used_up: "This code has already been redeemed.", already_redeemed: "You've already redeemed this code.", error: "That didn't work. Please try again." },
+      okEarly: "Redeemed. The early version is now unlocked for your account.", okUltimate: "Redeemed. Ultimate is now active on your account.",
+      earlyTitle: "Early version", earlyHint: "You can load new versions before everyone else. They may still have bugs.",
+      earlyLoad: tag => "Download " + tag, earlyNone: "There is no early version right now. As soon as there is one, you can load it here.", earlyFail: "The download can't be loaded right now. Try again in a few minutes.",
       loadFail: "Couldn't load your data. Reload the page."
     }
   };
@@ -157,7 +163,8 @@ input.mono { font-family: var(--mono); letter-spacing: .06em; text-transform: up
     + encodeURIComponent(location.origin + "/konto.html");
 
   let st = { signInMsg: "", signInBad: true, status: null, codes: null, loadFail: false, redeemMsg: "", redeemGood: false, busy: false,
-             mode: "in", upMsg: "", upBad: true, leaving: false };
+             mode: "in", upMsg: "", upBad: true, leaving: false,
+             early: null, earlyRel: undefined };   // earlyRel: undefined = loading, null = none, false = failed
 
   // ?buy=lifetime from a buy button: remember the plan, then tidy the address.
   (function () {
@@ -226,6 +233,11 @@ input.mono { font-family: var(--mono); letter-spacing: .06em; text-transform: up
       h += `<section class="panel"><h2>${x.premium}</h2>` + (s == null ? `<p>…</p>` :
              s.active ? `<div class="status on">${x.active}</div><p>${s.until ? x.until(esc(date(s.until))) : x.forever}</p>`
                       : `<div class="status">${x.none}</div>`) + `</section>`;
+      if (st.early && st.early.active) {
+        const e = st.earlyRel;
+        h += `<section class="panel" id="early"><h2>${x.earlyTitle}</h2><div class="status on">${x.active}</div><p>${st.early.until ? x.until(esc(date(st.early.until))) : x.forever}</p><p>${x.earlyHint}</p>`
+          + (e === undefined ? `<p>…</p>` : e ? `<a class="btn" href="${esc(e.url)}"><span>${esc(x.earlyLoad(e.tag))}</span></a>` : `<p>${e === null ? x.earlyNone : x.earlyFail}</p>`) + `</section>`;
+      }
       h += `<section class="panel"><h2>${x.buyTitle}</h2><p>${x.buyHint}</p>
               <div class="plans"><a class="btn" href="${esc(RFB.buyUrl("lifetime"))}"><span>${x.lifetime}</span></a>
               <a class="btn ghost" href="${esc(RFB.buyUrl("monthly"))}"><span>${x.monthly}</span></a></div></section>`;
@@ -250,9 +262,25 @@ input.mono { font-family: var(--mono); letter-spacing: .06em; text-transform: up
     try {
       const [status, codes] = await Promise.all([RFB.rpc("premium_status"), RFB.rpc("my_purchase_codes")]);
       st.status = status; st.codes = codes || [];
+      // Its own request: a failure here must not hide what was bought.
+      st.early = await RFB.rpc("early_access_status").catch(() => null);
+      if (st.early && st.early.active && !st.earlyRel) loadEarly();
     } catch (e) {
       if (e.kind !== "signedout") st.loadFail = true;
     }
+    render();
+  }
+
+  // The newest pre-release that is newer than the current full release.
+  async function loadEarly() {
+    try {
+      const r = await fetch("https://api.github.com/repos/RESET-Y/reset-fps-booster/releases?per_page=20", { headers: { Accept: "application/vnd.github+json" } });
+      if (!r.ok) throw new Error(r.status);
+      const list = (await r.json()).filter(v => !v.draft);
+      const full = list.findIndex(v => !v.prerelease);
+      const pre = (full < 0 ? list : list.slice(0, full)).find(v => v.prerelease && (v.assets || []).some(a => /\.exe$/i.test(a.name)));
+      st.earlyRel = pre ? { tag: pre.tag_name, url: pre.assets.find(a => /\.exe$/i.test(a.name)).browser_download_url } : null;
+    } catch { st.earlyRel = false; }
     render();
   }
 
@@ -263,6 +291,10 @@ input.mono { font-family: var(--mono); letter-spacing: .06em; text-transform: up
     st.busy = false;
     st.redeemGood = word === "ok";
     st.redeemMsg = (t().r[word] || t().r.error);
+    if (word === "ok") {
+      const what = await RFB.rpc("redeemed_product", { p_code: code }).catch(() => null);
+      if (what === "early") st.redeemMsg = t().okEarly; else if (what === "ultimate") st.redeemMsg = t().okUltimate;
+    }
     if (word === "ok") RFB.forgetCode(code.toUpperCase().replace(/\s/g, ""));
     await load();
     const f = document.getElementById("redeem"); if (f) f.scrollIntoView({ block: "nearest" });

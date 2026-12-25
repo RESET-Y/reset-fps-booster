@@ -2439,7 +2439,7 @@ function loadReleases() {
     .then(r => r.ok ? r.json() : null)
     .then(list => {
       if (!Array.isArray(list)) return;
-      releases = list.filter(x => !x.draft);
+      releases = list.filter(x => !x.draft && !x.prerelease);   // early versions are for early-access accounts (konto.html)
       renderReleases();
       // every installer download of every release; the auto-updater fetches the same file, so updates count too
       live.downloads = releases.reduce((n, x) => n + (x.assets || []).filter(a => /\.exe$/i.test(a.name)).reduce((m, a) => m + a.download_count, 0), 0);
