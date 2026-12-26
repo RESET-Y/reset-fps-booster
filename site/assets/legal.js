@@ -2,8 +2,8 @@
 (function () {
   const get = () => { try { return localStorage.getItem("rfb-lang"); } catch { return null; } };
   const set = v => { try { localStorage.setItem("rfb-lang", v); } catch {} };
-  const labels = { en: { "Legal notice": "Legal notice", "Privacy": "Privacy", "Terms": "Terms", "Back to start": "Back to start" },
-                   de: { "Legal notice": "Impressum", "Privacy": "Datenschutz", "Terms": "AGB", "Back to start": "Zur Startseite" } };
+  const labels = { en: { "Legal notice": "Legal notice", "Privacy": "Privacy", "Terms": "Terms", "Back to start": "Back to start", "Download": "Download" },
+                   de: { "Legal notice": "Impressum", "Privacy": "Datenschutz", "Terms": "AGB", "Back to start": "Zur Startseite", "Download": "Herunterladen" } };
   function apply(lang) {
     document.documentElement.lang = lang;
     document.querySelectorAll("[data-lang-block]").forEach(el => { el.hidden = el.dataset.langBlock !== lang; });

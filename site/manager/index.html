@@ -8,179 +8,40 @@
 <title>RESET Manager</title>
 <link rel="icon" href="../assets/favicon.ico">
 <link rel="stylesheet" href="/assets/fonts/fonts.css">
-<style>
-/* Manager. Same world as the site: three areas, forms in dialogs, partner
-   details in a side panel. Works on a phone and on a desktop. */
-:root {
-  --bg: #050505; --surface: #0c0c0c; --surface-2: #141414; --hover: #171717; --border: #242424; --border-2: #3a3a3a;
-  --text: #fff; --text-2: #b4b4b4; --text-3: #7a7a7a;
-  --accent: #e8121f; --accent-bright: #ff3242; --success: #3dd68c; --warning: #f5a623;
-  --display: "Saira Condensed", "Arial Narrow", sans-serif;
-  --body: "Barlow", "Segoe UI", system-ui, sans-serif;
-  --mono: "JetBrains Mono", Consolas, monospace;
-}
-* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-body { margin: 0; background: var(--bg); color: var(--text); font: 400 16px/1.5 var(--body); min-height: 100vh; }
-[hidden] { display: none !important; }
-.stripe { height: 6px; background: repeating-linear-gradient(-56deg, var(--accent) 0 5px, #000 5px 10px); }
-
-/* top bar */
-.top { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 20px; border-bottom: 1px solid var(--border); background: #000; flex-wrap: wrap; }
-.brand { font: 900 italic 24px/1 var(--display); text-transform: uppercase; letter-spacing: .02em; }
-.brand span { color: var(--accent); }
-.who { font: 400 12px var(--mono); color: var(--text-3); word-break: break-all; }
-.link { background: none; border: 0; color: var(--text-2); font: 500 14px var(--body); text-decoration: underline; cursor: pointer; padding: 6px 0; }
-
-/* areas */
-.tabs { display: flex; gap: 2px; padding: 0 14px; border-bottom: 1px solid var(--border); overflow-x: auto; }
-.tabs button { background: none; border: 0; border-bottom: 3px solid transparent; color: var(--text-3); font: 900 italic 18px/1 var(--display); text-transform: uppercase; letter-spacing: .02em; padding: 16px 14px 13px; cursor: pointer; white-space: nowrap; }
-.tabs button[aria-selected="true"] { color: #fff; border-bottom-color: var(--accent); }
-.tabs button:hover { color: var(--text-2); }
-.count { display: inline-block; margin-left: 8px; padding: 2px 7px; background: var(--accent); color: #fff; font: 500 12px var(--mono); letter-spacing: 0; vertical-align: middle; }
-main { max-width: 1180px; margin: 0 auto; padding: 22px 18px 64px; }
-.viewhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
-h2 { margin: 0; font: 900 italic 28px/1 var(--display); text-transform: uppercase; }
-h3 { margin: 0 0 12px; font: 900 italic 17px/1 var(--display); text-transform: uppercase; }
-.actions-bar { display: flex; gap: 8px; flex-wrap: wrap; }
-.hint { font-size: 13px; color: var(--text-3); margin: 8px 0 0; }
-.empty { color: var(--text-3); font-size: 15px; padding: 26px 0; }
-
-/* filter chips */
-.chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
-.chips button { background: var(--surface-2); border: 1px solid var(--border); color: var(--text-2); font: 600 14px var(--body); padding: 7px 13px; cursor: pointer; }
-.chips button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
-
-/* cards */
-.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
-.card { background: var(--surface); border: 1px solid var(--border); padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.card.off { opacity: .55; }
-.card.clickable { cursor: pointer; transition: border-color .15s, background .15s; }
-.card.clickable:hover, .card.clickable:focus-visible { border-color: var(--border-2); background: var(--hover); outline: none; }
-.card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
-.code { font: 500 19px/1.2 var(--mono); letter-spacing: .03em; word-break: break-all; }
-.name { font-size: 14px; color: var(--text-2); }
-.when { font: 400 12px var(--mono); color: var(--text-3); margin-top: 2px; }
-.terms { font: 400 12px/1.6 var(--mono); color: var(--text-3); }
-.login { font-size: 14px; color: var(--text-2); word-break: break-all; }
-.login.none { color: var(--text-3); font-style: italic; }
-.pill { flex: none; font: 500 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; padding: 4px 8px; border: 1px solid var(--border-2); color: var(--text-3); white-space: nowrap; }
-.pill.ok, .pill.accepted { color: var(--success); border-color: var(--success); }
-.pill.new { color: var(--accent-bright); border-color: var(--accent); }
-.pill.rejected { color: var(--text-3); }
-
-.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); }
-.stats div { background: #080808; padding: 10px 10px 9px; min-width: 0; }
-.stats b { display: block; font: 800 italic 20px/1.1 var(--display); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.stats b.due { color: var(--success); }
-.stats span { display: block; margin-top: 3px; font: 400 10px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); }
-
-.kv { display: grid; grid-template-columns: 96px 1fr; gap: 10px; font-size: 14px; align-items: baseline; }
-.kv > span { font: 400 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
-.kv a { color: #fff; word-break: break-all; }
-.msgtext { margin: 0; padding: 10px 12px; background: #000; border: 1px solid var(--border); font-size: 14px; color: var(--text-2); white-space: pre-wrap; overflow-wrap: anywhere; }
-.acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
-
-/* buttons, seg, inputs */
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 12px 18px; border: 0; background: var(--accent); color: #fff; font: 900 italic 16px/1 var(--display); text-transform: uppercase; letter-spacing: .04em; cursor: pointer; transform: skewX(-10deg); }
-.btn > * { transform: skewX(10deg); }
-.btn:hover { background: var(--accent-bright); }
-.btn[disabled] { opacity: .5; cursor: default; }
-.btn.sm { padding: 9px 13px; font-size: 14px; }
-.btn.ghost { background: var(--surface-2); border: 1px solid var(--border-2); color: var(--text-2); }
-.btn.ghost:hover { background: var(--hover); color: #fff; background-color: var(--hover); }
-.btn.block { width: 100%; margin-top: 14px; }
-.btn.good { background: var(--success); color: #03210f; }
-.btn.good:hover { background: #5be6a6; }
-.btn.warn { background: transparent; border: 1px solid var(--border-2); color: var(--text-2); }
-.iconbtn { background: none; border: 1px solid transparent; color: var(--text-3); font: 500 13px var(--mono); padding: 6px 4px; cursor: pointer; }
-.iconbtn:hover { color: #fff; }
-.btn.danger { background: transparent; border: 1px solid #6b1d22; color: #ff7a82; }
-.btn.danger:hover { background: #2a0b0e; }
-.btn.danger[disabled] { opacity: .45; }
-
-form label, .label { display: block; font: 500 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); margin: 14px 0 6px; }
-input[type="text"], input[type="email"], input[type="number"], input[type="password"], textarea {
-  width: 100%; background: #000; border: 1px solid var(--border-2); color: var(--text); font: 500 16px var(--body); padding: 11px 13px; border-radius: 0; }
-input:focus, textarea:focus { outline: none; border-color: var(--accent); }
-.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-.seg.two-way { grid-template-columns: 1fr 1fr; }
-.seg button { background: var(--surface-2); border: 1px solid var(--border); color: var(--text-2); font: 900 italic 15px/1 var(--display); text-transform: uppercase; padding: 11px 4px; cursor: pointer; }
-.seg button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
-.stepper { display: grid; grid-template-columns: 52px 1fr 52px; gap: 6px; align-items: center; }
-.stepper button { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); font: 900 italic 22px/1 var(--display); padding: 11px 0; cursor: pointer; }
-.stepper output { text-align: center; font: 900 italic 28px/1 var(--display); }
-
-/* dialogs */
-dialog { background: var(--surface); color: var(--text); border: 1px solid var(--border-2); padding: 22px; width: min(560px, calc(100vw - 24px)); max-height: 90vh; overflow: auto; }
-dialog::backdrop { background: rgba(0, 0, 0, .72); }
-dialog .dhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
-.msg { min-height: 1.3em; margin-top: 12px; font-size: 14px; color: var(--warning); }
-.created { margin-top: 16px; padding: 16px; background: #000; border: 1px dashed var(--accent); text-align: center; }
-.created .code { color: var(--accent-bright); font-size: 22px; }
-.created .ok { font: 400 12px var(--mono); color: var(--success); margin-top: 6px; }
-.created .acts { justify-content: center; margin-top: 12px; }
-
-/* side panel for a partner */
-.scrim { position: fixed; inset: 0; background: rgba(0, 0, 0, .6); z-index: 29; }
-.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(580px, 100vw); background: var(--surface); border-left: 1px solid var(--border-2); z-index: 30; overflow-y: auto; padding: 20px 20px 48px; }
-.drawer .dtitle { font: 500 24px/1.1 var(--mono); letter-spacing: .03em; word-break: break-all; }
-.drawer .dsub { font-size: 14px; color: var(--text-2); margin-top: 4px; }
-.block { border-top: 1px solid var(--border); padding: 18px 0; }
-.block:first-of-type { border-top: 0; }
-.line { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-top: 1px solid var(--border); font-size: 14px; }
-.line:first-of-type { border-top: 0; }
-.line small { display: block; font: 400 11px var(--mono); color: var(--text-3); margin-top: 2px; }
-.line.rev > div:first-child { color: var(--text-3); text-decoration: line-through; }
-.line .amt { font-variant-numeric: tabular-nums; }
-
-.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translate(-50%, 200%); opacity: 0; background: var(--success); color: #03210f; font: 900 italic 16px var(--display); text-transform: uppercase; padding: 12px 20px; transition: transform .25s, opacity .25s; z-index: 50; pointer-events: none; }
-.toast.show { transform: translate(-50%, 0); opacity: 1; }
-
-@media (max-width: 640px) {
-  .two { grid-template-columns: 1fr; }
-  .cards { grid-template-columns: 1fr; }
-  .kv { grid-template-columns: 1fr; gap: 2px; }
-  .kv > span { font-size: 10px; }
-}
-  label.check { display: flex; align-items: center; gap: 8px; margin: 12px 0 4px; cursor: pointer; }
-  label.check input { width: auto; margin: 0; }
-</style>
+<link rel="stylesheet" href="manager.css?v=1">
 </head>
 <body>
-<div class="stripe"></div>
-
-<header class="top">
-  <div class="brand">RESET <span>Manager</span></div>
-  <div class="who" id="who"></div>
-  <button class="link" id="logout" hidden>Abmelden</button>
-</header>
-
 <!-- sign in: the same account as in the app -->
-<main id="login" hidden style="max-width:420px">
-  <div class="card" style="margin-top:40px">
-    <h2 style="margin-bottom:6px">Anmelden</h2>
-    <p class="hint" style="margin:0 0 6px">Nur Manager-Konten können hier etwas ändern.</p>
+<main id="login" hidden>
+  <div class="guard" aria-hidden="true"><img src="../assets/robot.webp" alt=""></div>
+  <div class="login-in">
+    <h1>Manager</h1>
+    <p class="hint">Nur Manager-Konten können hier etwas ändern.</p>
     <form id="loginForm" autocomplete="on">
       <label for="email">E-Mail</label>
       <input id="email" type="email" autocomplete="username" required>
       <label for="password">Passwort</label>
       <input id="password" type="password" autocomplete="current-password" required>
-      <button class="btn block" type="submit">Anmelden</button>
-      <div class="msg" id="loginMsg"></div>
+      <div class="msg" id="loginMsg" role="status"></div>
+      <button class="btn" type="submit">Anmelden</button>
     </form>
   </div>
 </main>
 
 <div id="app" hidden>
-  <nav class="tabs" role="tablist" aria-label="Bereiche">
-    <button type="button" role="tab" data-view="apps" aria-selected="true">Bewerbungen<span class="count" id="appCount" hidden></span></button>
-    <button type="button" role="tab" data-view="partners" aria-selected="false">Partner</button>
-    <button type="button" role="tab" data-view="codes" aria-selected="false">Premium-Codes</button>
-    <button type="button" role="tab" data-view="reviews" aria-selected="false">Bewertungen<span class="count" id="revCount" hidden></span></button>
-  </nav>
+  <div class="rail">
+    <div class="brand"><img src="../assets/logo_wide.png" alt="RESET" width="96" height="24">Manager</div>
+    <nav class="tabs" role="tablist" aria-label="Bereiche">
+      <button type="button" role="tab" data-view="apps" aria-selected="true">Bewerbungen<span class="count" id="appCount" hidden></span></button>
+      <button type="button" role="tab" data-view="partners" aria-selected="false">Partner</button>
+      <button type="button" role="tab" data-view="codes" aria-selected="false">Codes</button>
+      <button type="button" role="tab" data-view="reviews" aria-selected="false">Bewertungen<span class="count" id="revCount" hidden></span></button>
+    </nav>
+    <div class="rail-bot" aria-hidden="true"></div>
+    <div class="me"><div class="who" id="who"></div><button class="link" id="logout" type="button" hidden>Abmelden</button></div>
+  </div>
 
-  <main>
+  <main class="work">
     <!-- Applications -->
     <section id="v-apps">
       <div class="viewhead">
@@ -205,7 +66,7 @@ dialog .dhead { display: flex; align-items: center; justify-content: space-betwe
         <div class="actions-bar">
           <button class="btn ghost sm" id="archPartners" type="button" aria-pressed="false">Archiv</button>
           <button class="btn ghost sm" id="affRefresh" type="button">Neu laden</button>
-          <button class="btn sm" id="newPartner" type="button">+ Neuer Partner</button>
+          <button class="btn sm" id="newPartner" type="button">Neuer Partner</button>
         </div>
       </div>
       <div class="cards" id="affList"><div class="empty">Lädt…</div></div>
@@ -214,14 +75,18 @@ dialog .dhead { display: flex; align-items: center; justify-content: space-betwe
     <!-- Premium codes -->
     <section id="v-codes" hidden>
       <div class="viewhead">
-        <h2>Premium-Codes</h2>
+        <h2>Codes</h2>
         <div class="actions-bar">
           <button class="btn ghost sm" id="archCodes" type="button" aria-pressed="false">Archiv</button>
           <button class="btn ghost sm" id="refresh" type="button">Neu laden</button>
-          <button class="btn sm" id="newCode" type="button">+ Neuer Code</button>
+          <button class="btn sm" id="newCode" type="button">Neuer Code</button>
         </div>
       </div>
-      <div class="cards" id="list"><div class="empty">Lädt…</div></div>
+      <div class="tools">
+        <div class="chips" id="codeFilter" role="group" aria-label="Filter"><button type="button" data-cf="" aria-pressed="true">Alle</button><button type="button" data-cf="early" aria-pressed="false">Vorab</button><button type="button" data-cf="premium" aria-pressed="false">Premium</button><button type="button" data-cf="ultimate" aria-pressed="false">Ultimate</button></div>
+        <input class="search" id="codeSearch" type="search" placeholder="Code oder Notiz suchen" aria-label="Code oder Notiz suchen">
+      </div>
+      <div class="codes" id="list"><div class="empty">Lädt…</div></div>
     </section>
     <!-- Reviews -->
     <section id="v-reviews" hidden>
@@ -244,22 +109,32 @@ dialog .dhead { display: flex; align-items: center; justify-content: space-betwe
 <!-- Dialog: new premium code -->
 <dialog id="dlgCode" aria-labelledby="dlgCodeTitle">
   <div class="dhead"><h2 id="dlgCodeTitle">Neuer Code</h2><button class="iconbtn" type="button" data-close="dlgCode">Schließen</button></div>
-  <label>Dauer</label>
-  <div class="seg" id="duration">
-    <button type="button" data-days="7">7 T</button>
-    <button type="button" data-days="30" aria-pressed="true">30 T</button>
-    <button type="button" data-days="90">90 T</button>
-    <button type="button" data-days="">∞</button>
+  <label>Code gibt</label>
+  <div class="seg" id="codeKind">
+    <button type="button" data-v="early" aria-pressed="false">Nur Vorab-Version</button>
+    <button type="button" data-v="premium" aria-pressed="true">Premium</button>
+    <button type="button" data-v="ultimate" aria-pressed="false">Ultimate</button>
   </div>
-  <label>Einlösungen</label>
+  <label>Wie lange</label>
+  <div class="seg" id="duration">
+    <button type="button" data-days="7">7 Tage</button>
+    <button type="button" data-days="14">14</button>
+    <button type="button" data-days="30" aria-pressed="true">30</button>
+    <button type="button" data-days="90">90</button>
+    <button type="button" data-days="own">Eigene</button>
+    <button type="button" data-days="">Dauerhaft</button>
+  </div>
+  <div id="ownDaysBox" hidden><label for="ownDays">Anzahl Tage</label><input id="ownDays" type="number" min="1" max="3650" step="1" inputmode="numeric" value="60"></div>
+  <label>Wie oft einlösbar</label>
   <div class="stepper">
     <button type="button" id="minus" aria-label="Weniger">−</button>
     <output id="uses">1</output>
     <button type="button" id="plus" aria-label="Mehr">+</button>
   </div>
-  <label for="note">Notiz (für wen?)</label>
-  <input id="note" type="text" placeholder="z. B. Max, Discord">
-  <label class="check"><input id="ultimate" type="checkbox"> Ultimate-Code (statt Premium)</label>
+  <div class="two">
+    <div><label for="ownCode">Eigener Code (optional)</label><input id="ownCode" class="mono" type="text" maxlength="32" placeholder="Leer = zufällig" autocomplete="off" spellcheck="false"></div>
+    <div><label for="note">Notiz (für wen?)</label><input id="note" type="text" placeholder="z. B. Max, Discord"></div>
+  </div>
   <button class="btn block" id="create" type="button">Code erstellen</button>
   <div class="msg" id="createMsg"></div>
   <div class="created" id="created" hidden>
@@ -275,7 +150,7 @@ dialog .dhead { display: flex; align-items: center; justify-content: space-betwe
   <form id="affForm" novalidate>
     <div class="two">
       <div><label for="affName">Name</label><input id="affName" type="text" placeholder="z. B. Monte" required></div>
-      <div><label for="affCode">Code</label><input id="affCode" type="text" placeholder="MONTE10" maxlength="20" autocapitalize="characters" spellcheck="false" style="font-family:var(--mono);text-transform:uppercase" required></div>
+      <div><label for="affCode">Code</label><input id="affCode" class="mono" type="text" placeholder="MONTE10" maxlength="20" autocapitalize="characters" spellcheck="false" required></div>
     </div>
     <div class="hint">Code: 3–20 Buchstaben oder Ziffern. Den tippen Käufer beim Bezahlen ein.</div>
     <div class="two">
@@ -303,14 +178,14 @@ dialog .dhead { display: flex; align-items: center; justify-content: space-betwe
 <!-- Side panel: one partner -->
 <div class="scrim" id="scrim" hidden></div>
 <aside class="drawer" id="drawer" hidden aria-labelledby="dTitle">
-  <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start">
+  <div class="dtop">
     <div style="min-width:0">
       <div class="dtitle" id="dTitle"></div>
       <div class="dsub" id="dSub"></div>
     </div>
     <button class="iconbtn" type="button" id="dClose">Schließen</button>
   </div>
-  <div id="dBody" style="margin-top:14px"></div>
+  <div id="dBody"></div>
 </aside>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -465,12 +340,12 @@ function renderApps() {
     const url = safeUrl(a.channel);
     return `<article class="card">
       <div class="card-top">
-        <div style="min-width:0"><div class="name" style="font-size:17px;color:#fff;font-weight:600">${esc(a.name)}</div><div class="when">${dt(a.created_at)}</div></div>
+        <div style="min-width:0"><div class="title">${esc(a.name)}</div><div class="when">${dt(a.created_at)}</div></div>
         <span class="pill ${esc(a.status)}">${APP_STATUS[a.status] || esc(a.status)}</span>
       </div>
-      <div class="kv"><span>Kanal</span>${url ? `<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>` : `<span style="color:#fff;text-transform:none;font-size:14px;letter-spacing:0">${esc(a.channel)}</span>`}</div>
-      <div class="kv"><span>Reichweite</span><span style="color:#fff;text-transform:none;font-size:14px;letter-spacing:0">${esc(a.audience || "–")}</span></div>
-      <div class="kv"><span>Kontakt</span><span style="color:#fff;text-transform:none;font-size:14px;letter-spacing:0">${esc(a.contact)}</span></div>
+      <div class="kv"><span>Kanal</span>${url ? `<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>` : `<span>${esc(a.channel)}</span>`}</div>
+      <div class="kv"><span>Reichweite</span><span>${esc(a.audience || "–")}</span></div>
+      <div class="kv"><span>Kontakt</span><span>${esc(a.contact)}</span></div>
       ${a.message ? `<p class="msgtext">${esc(a.message)}</p>` : ""}
       <div class="acts">
         ${!archView.apps && a.status !== "accepted" ? `<button class="btn sm good" type="button" data-app="accepted" data-id="${a.id}">Annehmen</button>` : ""}
@@ -519,62 +394,70 @@ $("appList").addEventListener("click", async e => {
 let days = 30, uses = 1, lastCode = null;
 $("duration").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
-  days = b.dataset.days ? +b.dataset.days : null;
+  days = b.dataset.days === "own" ? "own" : b.dataset.days ? +b.dataset.days : null;
+  $("ownDaysBox").hidden = days !== "own"; if (days === "own") $("ownDays").focus();
 });
 $("minus").onclick = () => { uses = Math.max(1, uses - 1); $("uses").textContent = uses; };
 $("plus").onclick = () => { uses = Math.min(999, uses + 1); $("uses").textContent = uses; };
 if (navigator.share) $("share").hidden = false;
 
 $("newCode").addEventListener("click", () => {
-  $("createMsg").textContent = ""; $("created").hidden = true; $("note").value = "";
+  $("createMsg").textContent = ""; $("created").hidden = true; $("note").value = ""; $("ownCode").value = "";
   $("dlgCode").showModal();
 });
 $("create").addEventListener("click", async () => {
   const btn = $("create"); btn.disabled = true; $("createMsg").textContent = "";
   try {
-    // p_product only for ultimate, so a premium code also works before migration 0017.
-    const args = { p_duration_days: days, p_max_uses: uses, p_note: $("note").value.trim() || null };
-    if ($("ultimate").checked) args.p_product = "ultimate";
+    const kind = segValue("codeKind"), own = $("ownCode").value.trim().toUpperCase(), length = days === "own" ? Math.floor(+$("ownDays").value) : days;
+    if (days === "own" && !(length >= 1 && length <= 3650)) { $("createMsg").textContent = "Tage: 1 bis 3650."; return; }
+    if (own && !/^[A-Z0-9][A-Z0-9_-]{3,31}$/.test(own)) { $("createMsg").textContent = "Eigener Code: 4 bis 32 Zeichen, nur Buchstaben, Ziffern, - und _."; return; }
+    const args = { p_duration_days: length, p_max_uses: uses, p_note: $("note").value.trim() || null, p_product: kind };
+    if (own) args.p_code = own;
     const code = await rpc("create_premium_code", args);
     lastCode = code;
     $("newCode2").textContent = code;
     $("copyHint").textContent = (await copy(code)) ? "In die Zwischenablage kopiert" : "Zum Kopieren gedrückt halten";
-    $("created").hidden = false;
-    $("note").value = "";
+    $("created").hidden = false; $("created").scrollIntoView({ block: "end" });
+    $("note").value = ""; $("ownCode").value = "";
     loadCodes();
   } catch (err) {
-    $("createMsg").textContent = err.status === 403 || /not allowed/.test(err.message) ? "Nicht erlaubt: kein Manager." : "Code konnte nicht erstellt werden.";
+    $("createMsg").textContent = err.status === 403 || /not allowed/.test(err.message) ? "Nicht erlaubt: kein Manager." : /code_taken/.test(err.message) ? "Diesen Code gibt es schon." : /code_invalid/.test(err.message) ? "Dieser Code ist nicht erlaubt." : "Code konnte nicht erstellt werden.";
   } finally { btn.disabled = false; }
 });
 $("copyAgain").addEventListener("click", async () => { if (lastCode && await copy(lastCode)) toast("Kopiert"); });
 $("share").addEventListener("click", () => {
   if (!lastCode) return;
-  navigator.share({ text: "Dein RESET FrameBoost Code: " + lastCode + "\nEinlösen in der App unter Konto." }).catch(() => {});
+  navigator.share({ text: "Dein RESET Code: " + lastCode + "\nEinlösen auf " + SITE + "/konto.html" }).catch(() => {});
 });
 
 async function loadCodes() {
   try { codesCache = await rpc("list_premium_codes") || []; renderCodes(); }
   catch { $("list").innerHTML = '<div class="empty">Liste konnte nicht geladen werden.</div>'; }
 }
+const KIND = { premium: "Premium", ultimate: "Ultimate", early: "Nur Vorab-Version" };
+let codeKind = "", codeFind = "";
 function renderCodes() {
-  const list = codesCache.filter(c => isArchived("code", c.code) === archView.codes);
-  $("list").innerHTML = list.length ? list.map(c => `
-      <article class="card ${c.active ? "" : "off"}">
-        <div class="card-top">
-          <div style="min-width:0"><div class="code">${esc(c.code)}</div>
-            <div class="when">${c.product === "ultimate" ? "ULTIMATE · " : ""}${c.duration_days ? c.duration_days + " Tage" : "unbegrenzt"} · ${c.uses}/${c.max_uses} eingelöst · ${new Date(c.created_at).toLocaleDateString("de-DE")}</div></div>
-          <span class="pill ${c.active ? "ok" : ""}">${c.active ? "Aktiv" : "Aus"}</span>
-        </div>
-        ${c.note ? `<div class="name">${esc(c.note)}</div>` : ""}
-        <div class="acts">
-          <button class="btn sm ghost" type="button" data-copy="${esc(c.code)}">Kopieren</button>
-          ${archView.codes ? "" : `<button class="btn sm ghost" type="button" data-toggle="${esc(c.code)}" data-active="${c.active}">${c.active ? "Deaktivieren" : "Aktivieren"}</button>`}
-          <button class="btn sm ghost" type="button" data-arch="${archView.codes ? "restore" : "archive"}" data-code="${esc(c.code)}">${archView.codes ? "Wiederherstellen" : "Archivieren"}</button>
-          <button class="btn sm danger" type="button" data-del-code="${esc(c.code)}">Löschen</button>
-        </div>
-      </article>`).join("") : `<div class="empty">${archView.codes ? "Im Archiv ist nichts." : "Noch keine Codes. Lege den ersten mit „+ Neuer Code“ an."}</div>`;
+  const list = codesCache.filter(c => isArchived("code", c.code) === archView.codes && (!codeKind || (c.product || "premium") === codeKind)
+    && (!codeFind || (c.code + " " + (c.note || "")).toLowerCase().includes(codeFind)));
+  $("list").innerHTML = list.length ? list.map(c => {
+    const full = c.uses >= c.max_uses, state = !c.active ? "Aus" : full ? "Eingelöst" : c.uses ? "Aktiv" : "Offen";
+    return `<article class="rowc ${c.active ? "" : "off"}">
+        <div><div class="code">${esc(c.code)}</div>${c.note ? `<div class="name">${esc(c.note)}</div>` : ""}</div>
+        <div class="kind"><b>${KIND[c.product] || "Premium"}</b><span>${c.duration_days ? c.duration_days + (c.duration_days === 1 ? " Tag" : " Tage") : "dauerhaft"}, seit ${new Date(c.created_at).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "2-digit" })}</span></div>
+        <div class="used"><b>${c.uses} von ${c.max_uses}</b><span>${state}</span></div>
+        <div class="acts"><button class="btn sm ghost" type="button" data-copy="${esc(c.code)}">Kopieren</button>
+          <details class="more"><summary>Mehr</summary><div>
+            ${archView.codes ? "" : `<button type="button" data-toggle="${esc(c.code)}" data-active="${c.active}">${c.active ? "Deaktivieren" : "Aktivieren"}</button>`}
+            <button type="button" data-arch="${archView.codes ? "restore" : "archive"}" data-code="${esc(c.code)}">${archView.codes ? "Wiederherstellen" : "Archivieren"}</button>
+            <button class="del" type="button" data-del-code="${esc(c.code)}">Löschen</button></div></details></div>
+      </article>`; }).join("") : `<div class="empty">${archView.codes ? "Im Archiv ist nichts." : codesCache.length ? "Kein Code passt dazu." : "Noch keine Codes. Lege den ersten mit „Neuer Code“ an."}</div>`;
   updateArchToggles();
 }
+$("codeFilter").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { codeKind = b.dataset.cf; renderCodes(); } });
+$("codeSearch").addEventListener("input", e => { codeFind = e.target.value.trim().toLowerCase(); renderCodes(); });
+// one open menu at a time; a click elsewhere or Escape closes it
+document.addEventListener("click", e => document.querySelectorAll(".more[open]").forEach(d => { if (!d.contains(e.target)) d.open = false; }));
+document.addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".more[open]").forEach(d => { d.open = false; }); });
 $("refresh").addEventListener("click", loadCodes);
 $("list").addEventListener("click", async e => {
   const b = e.target.closest("button"); if (!b) return;
@@ -670,7 +553,7 @@ async function loadPartners() {
 function renderPartners() {
   const list = affiliates.filter(a => isArchived("partner", a.id) === archView.partners);
   if (!list.length) {
-    $("affList").innerHTML = `<div class="empty">${archView.partners ? "Im Archiv ist nichts." : "Noch keine Partner. Lege den ersten mit „+ Neuer Partner“ an."}</div>`;
+    $("affList").innerHTML = `<div class="empty">${archView.partners ? "Im Archiv ist nichts." : "Noch keine Partner. Lege den ersten mit „Neuer Partner“ an."}</div>`;
     updateArchToggles(); return;
   }
   $("affList").innerHTML = list.map(a => {
@@ -678,7 +561,7 @@ function renderPartners() {
     const login = accounts[a.id];
     return `<article class="card clickable ${a.active ? "" : "off"}" data-open="${a.id}" tabindex="0" role="button" aria-label="Details zu ${esc(a.code)}">
       <div class="card-top">
-        <div style="min-width:0"><div class="code">${esc(a.code)}</div><div class="name">${esc(a.name)}${a.contact ? " · " + esc(a.contact) : ""}</div></div>
+        <div style="min-width:0"><div class="title">${esc(a.code)}</div><div class="name">${esc(a.name)}${a.contact ? " · " + esc(a.contact) : ""}</div></div>
         <span class="pill ${a.active ? "ok" : ""}">${a.active ? "Aktiv" : "Aus"}</span>
       </div>
       <div class="terms">${a.discount_percent} % Rabatt${a.discount_forever ? ", jeden Monat" : ", 1. Monat"} · ${pct(a.commission_percent)} Provision${a.commission_recurring ? ", jeden Monat" : ", 1. Zahlung"}</div>
@@ -737,12 +620,12 @@ async function drawerBody(id) {
         <div><b>${euro(a.net_cents)}</b><span>Umsatz netto</span></div>
         <div><b>${euro(a.commission_cents)}</b><span>Provision gesamt</span></div>
       </div>
-      <div class="stats" style="margin-top:6px">
+      <div class="stats">
         <div><b>${euro(a.paid_cents)}</b><span>Ausgezahlt</span></div>
         <div><b class="${due > 0 ? "due" : ""}">${euro(due)}</b><span>Offen</span></div>
         <div><b>${a.active ? "Aktiv" : "Aus"}</b><span>Status</span></div>
       </div>
-      <div class="acts" style="margin-top:12px">
+      <div class="acts">
         <button class="btn sm ghost" type="button" id="dLink">Link kopieren</button>
         <button class="btn sm ghost" type="button" id="dToggle">${a.active ? "Deaktivieren" : "Aktivieren"}</button>
       </div>
@@ -785,9 +668,9 @@ async function drawerBody(id) {
     <section class="block">
       <h3>Verkäufe</h3>
       ${act.sales.length ? act.sales.map(x => `<div class="line ${x.reversed ? "rev" : ""}">
-          <div>${x.plan === "monthly" ? "Monatlich" : "Lifetime"}${x.kind === "renewal" ? " · Verlängerung" : ""}
-            <small>${dt(x.created_at)}${x.reversed ? " · storniert" : ""}</small></div>
-          <div class="amt" style="text-align:right">${euro(x.commission_cents)}<small>von ${euro(x.net_cents)}</small></div>
+          <div>${x.plan === "monthly" ? "Abo" : "Einmalkauf"}${x.kind === "renewal" ? ", Verlängerung" : ""}
+            <small>${dt(x.created_at)}${x.reversed ? ", storniert" : ""}</small></div>
+          <div class="amt">${euro(x.commission_cents)}<small>von ${euro(x.net_cents)}</small></div>
           <button class="btn sm ghost" type="button" data-reverse="${esc(x.id)}" data-reversed="${x.reversed}">${x.reversed ? "Zurück" : "Storno"}</button>
         </div>`).join("") : '<div class="empty">Noch keine Verkäufe.</div>'}
     </section>
@@ -802,7 +685,7 @@ async function drawerBody(id) {
 
     <section class="block">
       <h3>Archiv</h3>
-      <p class="hint" style="margin-top:0">${archived
+      <p class="hint">${archived
         ? "Im Archiv. Verkäufe und Auszahlungen bleiben erhalten. Wiederherstellen bringt den Partner zurück in die Liste, der Code bleibt aus, bis du ihn wieder aktivierst."
         : "Blendet den Partner aus der Liste aus. Der Code wird dabei deaktiviert, Verkäufe und Auszahlungen bleiben erhalten."}</p>
       <button class="btn block ghost" type="button" id="dArchive">${archived ? "Wiederherstellen" : "Archivieren"}</button>
@@ -810,7 +693,7 @@ async function drawerBody(id) {
 
     <section class="block">
       <h3>Partner löschen</h3>
-      <p class="hint" style="margin-top:0">${delBlock || "Entfernt den Partner endgültig. Der Code ist schon deaktiviert."}</p>
+      <p class="hint">${delBlock || "Entfernt den Partner endgültig. Der Code ist schon deaktiviert."}</p>
       <button class="btn block danger" type="button" id="dDelete" ${delBlock ? "disabled" : ""}>Partner endgültig löschen</button>
     </section>`;
 }
@@ -909,7 +792,7 @@ function renderReviews() {
     const pillClass = r.status === "approved" ? "accepted" : r.status;
     return `<article class="card">
       <div class="card-top">
-        <div style="min-width:0"><div class="name" style="font-size:17px;color:#fff;font-weight:600">${esc(r.display_name)}${esc(stars)}</div><div class="when">${dt(r.created_at)}${contact}</div></div>
+        <div style="min-width:0"><div class="title">${esc(r.display_name)}${esc(stars)}</div><div class="when">${dt(r.created_at)}${contact}</div></div>
         <span class="pill ${pillClass}">${REV_STATUS[r.status] || esc(r.status)}</span>
       </div>
       <p class="msgtext">${esc(r.body)}</p>

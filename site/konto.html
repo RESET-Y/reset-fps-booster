@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" data-page="konto" data-pose="signin">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,74 +8,32 @@
 <meta name="theme-color" content="#050505">
 <link rel="icon" href="assets/favicon.ico">
 <link rel="stylesheet" href="assets/fonts/fonts.css">
-<link rel="stylesheet" href="assets/legal.css">
-<style>
-.panel { margin-top: 24px; padding: 20px; border: 1px solid var(--border); background: var(--surface); }
-.panel h2 { margin-top: 0; }
-label { display: block; margin-top: 14px; font: 500 12px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--text-3); }
-input { width: 100%; margin-top: 6px; padding: 12px 14px; background: #000; border: 1px solid var(--border); color: var(--text); font: 400 16px var(--body); }
-input:focus { outline: none; border-color: var(--accent); }
-input.mono { font-family: var(--mono); letter-spacing: .06em; text-transform: uppercase; }
-.btn { display: inline-block; margin-top: 18px; padding: 12px 22px; background: var(--accent); color: #fff; border: 0; cursor: pointer; transform: skewX(var(--skew)); text-decoration: none;
-       font: 900 italic 16px var(--display); letter-spacing: .05em; text-transform: uppercase; }
-.btn > span { display: inline-block; transform: skewX(12deg); }
-.btn:hover { background: var(--accent-bright); }
-.btn:disabled { opacity: .5; cursor: default; }
-.btn.ghost { background: none; border: 1px solid var(--border); color: var(--text-2); }
-.btn.ghost:hover { color: var(--text); border-color: var(--text-3); }
-.btn.small { margin-top: 0; padding: 8px 14px; font-size: 14px; }
-.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
-.msg { margin-top: 12px; min-height: 1.5em; font-size: 15px; }
-.msg.bad { color: var(--accent-bright); }
-.msg.good { color: #3dd68c; }
-.status { font: 900 italic 30px/1.1 var(--display); text-transform: uppercase; color: var(--text); }
-.status.on { color: #3dd68c; }
-.codes { list-style: none; padding: 0; margin: 12px 0 0; }
-.codes li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 12px 0; border-top: 1px solid var(--border); }
-.codes .c { font: 500 17px var(--mono); letter-spacing: .05em; color: var(--text); user-select: all; overflow-wrap: anywhere; }
-.codes small { display: block; font: 400 12px var(--mono); color: var(--text-3); letter-spacing: .04em; }
-.tag { font: 500 11px var(--mono); letter-spacing: .1em; text-transform: uppercase; padding: 3px 8px; border: 1px solid var(--border); color: var(--text-3); }
-.tag.open { border-color: #3dd68c; color: #3dd68c; }
-.plans { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
-.plans a { margin-top: 0; text-align: center; }
-@media (max-width: 480px) { .plans { grid-template-columns: 1fr; } }
-.tabs { display: flex; gap: 0; margin-top: 24px; border-bottom: 1px solid var(--border); }
-.tabs button { background: none; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; padding: 10px 16px; cursor: pointer;
-               color: var(--text-3); font: 900 italic 15px var(--display); letter-spacing: .05em; text-transform: uppercase; }
-.tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); }
-.tabs + .panel { margin-top: 0; border-top: 0; }
-.next { margin-top: 20px; padding: 14px 16px; border-left: 3px solid var(--accent); background: var(--surface); font-size: 15px; }
-.next b { color: var(--text); }
-.linkish { background: none; border: 0; padding: 0; color: var(--text-3); text-decoration: underline; cursor: pointer; font: inherit; }
-</style>
+<link rel="stylesheet" href="assets/stage.css?v=2">
+<link rel="stylesheet" href="assets/deck.css?v=2">
+<link rel="stylesheet" href="assets/konto.css?v=2">
+<link rel="preload" as="image" href="assets/robot.webp" type="image/webp">
+<script>document.documentElement.classList.add("js", "deck")</script>
 </head>
 <body>
-<div class="stripe"></div>
-<header>
-  <div class="wrap">
-    <a href="/" aria-label="RESET FPS BOOSTER"><img src="assets/logo_wide.png" alt="RESET FPS BOOSTER" width="113" height="26"></a>
-    <div class="lang" role="group" aria-label="Language">
-      <button type="button" data-lang="en" aria-pressed="false"><span>EN</span></button>
-      <button type="button" data-lang="de" aria-pressed="true"><span>DE</span></button>
+<header id="hdr">
+  <div class="wrap bar">
+    <a href="/" aria-label="RESET FPS BOOSTER"><img src="assets/logo_wide.png" alt="RESET FPS BOOSTER" width="112" height="28"></a>
+    <nav aria-label="RFB"><a href="/" data-t="Back to start">Zur Startseite</a></nav>
+    <div class="side">
+      <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="false">EN</button><button type="button" data-lang="de" aria-pressed="true">DE</button></div>
+      <a class="go small" href="/#download" data-t="Download">Herunterladen</a>
     </div>
   </div>
 </header>
+<canvas id="bot" aria-hidden="true"></canvas>
+<div id="botStill" aria-hidden="true"><i></i><img src="assets/robot.webp" alt="" width="1100" height="1000"></div>
 
-<main class="wrap">
-  <div class="eyebrow">RESET</div>
-  <div id="out"><h1>Konto</h1><p>Diese Seite braucht JavaScript.</p></div>
+<main>
+  <section id="konto" class="open beside"><div id="out"><h1>Konto</h1><p>Diese Seite braucht JavaScript.</p></div></section>
 </main>
 
-<footer>
-  <div class="wrap">
-    <a href="/" data-t="Back to start">Zur Startseite</a>
-    <a href="impressum.html" data-t="Legal notice">Impressum</a>
-    <a href="datenschutz.html" data-t="Privacy">Datenschutz</a>
-    <a href="agb.html" data-t="Terms">AGB</a>
-  </div>
-</footer>
-<div class="stripe"></div>
-<script src="assets/legal.js"></script>
+<footer><div class="foot"><a href="impressum.html" data-t="Legal notice">Impressum</a><a href="datenschutz.html" data-t="Privacy">Datenschutz</a><a href="agb.html" data-t="Terms">AGB</a></div></footer>
+<script src="assets/legal.js?v=2"></script>
 <script src="assets/account.js?v=5"></script>
 <script>
 (function () {
@@ -84,8 +42,8 @@ input.mono { font-family: var(--mono); letter-spacing: .06em; text-transform: up
     de: {
       title: "Konto",
       intro: "Melde dich mit deinem RESET-Account aus der App an. Dann landet ein Kauf direkt auf deinem Account, und hier findest du alle Codes, die du mit deiner E-Mail gekauft hast.",
+      introUp: "Mit einem RESET-Account gelten Premium und Ultimate in der App und hier. Für die kostenlosen Funktionen brauchst du keinen.",
       email: "E-Mail", password: "Passwort", signIn: "Anmelden", signOut: "Abmelden", discord: "Mit Discord anmelden", discordOr: "oder",
-      noAccount: "Noch keinen Account? Erstell ihn oben unter <strong>Account erstellen</strong>, oder in der App auf der Seite <strong>Konto</strong>.",
       tabIn: "Anmelden", tabUp: "Account erstellen",
       password2: "Passwort wiederholen", create: "Account erstellen",
       pwShort: "Das Passwort braucht mindestens 8 Zeichen.", pwMismatch: "Die Passwörter stimmen nicht überein.",
@@ -94,18 +52,23 @@ input.mono { font-family: var(--mono); letter-spacing: .06em; text-transform: up
       mailSentBuy: " und es geht direkt weiter zur Kasse. Öffne den Link am besten in diesem Browser.",
       mailSentEnd: ".",
       linkBad: "Der Bestätigungslink ist abgelaufen oder wurde schon benutzt. Melde dich einfach mit deiner E-Mail und deinem Passwort an.",
-      pendingNext: plan => "Du kaufst <b>" + plan + "</b>. Melde dich an oder erstelle einen Account, danach geht es direkt weiter zur Kasse. Premium landet automatisch auf deinem Account, du brauchst keinen Code.",
+      pendingNext: plan => "Du kaufst <b>" + plan + "</b>. Melde dich an oder erstelle einen Account, danach geht es direkt weiter zur Kasse. Der Kauf landet automatisch auf deinem Account, du brauchst keinen Code.",
       pendingCancel: "Abbrechen",
       toCheckout: "Weiter zur Kasse …",
       invalid: "E-Mail oder Passwort falsch.", unconfirmed: "Bestätige zuerst deine E-Mail-Adresse über den Link in der Mail.", failed: "Anmeldung fehlgeschlagen. Versuch es gleich noch mal.",
       signedInAs: "Angemeldet als",
-      premium: "Premium", active: "Aktiv", forever: "ohne Ablauf", until: d => "bis " + d, none: "Nicht aktiv",
-      buyTitle: "Premium kaufen", buyHint: "Du bist angemeldet, also geht der Kauf direkt auf diesen Account. Du brauchst keinen Code.",
-      monthly: "Monthly · 2,99 € / Monat", lifetime: "Lifetime · 19,99 € einmalig",
+      active: "Aktiv", forever: "Dauerhaft", until: d => "Bis " + d,
+      planSay: { free: "Alle Optimierungen, das Gaming Center und die Engpass-Analyse sind frei.", premium: "FrameBoost 2x, Smooth Motion und eigenes Fadenkreuz sind freigeschaltet.", ultimate: "Alles ist freigeschaltet. Neue Versionen bekommst du eine Woche früher." },
+      signApp: "Melde dich in der App mit diesem Account an, dann gilt dein Plan auch dort.",
+      tabPlan: "Übersicht", tabBuy: "Upgrade", tabCodes: "Deine Codes",
+      buyHint: "Der Kauf geht direkt auf diesen Account. Du brauchst keinen Code.", once: "einmalig", month: "im Monat", buy: "Kaufen", sub: "Abonnieren",
+      has: { premium: ["FrameBoost 2x", "Smooth Motion", "Eigenes Fadenkreuz"], ultimate: ["Alles aus Premium", "FrameBoost Auto und 3x bis 10x", "Einstellungen pro Spiel und Live-FPS", "Neue Versionen eine Woche früher"] },
+      upLifetime: "Du hast Premium Lifetime: In der App kommst du unter Konto für 15 € zu Ultimate Lifetime, statt hier den vollen Preis zu zahlen.",
+      upMonthly: "Falls du ein Premium-Abo hast: Es läuft neben Ultimate weiter, bis du es kündigst.",
       codesTitle: "Deine gekauften Codes", codesNone: "Mit deiner E-Mail wurden noch keine Codes gekauft.",
       localTitle: "Auf diesem Gerät gekaufte Codes", localHint: "Diese Codes hat sich dein Browser nach dem Kauf gemerkt.",
       state: { open: "Offen", redeemed: "Eingelöst", ended: "Beendet" },
-      plan: { monthly: "Monthly", lifetime: "Lifetime" },
+      plan: { monthly: "Premium Monthly", lifetime: "Premium Lifetime", "ultimate-monthly": "Ultimate Monthly", "ultimate-lifetime": "Ultimate Lifetime" },
       bought: "gekauft",
       redeemHere: "Einlösen", redeemTitle: "Code einlösen", redeemHint: "Löse einen Code direkt für diesen Account ein.", code: "Code",
       signInToRedeem: "Melde dich oben an, um einen Code hier einzulösen, oder löse ihn in der App ein.",
@@ -119,8 +82,8 @@ input.mono { font-family: var(--mono); letter-spacing: .06em; text-transform: up
     en: {
       title: "Account",
       intro: "Sign in with the RESET account from the app. A purchase then goes straight to your account, and you find every code bought with your e-mail here.",
+      introUp: "With a RESET account, Premium and Ultimate apply in the app and here. You don't need one for the free features.",
       email: "E-mail", password: "Password", signIn: "Sign in", signOut: "Sign out", discord: "Sign in with Discord", discordOr: "or",
-      noAccount: "No account yet? Create one above under <strong>Create account</strong>, or in the app on the <strong>Account</strong> page.",
       tabIn: "Sign in", tabUp: "Create account",
       password2: "Repeat password", create: "Create account",
       pwShort: "The password needs at least 8 characters.", pwMismatch: "The passwords don't match.",
@@ -129,18 +92,23 @@ input.mono { font-family: var(--mono); letter-spacing: .06em; text-transform: up
       mailSentBuy: " and taken straight to checkout. Best open the link in this browser.",
       mailSentEnd: ".",
       linkBad: "The confirmation link has expired or was already used. Just sign in with your e-mail and password.",
-      pendingNext: plan => "You're buying <b>" + plan + "</b>. Sign in or create an account, then checkout opens right away. Premium lands on your account by itself, no code needed.",
+      pendingNext: plan => "You're buying <b>" + plan + "</b>. Sign in or create an account, then checkout opens right away. It lands on your account by itself, no code needed.",
       pendingCancel: "Cancel",
       toCheckout: "Opening checkout …",
       invalid: "Wrong e-mail or password.", unconfirmed: "Confirm your e-mail address first, using the link in the e-mail.", failed: "Sign-in failed. Try again in a moment.",
       signedInAs: "Signed in as",
-      premium: "Premium", active: "Active", forever: "no end date", until: d => "until " + d, none: "Not active",
-      buyTitle: "Buy Premium", buyHint: "You're signed in, so the purchase goes straight to this account. No code needed.",
-      monthly: "Monthly · €2.99 / month", lifetime: "Lifetime · €19.99 once",
+      active: "Active", forever: "For good", until: d => "Until " + d,
+      planSay: { free: "All optimizations, the Gaming Center and the bottleneck analysis are free.", premium: "FrameBoost 2x, Smooth Motion and your own crosshair are unlocked.", ultimate: "Everything is unlocked. You get new versions a week early." },
+      signApp: "Sign in to the app with this account and your plan applies there too.",
+      tabPlan: "Overview", tabBuy: "Upgrade", tabCodes: "Your codes",
+      buyHint: "The purchase goes straight to this account. No code needed.", once: "once", month: "a month", buy: "Buy", sub: "Subscribe",
+      has: { premium: ["FrameBoost 2x", "Smooth Motion", "Custom crosshair"], ultimate: ["Everything in Premium", "FrameBoost Auto and 3x to 10x", "Settings per game and live FPS", "New versions a week early"] },
+      upLifetime: "You have Premium Lifetime: in the app, under Account, you get Ultimate Lifetime for 15 € instead of paying the full price here.",
+      upMonthly: "If you have a Premium subscription: it keeps running next to Ultimate until you cancel it.",
       codesTitle: "Your bought codes", codesNone: "No codes have been bought with your e-mail yet.",
       localTitle: "Codes bought on this device", localHint: "Your browser remembered these codes after buying.",
       state: { open: "Open", redeemed: "Redeemed", ended: "Ended" },
-      plan: { monthly: "Monthly", lifetime: "Lifetime" },
+      plan: { monthly: "Premium Monthly", lifetime: "Premium Lifetime", "ultimate-monthly": "Ultimate Monthly", "ultimate-lifetime": "Ultimate Lifetime" },
       bought: "bought",
       redeemHere: "Redeem", redeemTitle: "Redeem a code", redeemHint: "Redeem a code for this account right here.", code: "Code",
       signInToRedeem: "Sign in above to redeem a code here, or redeem it in the app.",
@@ -163,7 +131,7 @@ input.mono { font-family: var(--mono); letter-spacing: .06em; text-transform: up
     + encodeURIComponent(location.origin + "/konto.html");
 
   let st = { signInMsg: "", signInBad: true, status: null, codes: null, loadFail: false, redeemMsg: "", redeemGood: false, busy: false,
-             mode: "in", upMsg: "", upBad: true, leaving: false,
+             tab: "plan", mode: "in", upMsg: "", upBad: true, leaving: false,
              early: null, earlyRel: undefined };   // earlyRel: undefined = loading, null = none, false = failed
 
   // ?buy=lifetime from a buy button: remember the plan, then tidy the address.
@@ -187,70 +155,73 @@ input.mono { font-family: var(--mono); letter-spacing: .06em; text-transform: up
     return `<ul class="codes">${list.map(c => {
       const state = local ? null : c.state;
       const canRedeem = RFB.user && (local || state === "open");
-      return `<li><div><span class="c">${esc(c.code)}</span><small>${esc(x.plan[c.plan] || c.plan || "")} · ${x.bought} ${esc(date(c.bought_at || c.at))}</small></div>
+      return `<li><div><span class="c">${esc(c.code)}</span><small>${esc(x.plan[c.plan] || c.plan || "")}, ${x.bought} ${esc(date(c.bought_at || c.at))}</small></div>
         <div class="row">${state ? `<span class="tag ${state}">${esc(x.state[state])}</span>` : ""}
-        ${canRedeem ? `<button class="btn small" type="button" data-redeem="${esc(c.code)}"><span>${x.redeemHere}</span></button>` : ""}
-        ${local ? `<button class="btn ghost small" type="button" data-forget="${esc(c.code)}"><span>${x.remove}</span></button>` : ""}</div></li>`;
+        ${canRedeem ? `<button class="go small" type="button" data-redeem="${esc(c.code)}">${x.redeemHere}</button>` : ""}
+        ${local ? `<button class="link" type="button" data-forget="${esc(c.code)}">${x.remove}</button>` : ""}</div></li>`;
     }).join("")}</ul>`;
   }
 
+  // what the account has: the tier from plan_status, or the older yes/no answer
+  const tier = () => { const s = st.status; return !s ? null : s.plan || (s.active ? "premium" : "free"); };
+  const tabs = (list, on, attr) => `<div class="subs" role="tablist">${list.map(([k, w]) => `<button type="button" role="tab" ${attr}="${k}" aria-selected="${k === on}">${w}</button>`).join("")}</div>`;
+  const PRICE = { "premium": [["lifetime", "19,99 €", 0], ["monthly", "2,99 €", 1]], "ultimate": [["ultimate-lifetime", "34,99 €", 0], ["ultimate-monthly", "6,99 €", 1]] };
+  const offer = p => { const x = t(); return `<div class="offer-box ${p}"><h2>${p}</h2><ul>${x.has[p].map(w => `<li>${w}</li>`).join("")}</ul><div class="buy">${PRICE[p].map(([k, e, m]) => `<div><b>${lang() === "de" ? e : "€" + e.replace(" €", "").replace(",", ".")} <small>${m ? x.month : x.once}</small></b><a class="go ${m ? "dark" : "white"}" href="${esc(RFB.buyUrl(k))}">${m ? x.sub : x.buy}</a></div>`).join("")}</div></div>`; };
+
   function render() {
-    const x = t(), u = RFB.user, local = RFB.localCodes();
-    let h = `<h1>${x.title}</h1>`;
-    if (st.leaving) { out.innerHTML = h + `<p class="status on">${x.toCheckout}</p>`; return; }
+    const x = t(), u = RFB.user, local = RFB.localCodes(), T0 = tier();
+    const pose = st.leaving ? "ultimate" : !u ? "signin" : T0 === "ultimate" ? "ultimate" : "account";
+    if (document.documentElement.dataset.pose !== pose) { document.documentElement.dataset.pose = pose; dispatchEvent(new Event("pose")); }
+    let h = "";
+    if (st.leaving) { out.innerHTML = `<h1>${x.toCheckout}</h1>`; return; }
     const pending = RFB.pending;
+    const localBox = local.length ? `<div class="block-in"><h2>${x.localTitle}</h2><p>${x.localHint}</p>${codeList(local, true)}${u ? "" : `<p class="note">${x.signInToRedeem}</p>`}</div>` : "";
     if (!u) {
+      h += `<h1>${st.mode === "in" ? x.signIn : x.tabUp}</h1>`;
       h += pending
-        ? `<div class="next">${x.pendingNext(esc(x.plan[pending]))} <button type="button" class="linkish" id="nobuy">${x.pendingCancel}</button></div>`
-        : `<p>${x.intro}</p>`;
-      h += `<div class="tabs" role="tablist">
-          <button type="button" role="tab" data-mode="in" aria-selected="${st.mode === "in"}">${x.tabIn}</button>
-          <button type="button" role="tab" data-mode="up" aria-selected="${st.mode === "up"}">${x.tabUp}</button></div>`;
+        ? `<div class="deal">${x.pendingNext(esc(x.plan[pending]))} <button type="button" class="link" id="nobuy">${x.pendingCancel}</button></div>`
+        : `<p class="lead">${st.mode === "in" ? x.intro : x.introUp}</p>`;
+      h += tabs([["in", x.tabIn], ["up", x.tabUp]], st.mode, "data-mode");
       if (st.mode === "in") {
-        h += `<form class="panel" id="signin" novalidate>
+        h += `<form class="form" id="signin" novalidate>
           <label for="em">${x.email}</label><input id="em" type="email" autocomplete="email" required>
           <label for="pw">${x.password}</label><input id="pw" type="password" autocomplete="current-password" required>
-          <button class="btn" type="submit" ${st.busy ? "disabled" : ""}><span>${x.signIn}</span></button>
-          <p style="font-size:14px;color:var(--text-3);margin:14px 0 0">${x.discordOr}</p>
-          <a class="btn ghost" href="${esc(discordUrl())}"><span>${x.discord}</span></a>
           <p class="msg ${st.signInBad ? "bad" : ""}" role="status">${esc(st.signInMsg)}</p>
-          <p style="font-size:15px">${x.noAccount}</p>
+          <div class="acts"><button class="go" type="submit" ${st.busy ? "disabled" : ""}>${x.signIn}</button><a class="go dark" href="${esc(discordUrl())}">${x.discord}</a></div>
         </form>`;
       } else {
-        h += `<form class="panel" id="signup" novalidate>
+        h += `<form class="form" id="signup" novalidate>
           <label for="uem">${x.email}</label><input id="uem" type="email" autocomplete="email" required>
           <label for="upw">${x.password}</label><input id="upw" type="password" autocomplete="new-password" minlength="8" required>
           <label for="upw2">${x.password2}</label><input id="upw2" type="password" autocomplete="new-password" minlength="8" required>
-          <button class="btn" type="submit" ${st.busy ? "disabled" : ""}><span>${x.create}</span></button>
           <p class="msg ${st.upBad ? "bad" : "good"}" role="status">${st.upMsg}</p>
+          <div class="acts"><button class="go" type="submit" ${st.busy ? "disabled" : ""}>${x.create}</button></div>
         </form>`;
       }
-    } else {
-      const s = st.status;
-      h += `<div class="row" style="justify-content:space-between"><p style="margin:0">${x.signedInAs} <strong>${esc(u.email)}</strong></p>
-              <button class="btn ghost small" type="button" id="signout"><span>${x.signOut}</span></button></div>`;
-      if (st.loadFail) h += `<p class="msg bad">${x.loadFail}</p>`;
-      h += `<section class="panel"><h2>${x.premium}</h2>` + (s == null ? `<p>…</p>` :
-             s.active ? `<div class="status on">${x.active}</div><p>${s.until ? x.until(esc(date(s.until))) : x.forever}</p>`
-                      : `<div class="status">${x.none}</div>`) + `</section>`;
+      out.innerHTML = h + localBox; wire(); return;
+    }
+    const s = st.status, end = s && T0 !== "free" ? (s.until ? x.until(esc(date(s.until))) : x.forever) : "";
+    h += `<div class="who"><p>${x.signedInAs} <strong>${esc(u.email)}</strong></p><button class="link" type="button" id="signout">${x.signOut}</button></div>
+      <h1>${T0 || "…"}</h1>`;
+    if (st.loadFail) h += `<p class="msg bad">${x.loadFail}</p>`;
+    const list = [["plan", x.tabPlan]]; if (T0 && T0 !== "ultimate") list.push(["buy", x.tabBuy]); if ((st.codes && st.codes.length) || local.length) list.push(["codes", x.tabCodes]);
+    if (!list.some(l => l[0] === st.tab)) st.tab = "plan";
+    if (list.length > 1) h += tabs(list, st.tab, "data-tab-to");
+    if (st.tab === "plan") {
+      if (T0) h += `<p class="lead">${end ? `<b>${end}.</b> ` : ""}${x.planSay[T0]}${T0 === "free" ? "" : " " + x.signApp}</p>`;
       if (st.early && st.early.active) {
         const e = st.earlyRel;
-        h += `<section class="panel" id="early"><h2>${x.earlyTitle}</h2><div class="status on">${x.active}</div><p>${st.early.until ? x.until(esc(date(st.early.until))) : x.forever}</p><p>${x.earlyHint}</p>`
-          + (e === undefined ? `<p>…</p>` : e ? `<a class="btn" href="${esc(e.url)}"><span>${esc(x.earlyLoad(e.tag))}</span></a>` : `<p>${e === null ? x.earlyNone : x.earlyFail}</p>`) + `</section>`;
+        h += `<div class="early" id="early"><h2>${x.earlyTitle}</h2><p>${st.early.until ? x.until(esc(date(st.early.until))) : x.forever}. ${x.earlyHint}</p>`
+          + (e === undefined ? `<p>…</p>` : e ? `<a class="go white" href="${esc(e.url)}">${esc(x.earlyLoad(e.tag))}</a>` : `<p>${e === null ? x.earlyNone : x.earlyFail}</p>`) + `</div>`;
       }
-      h += `<section class="panel"><h2>${x.buyTitle}</h2><p>${x.buyHint}</p>
-              <div class="plans"><a class="btn" href="${esc(RFB.buyUrl("lifetime"))}"><span>${x.lifetime}</span></a>
-              <a class="btn ghost" href="${esc(RFB.buyUrl("monthly"))}"><span>${x.monthly}</span></a></div></section>`;
-      h += `<section class="panel"><h2>${x.codesTitle}</h2>` +
-             (st.codes == null ? `<p>…</p>` : st.codes.length ? codeList(st.codes, false) : `<p>${x.codesNone}</p>`) + `</section>`;
-      h += `<form class="panel" id="redeem" novalidate><h2>${x.redeemTitle}</h2><p>${x.redeemHint}</p>
-              <label for="rc">${x.code}</label><input id="rc" class="mono" autocomplete="off" spellcheck="false" placeholder="RFB-XXXX-XXXX-XXXX">
-              <button class="btn" type="submit" ${st.busy ? "disabled" : ""}><span>${x.redeemHere}</span></button>
+      h += `<form class="form" id="redeem" novalidate><h2>${x.redeemTitle}</h2><label for="rc">${x.redeemHint}</label>
+              <div class="line"><input id="rc" class="mono" autocomplete="off" spellcheck="false" placeholder="RFB-XXXX-XXXX-XXXX"><button class="go" type="submit" ${st.busy ? "disabled" : ""}>${x.redeemHere}</button></div>
               <p class="msg ${st.redeemGood ? "good" : "bad"}" role="status">${esc(st.redeemMsg)}</p></form>`;
-    }
-    if (local.length) {
-      h += `<section class="panel"><h2>${x.localTitle}</h2><p>${x.localHint}</p>${codeList(local, true)}
-            ${u ? "" : `<p style="font-size:15px">${x.signInToRedeem}</p>`}</section>`;
+    } else if (st.tab === "buy") {
+      h += T0 === "premium" ? `<p class="lead">${s.until ? x.upMonthly : x.upLifetime}</p>` + offer("ultimate") : `<p class="lead">${x.buyHint}</p>` + offer("ultimate") + offer("premium");
+    } else {
+      if (st.codes && st.codes.length) h += codeList(st.codes, false);
+      h += localBox; if (st.redeemMsg) h += `<p class="msg ${st.redeemGood ? "good" : "bad"}" role="status">${esc(st.redeemMsg)}</p>`;
     }
     out.innerHTML = h;
     wire();
@@ -260,7 +231,7 @@ input.mono { font-family: var(--mono); letter-spacing: .06em; text-transform: up
     if (!RFB.user) return render();
     st.loadFail = false;
     try {
-      const [status, codes] = await Promise.all([RFB.rpc("premium_status"), RFB.rpc("my_purchase_codes")]);
+      const [status, codes] = await Promise.all([RFB.rpc("plan_status").catch(e => { if (e.kind === "signedout") throw e; return RFB.rpc("premium_status"); }), RFB.rpc("my_purchase_codes")]);
       st.status = status; st.codes = codes || [];
       // Its own request: a failure here must not hide what was bought.
       st.early = await RFB.rpc("early_access_status").catch(() => null);
@@ -297,7 +268,7 @@ input.mono { font-family: var(--mono); letter-spacing: .06em; text-transform: up
     }
     if (word === "ok") RFB.forgetCode(code.toUpperCase().replace(/\s/g, ""));
     await load();
-    const f = document.getElementById("redeem"); if (f) f.scrollIntoView({ block: "nearest" });
+    if (word === "ok" && window.RFBBot) RFBBot.pulse();
   }
 
   function wire() {
@@ -311,7 +282,9 @@ input.mono { font-family: var(--mono); letter-spacing: .06em; text-transform: up
       try { await RFB.signIn(email, pw); st = { ...st, signInMsg: "", status: null, codes: null, busy: false }; if (!continueToCheckout()) load(); }
       catch (err) { st.busy = false; st.signInMsg = t()[err.kind] || t().failed; render(); document.getElementById("em").value = email; }
     });
-    out.querySelectorAll("[data-mode]").forEach(b => b.addEventListener("click", () => { st.mode = b.dataset.mode; st.signInMsg = ""; st.upMsg = ""; render(); }));
+    const go = (sel, f) => out.querySelectorAll(sel).forEach(b => b.addEventListener("click", () => { f(b); render(); const n = out.querySelector('.subs [aria-selected="true"]'); if (n) n.focus({ preventScroll: true }); }));
+    go("[data-mode]", b => { st.mode = b.dataset.mode; st.signInMsg = ""; st.upMsg = ""; });
+    go("[data-tab-to]", b => { st.tab = b.dataset.tabTo; document.getElementById("konto").scrollTop = 0; });
     const nb = document.getElementById("nobuy");
     if (nb) nb.addEventListener("click", () => { RFB.setPending(null); render(); });
     const su = document.getElementById("signup");
@@ -336,7 +309,7 @@ input.mono { font-family: var(--mono); letter-spacing: .06em; text-transform: up
       }
     });
     const so = document.getElementById("signout");
-    if (so) so.addEventListener("click", () => { RFB.signOut(); st = { ...st, status: null, codes: null, redeemMsg: "" }; render(); });
+    if (so) so.addEventListener("click", () => { RFB.signOut(); st = { ...st, status: null, codes: null, early: null, earlyRel: undefined, tab: "plan", redeemMsg: "" }; render(); });
     const rf = document.getElementById("redeem");
     if (rf) rf.addEventListener("submit", e => { e.preventDefault(); const v = document.getElementById("rc").value.trim(); if (v) redeem(v); });
     out.querySelectorAll("[data-redeem]").forEach(b => b.addEventListener("click", () => redeem(b.dataset.redeem)));
@@ -352,5 +325,7 @@ input.mono { font-family: var(--mono); letter-spacing: .06em; text-transform: up
   })();
 })();
 </script>
+<script src="assets/side.js?v=1"></script>
+<script type="module" src="assets/robot.js?v=3"></script>
 </body>
 </html>

@@ -10,7 +10,7 @@
 html.deck { height: 100%; overflow: hidden; } .deck body { height: 100dvh; overflow: hidden; font-size: 17px; }
 .deck #bot { display: block; position: fixed; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .5s; touch-action: pan-y; cursor: grab; } .deck.bot-on #bot { opacity: 1; } .deck #bot:active { cursor: grabbing; }
 .deck #botStill { display: block; position: fixed; width: 0; pointer-events: none; transition: opacity .5s .25s; } .deck.bot-on #botStill { opacity: 0; }
-#botStill i { position: absolute; top: -20vh; height: 140vh; left: -25vh; width: 50vh; background: linear-gradient(var(--accent) 30%, #800911); transform: skewX(-14deg); } #botStill img { position: absolute; top: 0; height: 100%; width: auto; max-width: none; left: 0; transform: translateX(-50%); }
+#botStill i { position: absolute; top: -40vh; height: 180vh; left: calc(var(--bh, 80vh) * -.27); width: calc(var(--bh, 80vh) * .54); background: linear-gradient(var(--accent) 30%, #800911); transform: skewX(-14deg); } #botStill img { position: absolute; top: 0; height: 100%; width: auto; max-width: none; left: 0; transform: translateX(-50%); }
 
 .deck #hdr { background: linear-gradient(rgba(5,5,5,.92) 30%, transparent); transform: none; } .deck { --hdr: 66px; }
 .deck .bar nav { gap: 24px; } .deck .bar nav a { font-size: 16px; }
@@ -83,3 +83,6 @@ html.deck { height: 100%; overflow: hidden; } .deck body { height: 100dvh; overf
 @media (max-width: 899px) { .deck main > section { top: 28dvh; } .deck section .lead { font-size: 16.5px; } .deck .names { gap: 4px 20px; } .deck .names button, .deck .names button[aria-selected="true"] { font-size: 30px; } .deck .subs { gap: 4px 22px; } .subs button { font-size: 16px; } }
 .deck .cmp-stage { max-height: 46vh; }
 @media (max-width: 899px) { .deck main > #pc { padding: 22px var(--pad) 70px; } }
+/* the still picture stands right before the script has placed it */
+.deck #botStill { left: 21.5vw; top: 50px; height: calc(100vh - 90px); --bh: calc(100vh - 90px); } .deck[data-page="top"] #botStill, .deck:not([data-page]) #botStill { left: 51vw; }
+@media (max-width: 899px) { .deck #botStill { left: 50vw; top: 56px; height: 22vh; --bh: 22vh; } .deck[data-page="top"] #botStill, .deck:not([data-page]) #botStill { left: 50vw; height: 48vh; --bh: 48vh; } }

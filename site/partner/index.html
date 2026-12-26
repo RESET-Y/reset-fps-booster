@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" data-page="partner" data-pose="signin">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,82 +8,37 @@
 <meta name="theme-color" content="#050505">
 <link rel="icon" href="../assets/favicon.ico">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/legal.css">
-<style>
-main.wrap { max-width: 900px; }
-.panel { margin-top: 20px; padding: 20px; border: 1px solid var(--border); background: var(--surface); }
-.panel h2 { margin-top: 0; }
-label { display: block; margin-top: 14px; font: 500 12px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--text-3); }
-input { width: 100%; box-sizing: border-box; margin-top: 6px; padding: 12px 14px; background: #000; border: 1px solid var(--border); color: var(--text); font: 400 16px var(--body); }
-input:focus { outline: none; border-color: var(--accent); }
-input.mono { font: 400 14px var(--mono); }
-.btn { display: inline-block; margin-top: 16px; padding: 11px 20px; background: var(--accent); color: #fff; border: 0; cursor: pointer; text-decoration: none;
-  transform: skewX(var(--skew)); font: 900 italic 16px var(--display); letter-spacing: .05em; text-transform: uppercase; }
-.btn > span { display: inline-block; transform: skewX(12deg); }
-.btn:hover { background: var(--accent-bright); }
-.btn:disabled { opacity: .5; cursor: default; }
-.btn.ghost { background: none; border: 1px solid var(--border-2); color: var(--text); }
-.btn.small { margin-top: 0; padding: 7px 13px; font-size: 14px; }
-.msg { margin-top: 12px; min-height: 1.4em; font-size: 15px; }
-.msg.bad { color: var(--accent-bright); }
-.row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; justify-content: space-between; }
-.code { font: 900 italic 40px/1 var(--display); color: var(--text); text-transform: uppercase; }
-.code.off { color: var(--text-3); text-decoration: line-through; }
-.terms { font: 400 13px var(--mono); color: var(--text-3); margin-top: 6px; }
-.tag { font: 500 11px var(--mono); letter-spacing: .1em; text-transform: uppercase; padding: 3px 8px; border: 1px solid var(--border); color: var(--text-3); }
-.tag.on { border-color: #3dd68c; color: #3dd68c; }
-.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 1px; margin-top: 18px; background: var(--border); border: 1px solid var(--border); }
-.cell { background: #080808; padding: 14px; }
-.cell b { display: block; font: 800 italic 28px/1.1 var(--display); color: var(--text); font-variant-numeric: tabular-nums; }
-.cell b.due { color: var(--accent-bright); }
-.cell span { font: 500 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); }
-h3.sub { margin: 24px 0 6px; font: 500 12px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--text-3); }
-.lines { list-style: none; padding: 0; margin: 0; }
-.lines li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--border); font-size: 15px; }
-.lines li.rev { color: var(--text-3); text-decoration: line-through; }
-.lines small { display: block; font: 400 12px var(--mono); color: var(--text-3); }
-.lines .amt { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--text); }
-.empty { color: var(--text-3); font-size: 15px; padding: 8px 0; }
-.links { display: flex; flex-wrap: wrap; gap: 10px 14px; margin-top: 16px; }
-.copied { color: #3dd68c; font: 500 12px var(--mono); }
-</style>
+<link rel="stylesheet" href="../assets/stage.css?v=2">
+<link rel="stylesheet" href="../assets/deck.css?v=2">
+<link rel="stylesheet" href="../assets/konto.css?v=2">
+<link rel="preload" as="image" href="../assets/robot.webp" type="image/webp">
+<script>document.documentElement.classList.add("js", "deck")</script>
 </head>
 <body>
-<div class="stripe"></div>
-<header>
-  <div class="wrap">
-    <a href="/" aria-label="RESET FPS BOOSTER"><img src="../assets/logo_wide.png" alt="RESET FPS BOOSTER" width="113" height="26"></a>
-    <div class="lang" role="group" aria-label="Language">
-      <button type="button" data-lang="en" aria-pressed="false"><span>EN</span></button>
-      <button type="button" data-lang="de" aria-pressed="true"><span>DE</span></button>
+<header id="hdr">
+  <div class="wrap bar">
+    <a href="/" aria-label="RESET FPS BOOSTER"><img src="../assets/logo_wide.png" alt="RESET FPS BOOSTER" width="112" height="28"></a>
+    <nav aria-label="RFB"><a href="/" data-t="Back to start">Zur Startseite</a></nav>
+    <div class="side">
+      <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="false">EN</button><button type="button" data-lang="de" aria-pressed="true">DE</button></div>
     </div>
   </div>
 </header>
+<canvas id="bot" aria-hidden="true"></canvas>
+<div id="botStill" aria-hidden="true"><i></i><img src="../assets/robot.webp" alt="" width="1100" height="1000"></div>
 
-<main class="wrap">
-  <div class="eyebrow" id="t-eyebrow">RESET Partner</div>
-  <div data-lang-block="de"><h1>Partner-Bereich</h1></div>
-  <div data-lang-block="en" hidden><h1>Partner area</h1></div>
-  <div id="out"><p>…</p></div>
+<main>
+  <section class="open beside"><div id="out"><h1>Partner</h1></div></section>
 </main>
 
-<footer>
-  <div class="wrap">
-    <a href="/" data-t="Back to start">Zur Startseite</a>
-    <a href="../impressum.html" data-t="Legal notice">Impressum</a>
-    <a href="../datenschutz.html" data-t="Privacy">Datenschutz</a>
-    <a href="../agb.html" data-t="Terms">AGB</a>
-  </div>
-</footer>
-<div class="stripe"></div>
-<script src="../assets/legal.js"></script>
+<footer><div class="foot"><a href="../impressum.html" data-t="Legal notice">Impressum</a><a href="../datenschutz.html" data-t="Privacy">Datenschutz</a><a href="../agb.html" data-t="Terms">AGB</a></div></footer>
+<script src="../assets/legal.js?v=2"></script>
 <script src="../assets/account.js?v=5"></script>
 <script>
 (function () {
   const SITE = "reset-booster.online";
   const T = {
     de: {
-      eyebrow: "RESET Partner",
       intro: "Melde dich mit dem RESET-Account an, den das RESET-Team mit deinem Code verknüpft hat. Hier siehst du deine Verkäufe, deine Provision und deine Auszahlungen.",
       email: "E-Mail", password: "Passwort", signIn: "Anmelden", signOut: "Abmelden",
       noAccount: "Noch keinen RESET-Account? <a href=\"../konto.html\">Hier erstellen</a> und dem RESET-Team die E-Mail schicken.",
@@ -97,7 +52,7 @@ h3.sub { margin: 24px 0 6px; font: 500 12px var(--mono); letter-spacing: .12em; 
       sales: "Käufe", net: "Umsatz netto", commission: "Provision", paid: "Ausgezahlt", due: "Offen",
       kit: "Streamer-Kit (Overlay & Panel)", copyLink: "Partner-Link kopieren", copied: "Kopiert",
       salesTitle: "Verkäufe", payoutsTitle: "Auszahlungen", noSales: "Noch keine Verkäufe.", noPayouts: "Noch nichts ausgezahlt.",
-      monthly: "Monthly", lifetime: "Lifetime", renewal: "Verlängerung", refunded: "erstattet",
+      monthly: "Abo", lifetime: "Einmalkauf", renewal: "Verlängerung", area: "Partner-Bereich", of: "von", over: "Übersicht", soon: "Fast da", refunded: "erstattet",
       hint: "Beträge ohne MwSt. Erstattete Käufe zählen nicht. Auszahlungen trägt das RESET-Team ein, sobald überwiesen ist.",
       gateTitle: "Partnervertrag", gateIntro: "Bevor du deine Zahlen siehst, lies bitte den Partnervertrag. Er regelt Provision, Auszahlung, Werbekennzeichnung und Kündigung.",
       gateRead: "Partnervertrag lesen", gateCheck: "Ich habe den Partnervertrag vollständig gelesen und akzeptiere ihn.", gateAccept: "Vertrag akzeptieren",
@@ -105,7 +60,6 @@ h3.sub { margin: 24px 0 6px; font: 500 12px var(--mono); letter-spacing: .12em; 
       applyHint: "Noch kein Partner? <a href=\"bewerben.html\">Hier bewerben</a>."
     },
     en: {
-      eyebrow: "RESET Partner",
       intro: "Sign in with the RESET account the RESET team linked to your code. Here you see your sales, your commission and your payouts.",
       email: "E-mail", password: "Password", signIn: "Sign in", signOut: "Sign out",
       noAccount: "No RESET account yet? <a href=\"../konto.html\">Create one here</a> and send the e-mail to the RESET team.",
@@ -119,7 +73,7 @@ h3.sub { margin: 24px 0 6px; font: 500 12px var(--mono); letter-spacing: .12em; 
       sales: "Sales", net: "Net revenue", commission: "Commission", paid: "Paid out", due: "Open",
       kit: "Streamer kit (overlay & panel)", copyLink: "Copy partner link", copied: "Copied",
       salesTitle: "Sales", payoutsTitle: "Payouts", noSales: "No sales yet.", noPayouts: "Nothing paid out yet.",
-      monthly: "Monthly", lifetime: "Lifetime", renewal: "renewal", refunded: "refunded",
+      monthly: "Subscription", lifetime: "One-time purchase", renewal: "renewal", area: "Partner area", of: "of", over: "Overview", soon: "Almost there", refunded: "refunded",
       hint: "Amounts exclude VAT. Refunded purchases don't count. The RESET team records payouts once they're transferred.",
       gateTitle: "Partner contract", gateIntro: "Before you see your numbers, please read the partner contract. It covers commission, payouts, advertising disclosure and termination.",
       gateRead: "Read the partner contract", gateCheck: "I have read the partner contract in full and accept it.", gateAccept: "Accept contract",
@@ -135,67 +89,59 @@ h3.sub { margin: 24px 0 6px; font: 500 12px var(--mono); letter-spacing: .12em; 
   function fmtPct(p) { return Number(p).toLocaleString(lang() === "de" ? "de-DE" : "en-GB", { maximumFractionDigits: 2 }) + (lang() === "de" ? " %" : "%"); }
   const date = iso => new Date(iso).toLocaleDateString(lang() === "de" ? "de-DE" : "en-GB", { day: "numeric", month: "short", year: "numeric" });
 
-  let st = { mine: null, activity: {}, loadFail: false, signInMsg: "", busy: false, contract: null, gateMsg: "" };
+  let st = { mine: null, activity: {}, loadFail: false, signInMsg: "", busy: false, contract: null, gateMsg: "", tab: "over" };
 
-  function cells(list) {
-    return `<div class="grid">${list.map(([v, l, cls]) => `<div class="cell"><b class="${cls || ""}">${v}</b><span>${l}</span></div>`).join("")}</div>`;
-  }
+  const cells = list => `<dl class="nums">${list.map(([v, l, cls]) => `<div><dt>${l}</dt><dd class="${cls || ""}">${v}</dd></div>`).join("")}</dl>`;
   function affHtml(a) {
     const x = t(), due = Number(a.commission_cents) - Number(a.paid_cents), act = st.activity[a.id];
-    let h = `<section class="panel">
-      <div class="row"><div><div class="code ${a.active ? "" : "off"}">${esc(a.code)}</div><div class="terms">${esc(x.terms(a))}</div></div>
-        <span class="tag ${a.active ? "on" : ""}">${a.active ? x.active : x.off}</span></div>
-      <h3 class="sub">${x.month}</h3>
-      ${cells([[a.month_sales, x.sales], [euro(a.month_net_cents), x.net], [euro(a.month_commission_cents), x.commission]])}
-      <h3 class="sub">${x.total}</h3>
-      ${cells([[a.sales, x.sales], [euro(a.net_cents), x.net], [euro(a.commission_cents), x.commission], [euro(a.paid_cents), x.paid], [euro(due), x.due, due > 0 ? "due" : ""]])}
-      <div class="links">
-        <a class="btn" href="../stream/?code=${encodeURIComponent(a.code)}"><span>${x.kit}</span></a>
-        <button class="btn ghost" type="button" data-copy="https://${SITE}/r/${esc(a.code)}"><span>${x.copyLink}</span></button>
-        <span class="copied" data-copied="${esc(a.code)}"></span>
-      </div>`;
-    if (act) {
-      h += `<h3 class="sub">${x.salesTitle}</h3>` + (act.sales.length
-        ? `<ul class="lines">${act.sales.map(s => `<li class="${s.reversed ? "rev" : ""}"><div>${s.plan === "monthly" ? x.monthly : x.lifetime}${s.kind === "renewal" ? " · " + x.renewal : ""}<small>${esc(date(s.created_at))}${s.reversed ? " · " + x.refunded : ""}</small></div>
-              <div class="amt">${euro(s.commission_cents)}<small>${euro(s.net_cents)} ${x.net.toLowerCase()}</small></div></li>`).join("")}</ul>`
-        : `<div class="empty">${x.noSales}</div>`);
-      h += `<h3 class="sub">${x.payoutsTitle}</h3>` + (act.payouts.length
+    let h = `<div class="aff"><div class="aff-h"><h1 class="${a.active ? "" : "off"}">${esc(a.code)}</h1><span class="tag ${a.active ? "open" : ""}">${a.active ? x.active : x.off}</span></div><p class="lead">${esc(x.terms(a))}</p>`;
+    if (st.tab === "sales") {
+      h += !act ? `<p>…</p>` : act.sales.length
+        ? `<ul class="lines">${act.sales.map(s => `<li class="${s.reversed ? "rev" : ""}"><div>${s.plan === "monthly" ? x.monthly : x.lifetime}${s.kind === "renewal" ? ", " + x.renewal : ""}<small>${esc(date(s.created_at))}${s.reversed ? ", " + x.refunded : ""}</small></div>
+              <div class="amt">${euro(s.commission_cents)}<small>${x.of} ${euro(s.net_cents)}</small></div></li>`).join("")}</ul>`
+        : `<p class="lead">${x.noSales}</p>`;
+    } else if (st.tab === "pay") {
+      h += !act ? `<p>…</p>` : act.payouts.length
         ? `<ul class="lines">${act.payouts.map(p => `<li><div>${p.note ? esc(p.note) : x.paid}<small>${esc(date(p.paid_at))}</small></div><div class="amt">${euro(p.amount_cents)}</div></li>`).join("")}</ul>`
-        : `<div class="empty">${x.noPayouts}</div>`);
+        : `<p class="lead">${x.noPayouts}</p>`;
+    } else {
+      h += `<div class="open-sum"><div><span>${x.due}</span><b>${euro(due)}</b></div><div><span>${x.paid}</span><b>${euro(a.paid_cents)}</b></div></div>
+        <h2>${x.month}</h2>${cells([[a.month_sales, x.sales], [euro(a.month_net_cents), x.net], [euro(a.month_commission_cents), x.commission]])}
+        <h2>${x.total}</h2>${cells([[a.sales, x.sales], [euro(a.net_cents), x.net], [euro(a.commission_cents), x.commission]])}
+        <div class="acts"><button class="go" type="button" data-copy="https://${SITE}/r/${esc(a.code)}">${x.copyLink}</button><a class="go dark" href="../stream/?code=${encodeURIComponent(a.code)}">${x.kit}</a><span class="msg good" role="status" data-copied="${esc(a.code)}"></span></div>`;
     }
-    return h + `</section>`;
+    return h + `</div>`;
   }
 
   function gateHtml(x) {
-    return `<section class="panel"><h2>${x.gateTitle}</h2><p>${x.gateIntro}</p>
-      <p><a class="btn ghost" href="vertrag.html" target="_blank" rel="noopener"><span>${x.gateRead}</span></a></p>
-      <div style="display:flex;gap:12px;align-items:flex-start;margin-top:18px;font-size:15px"><input id="ct" type="checkbox" style="width:auto;margin:4px 0 0"><span>${x.gateCheck}</span></div>
-      <button class="btn" type="button" id="accept" disabled><span>${x.gateAccept}</span></button>
-      <p class="msg bad" role="status">${esc(st.gateMsg)}</p></section>`;
+    return `<h1>${x.gateTitle}</h1><p class="lead">${x.gateIntro}</p>
+      <p><a class="go dark" href="vertrag.html" target="_blank" rel="noopener">${x.gateRead}</a></p>
+      <label class="tick"><input id="ct" type="checkbox"><span>${x.gateCheck}</span></label>
+      <button class="go" type="button" id="accept" disabled>${x.gateAccept}</button>
+      <p class="msg bad" role="status">${esc(st.gateMsg)}</p>`;
   }
 
   function render() {
     const x = t(), u = RFB.user;
-    document.getElementById("t-eyebrow").textContent = x.eyebrow;
+    const pose = !u ? "signin" : st.mine && st.mine.length ? "ultimate" : "account";
+    if (document.documentElement.dataset.pose !== pose) { document.documentElement.dataset.pose = pose; dispatchEvent(new Event("pose")); }
     let h = "";
     if (!u) {
-      h = `<p>${x.intro}</p>
-        <form class="panel" id="signin" novalidate>
+      h = `<h1>${x.area}</h1><p class="lead">${x.intro}</p>
+        <form class="form" id="signin" novalidate>
           <label for="em">${x.email}</label><input id="em" type="email" autocomplete="email" required>
           <label for="pw">${x.password}</label><input id="pw" type="password" autocomplete="current-password" required>
-          <button class="btn" type="submit" ${st.busy ? "disabled" : ""}><span>${x.signIn}</span></button>
           <p class="msg bad" role="status">${esc(st.signInMsg)}</p>
-          <p style="font-size:15px">${x.noAccount}</p>
-          <p style="font-size:15px">${x.applyHint}</p>
-        </form>`;
+          <div class="acts"><button class="go" type="submit" ${st.busy ? "disabled" : ""}>${x.signIn}</button></div>
+        </form><p class="note">${x.noAccount}</p><p class="note">${x.applyHint}</p>`;
     } else {
-      h = `<div class="row"><p style="margin:0">${x.signedInAs} <strong>${esc(u.email)}</strong></p>
-             <button class="btn ghost small" type="button" id="signout"><span>${x.signOut}</span></button></div>`;
-      if (st.loadFail) h += `<p class="msg bad">${x.loadFail}</p>`;
+      h = `<div class="who"><p>${x.signedInAs} <strong>${esc(u.email)}</strong></p><button class="link" type="button" id="signout">${x.signOut}</button></div>`;
+      if (st.loadFail) h += `<h1>${x.area}</h1><p class="msg bad">${x.loadFail}</p>`;
       else if (st.contract && st.contract.linked && !st.contract.accepted) h += gateHtml(x);
-      else if (st.mine == null) h += `<p>…</p>`;
-      else if (!st.mine.length) h += `<p class="panel">${x.notLinked}</p>`;
-      else h += st.mine.map(affHtml).join("") + `<p class="note">${x.hint}</p>`;
+      else if (st.mine == null) h += `<h1>${x.area}</h1><p>…</p>`;
+      else if (!st.mine.length) h += `<h1>${x.soon}</h1><p class="lead">${x.notLinked}</p><p class="note">${x.applyHint}</p>`;
+      else h += `<div class="subs" role="tablist">${[["over", x.over], ["sales", x.salesTitle], ["pay", x.payoutsTitle]].map(([k, w]) => `<button type="button" role="tab" data-tab-to="${k}" aria-selected="${k === st.tab}">${w}</button>`).join("")}</div>`
+        + st.mine.map(affHtml).join("") + `<p class="note">${x.hint}</p>`;
     }
     out.innerHTML = h;
     wire();
@@ -226,11 +172,12 @@ h3.sub { margin: 24px 0 6px; font: 500 12px var(--mono); letter-spacing: .12em; 
       const email = document.getElementById("em").value.trim(), pw = document.getElementById("pw").value;
       if (!email || !pw) return;
       st.busy = true; st.signInMsg = ""; render(); document.getElementById("em").value = email;
-      try { await RFB.signIn(email, pw); st = { mine: null, activity: {}, loadFail: false, signInMsg: "", busy: false }; load(); }
+      try { await RFB.signIn(email, pw); st = { mine: null, activity: {}, loadFail: false, signInMsg: "", busy: false, contract: null, gateMsg: "", tab: "over" }; load(); }
       catch (err) { st.busy = false; st.signInMsg = t()[err.kind] || t().failed; render(); document.getElementById("em").value = email; }
     });
+    out.querySelectorAll("[data-tab-to]").forEach(b => b.addEventListener("click", () => { st.tab = b.dataset.tabTo; render(); out.querySelector('[data-tab-to][aria-selected="true"]').focus({ preventScroll: true }); document.querySelector("main > section").scrollTop = 0; }));
     const so = document.getElementById("signout");
-    if (so) so.addEventListener("click", () => { RFB.signOut(); st = { mine: null, activity: {}, loadFail: false, signInMsg: "", busy: false }; render(); });
+    if (so) so.addEventListener("click", () => { RFB.signOut(); st = { mine: null, activity: {}, loadFail: false, signInMsg: "", busy: false, contract: null, gateMsg: "", tab: "over" }; render(); });
     const ct = document.getElementById("ct"), ac = document.getElementById("accept");
     if (ct && ac) {
       ct.addEventListener("change", () => { ac.disabled = !ct.checked; });
@@ -258,5 +205,7 @@ h3.sub { margin: 24px 0 6px; font: 500 12px var(--mono); letter-spacing: .12em; 
   load();
 })();
 </script>
+<script src="../assets/side.js?v=1"></script>
+<script type="module" src="../assets/robot.js?v=3"></script>
 </body>
 </html>

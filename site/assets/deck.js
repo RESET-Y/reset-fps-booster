@@ -78,7 +78,7 @@
   for (const id of ["blocks", "pcAll", "dlBtn", "pcPick"]) $(id).addEventListener("click", () => bot(r => r.pulse()));
   $$(".spot").forEach(s => { const on = () => bot(r => r.hot(s.dataset.part)), off = () => bot(r => r.hot(null)); s.addEventListener("pointerenter", on); s.addEventListener("focus", on); s.addEventListener("pointerleave", off); s.addEventListener("blur", off); });
 
-  let raf = 0; addEventListener("resize", () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { const r = room(), i = $("botStill"); i.style.cssText = `left:${r.x + r.w / 2}px;top:${r.y}px;height:${r.h}px`; tell(false); }); });
+  let raf = 0; addEventListener("resize", () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { const r = room(), i = $("botStill"); i.style.cssText = `left:${r.x + r.w / 2}px;top:${r.y}px;height:${r.h}px;--bh:${r.h}px`; tell(false); }); });
   addEventListener("botready", () => { tell(true); if (now === "premium") planPose(); boost(); });
   painters.push(() => requestAnimationFrame(() => dispatchEvent(new Event("resize"))));
   root.classList.add("deck"); painters.forEach(f => f());
