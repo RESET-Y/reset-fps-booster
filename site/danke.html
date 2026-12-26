@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" data-page="danke" data-pose="account">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,51 +9,37 @@
 <meta name="theme-color" content="#050505">
 <link rel="icon" href="assets/favicon.ico">
 <link rel="stylesheet" href="assets/fonts/fonts.css">
-<link rel="stylesheet" href="assets/legal.css">
+<link rel="stylesheet" href="assets/stage.css?v=2">
+<link rel="stylesheet" href="assets/deck.css?v=2">
+<link rel="stylesheet" href="assets/konto.css?v=2">
+<link rel="preload" as="image" href="assets/robot.webp" type="image/webp">
+<script>document.documentElement.classList.add("js", "deck")</script>
 <style>
-.code-box { margin-top: 24px; padding: 22px 20px; border: 1px solid var(--accent); background: var(--surface); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
-.code { font: 500 clamp(20px, 5.4vw, 30px) var(--mono); letter-spacing: .06em; color: var(--text); user-select: all; overflow-wrap: anywhere; }
-.btn { display: inline-block; padding: 12px 22px; background: var(--accent); color: #fff; border: 0; cursor: pointer; transform: skewX(var(--skew)); text-decoration: none;
-       font: 900 italic 16px var(--display); letter-spacing: .05em; text-transform: uppercase; }
-.btn > span { display: inline-block; transform: skewX(12deg); }
-.btn:hover { background: var(--accent-bright); }
-ol { margin: 10px 0 0; padding-left: 22px; }
-ol li + li { margin-top: 6px; }
-.spin { display: inline-block; width: 14px; height: 14px; margin-right: 10px; vertical-align: -2px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
+.bought { background: var(--accent); padding: 26px 30px 30px; margin-top: 28px; } .bought .c { display: block; font: 400 clamp(21px, 2.3vw, 33px)/1.3 var(--mono); user-select: all; overflow-wrap: anywhere; } .bought .acts { margin-top: 18px; }
+.steps { margin: 14px 0 0; padding-left: 24px; } .steps li { padding: 5px 0 5px 6px; } .steps li::marker { font-weight: 600; color: var(--accent-bright); } .deck .beside h2 { margin: 38px 0 0 !important; }
+.wait { display: flex; gap: 7px; margin: 30px 0 0; } .wait i { width: 13px; height: 34px; background: var(--accent); transform: skewX(-14deg); animation: beat 1.1s infinite ease-in-out; } .wait i:nth-child(2) { animation-delay: .14s; } .wait i:nth-child(3) { animation-delay: .28s; } @keyframes beat { 0%, 60%, 100% { opacity: .25; } 25% { opacity: 1; } }
 </style>
 </head>
 <body>
-<div class="stripe"></div>
-<header>
-  <div class="wrap">
-    <a href="/" aria-label="RESET FPS BOOSTER"><img src="assets/logo_wide.png" alt="RESET FPS BOOSTER" width="113" height="26"></a>
-    <div class="lang" role="group" aria-label="Language">
-      <button type="button" data-lang="en" aria-pressed="false"><span>EN</span></button>
-      <button type="button" data-lang="de" aria-pressed="true"><span>DE</span></button>
+<header id="hdr">
+  <div class="wrap bar">
+    <a href="/" aria-label="RESET FPS BOOSTER"><img src="assets/logo_wide.png" alt="RESET FPS BOOSTER" width="112" height="28"></a>
+    <nav aria-label="RFB"><a href="/" data-t="Back to start">Zur Startseite</a></nav>
+    <div class="side">
+      <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="false">EN</button><button type="button" data-lang="de" aria-pressed="true">DE</button></div>
+      <a class="go small" href="/#download" data-t="Download">Herunterladen</a>
     </div>
   </div>
 </header>
+<canvas id="bot" aria-hidden="true"></canvas>
+<div id="botStill" aria-hidden="true"><i></i><img src="assets/robot.webp" alt="" width="1100" height="1000"></div>
 
-<main class="wrap">
-  <div class="eyebrow">Premium</div>
-  <div id="out" aria-live="polite">
-    <h1>Danke!</h1>
-    <p>Diese Seite braucht JavaScript, um deinen Code anzuzeigen.</p>
-  </div>
+<main>
+  <section class="open beside"><div id="out" aria-live="polite"><h1>Danke!</h1><p>Diese Seite braucht JavaScript, um deinen Kauf anzuzeigen.</p></div></section>
 </main>
 
-<footer>
-  <div class="wrap">
-    <a href="/" data-t="Back to start">Zur Startseite</a>
-    <a href="impressum.html" data-t="Legal notice">Impressum</a>
-    <a href="datenschutz.html" data-t="Privacy">Datenschutz</a>
-    <a href="agb.html" data-t="Terms">AGB</a>
-  </div>
-</footer>
-<div class="stripe"></div>
-<script src="assets/legal.js"></script>
+<footer><div class="foot"><a href="impressum.html" data-t="Legal notice">Impressum</a><a href="datenschutz.html" data-t="Privacy">Datenschutz</a><a href="agb.html" data-t="Terms">AGB</a></div></footer>
+<script src="assets/legal.js?v=2"></script>
 <script src="assets/account.js?v=5"></script>
 <script>
 // Stripe sends the buyer here with ?session_id=cs_... ; the purchase-code
@@ -68,33 +54,33 @@ ol li + li { margin-top: 6px; }
 
   const T = {
     de: {
-      thanks: "Danke!",
-      loading: "Einen Moment, dein Kauf wird bestätigt …",
-      codeIntro: plan => `Dein Code für RESET FrameBoost ${plan === "monthly" ? "Monthly" : "Lifetime"}:`,
-      copy: "Kopieren", copied: "Kopiert",
-      keep: 'Dieser Browser merkt sich den Code, du findest ihn unter <a href="konto.html">Konto</a>. Sicherer ist trotzdem ein Screenshot. Der Code gilt für genau einen Account. Hast du einen RESET-Account mit derselben E-Mail wie beim Kauf, erscheint er dort auch nach dem Anmelden.',
-      howTitle: "So löst du ihn ein",
-      how: ['Lade die App herunter und starte sie (<a href="/#download">Download</a>).', "Öffne die Seite <strong>Konto</strong> und melde dich an oder leg einen Account an.", "Gib den Code unter <strong>Du hast einen Code?</strong> ein und klick auf <strong>Einlösen</strong>. FrameBoost ist sofort freigeschaltet. Einlösen kannst du ihn auch hier auf der Website unter <a href=\"konto.html\">Konto</a>."],
-      monthly: "Das Monats-Abo läuft, bis du es kündigst. Solange es läuft, bleibt der Code gültig.",
-      account: "Premium ist auf deinem RESET-Account aktiv. Du brauchst keinen Code: Melde dich in der App mit diesem Account an, dann ist FrameBoost freigeschaltet. Läuft die App schon, erscheint die Freischaltung dort in wenigen Sekunden.",
-      slow: `Dein Kauf ist noch nicht angekommen. Das dauert manchmal etwas länger. Lade die Seite in einer Minute neu. Kommt dann immer noch nichts, schreib mir an <a href="mailto:${MAIL}">${MAIL}</a> und leite die Stripe-Quittung weiter.`,
-      nosession: `Auf dieser Seite erscheint nach einem Kauf dein Code. Es fehlt aber die Kaufnummer im Link. Wenn du gerade bezahlt hast, schreib mir an <a href="mailto:${MAIL}">${MAIL}</a> mit deiner Stripe-Quittung.`,
-      error: `Die Abfrage hat nicht geklappt. Lade die Seite neu. Dein Kauf ist nicht verloren. Wenn es weiter hakt, schreib mir an <a href="mailto:${MAIL}">${MAIL}</a>.`,
+      thanks: "Danke!", waitT: "Einen Moment", loading: "Dein Kauf wird gerade bestätigt. Lass die Seite offen, das dauert meist nur ein paar Sekunden.",
+      codeT: "Dein Code", copy: "Code kopieren", copied: "Kopiert", redeem: "Jetzt einlösen", load: "App herunterladen", toAccount: "Zum Konto",
+      codeIntro: "Der Kauf hat geklappt. Mit diesem Code schaltest du ihn auf deinem RESET-Account frei:",
+      keep: "Dieser Browser merkt sich den Code, du findest ihn auch auf der Konto-Seite. Mach zur Sicherheit einen Screenshot. Der Code gilt für genau einen Account.",
+      howTitle: "So geht es weiter", how: ["Klick auf <strong>Jetzt einlösen</strong> und melde dich an oder erstell einen Account.", "Löse den Code unter <strong>Deine Codes</strong> ein.", "Melde dich in der App mit demselben Account an."],
+      monthly: "Das Abo läuft, bis du es kündigst. Solange es läuft, bleibt alles freigeschaltet.",
+      on: (plan, mail) => `<b>${plan}</b> ist auf deinem Account ${mail} aktiv. Einen Code brauchst du nicht.`,
+      onPlain: "Dein Kauf ist auf deinem RESET-Account aktiv. Einen Code brauchst du nicht.",
+      next: ["Lade die App, falls du sie noch nicht hast.", "Melde dich in der App unter <strong>Konto</strong> mit diesem Account an.", "Läuft die App schon, erscheint alles in wenigen Sekunden."],
+      slowT: "Noch nicht da", slow: `Dein Kauf ist noch nicht angekommen, das dauert manchmal etwas länger. Lade die Seite in einer Minute neu. Kommt dann immer noch nichts, schreib mir an <a href="mailto:${MAIL}">${MAIL}</a> und leite die Stripe-Quittung weiter.`,
+      noT: "Kein Kauf gefunden", nosession: `Nach einem Kauf siehst du auf dieser Seite, was du bekommen hast. In diesem Link fehlt aber die Kaufnummer. Wenn du gerade bezahlt hast, schreib mir an <a href="mailto:${MAIL}">${MAIL}</a> mit deiner Stripe-Quittung.`,
+      errT: "Keine Verbindung", error: `Die Abfrage hat nicht geklappt. Dein Kauf ist nicht verloren. Lade die Seite neu, und wenn es weiter hakt, schreib mir an <a href="mailto:${MAIL}">${MAIL}</a>.`,
       reload: "Neu laden"
     },
     en: {
-      thanks: "Thank you!",
-      loading: "One moment, confirming your purchase …",
-      codeIntro: plan => `Your code for RESET FrameBoost ${plan === "monthly" ? "Monthly" : "Lifetime"}:`,
-      copy: "Copy", copied: "Copied",
-      keep: 'This browser remembers the code, you find it under <a href="konto.html">Account</a>. A screenshot is still safer. The code works for exactly one account. If your RESET account uses the same e-mail as the purchase, it also shows up there after you sign in.',
-      howTitle: "How to redeem it",
-      how: ['Download and start the app (<a href="/#download">download</a>).', "Open the <strong>Account</strong> page and sign in or create an account.", "Enter the code under <strong>Have a code?</strong> and click <strong>Redeem</strong>. FrameBoost unlocks right away. You can also redeem it here on the website under <a href=\"konto.html\">Account</a>."],
-      monthly: "The monthly plan runs until you cancel it. The code stays valid as long as it runs.",
-      account: "Premium is active on your RESET account. No code needed: sign in to the app with this account and FrameBoost is unlocked. If the app is already running, the unlock shows up there within seconds.",
-      slow: `Your purchase hasn't arrived yet. Sometimes it takes a little longer. Reload this page in a minute. If there's still nothing, e-mail me at <a href="mailto:${MAIL}">${MAIL}</a> and forward your Stripe receipt.`,
-      nosession: `After a purchase, your code shows up on this page, but this link is missing the purchase number. If you just paid, e-mail me at <a href="mailto:${MAIL}">${MAIL}</a> with your Stripe receipt.`,
-      error: `The lookup failed. Reload the page. Your purchase is not lost. If it keeps failing, e-mail me at <a href="mailto:${MAIL}">${MAIL}</a>.`,
+      thanks: "Thank you!", waitT: "One moment", loading: "Your purchase is being confirmed. Keep this page open, it usually takes a few seconds.",
+      codeT: "Your code", copy: "Copy code", copied: "Copied", redeem: "Redeem now", load: "Download the app", toAccount: "To your account",
+      codeIntro: "The purchase went through. This code unlocks it on your RESET account:",
+      keep: "This browser remembers the code, you also find it on the account page. Take a screenshot to be safe. The code works for exactly one account.",
+      howTitle: "What comes next", how: ["Click <strong>Redeem now</strong> and sign in or create an account.", "Redeem the code under <strong>Your codes</strong>.", "Sign in to the app with the same account."],
+      monthly: "The subscription runs until you cancel it. Everything stays unlocked as long as it runs.",
+      on: (plan, mail) => `<b>${plan}</b> is active on your account ${mail}. You don't need a code.`,
+      onPlain: "Your purchase is active on your RESET account. You don't need a code.",
+      next: ["Download the app if you don't have it yet.", "In the app, sign in under <strong>Account</strong> with this account.", "If the app is already running, everything shows up within seconds."],
+      slowT: "Not here yet", slow: `Your purchase hasn't arrived yet, sometimes it takes a little longer. Reload this page in a minute. If there's still nothing, e-mail me at <a href="mailto:${MAIL}">${MAIL}</a> and forward your Stripe receipt.`,
+      noT: "No purchase found", nosession: `After a purchase, this page shows what you got. This link is missing the purchase number, though. If you just paid, e-mail me at <a href="mailto:${MAIL}">${MAIL}</a> with your Stripe receipt.`,
+      errT: "No connection", error: `The lookup failed. Your purchase is not lost. Reload the page, and if it keeps failing, e-mail me at <a href="mailto:${MAIL}">${MAIL}</a>.`,
       reload: "Reload"
     }
   };
@@ -102,21 +88,23 @@ ol li + li { margin-top: 6px; }
 
   function render() {
     const t = T[document.documentElement.lang === "en" ? "en" : "de"];
-    let h = `<h1>${t.thanks}</h1>`;
+    const reload = `<div class="acts" style="margin-top:26px"><a class="go" href="${esc(location.href)}">${t.reload}</a></div>`, steps = l => `<h2>${t.howTitle}</h2><ol class="steps">${l.map(x => `<li>${x}</li>`).join("")}</ol>`;
+    const note = state.plan === "monthly" ? `<p class="note">${t.monthly}</p>` : "";
+    const pose = state.kind === "code" || state.kind === "account" ? "ultimate" : state.kind === "loading" ? "account" : "signin";
+    if (document.documentElement.dataset.pose !== pose) { document.documentElement.dataset.pose = pose; dispatchEvent(new Event("pose")); if (pose === "ultimate" && window.RFBBot) RFBBot.pulse(); }
+    let h;
     switch (state.kind) {
-      case "loading": h += `<p><span class="spin" aria-hidden="true"></span>${t.loading}</p>`; break;
+      case "loading": h = `<h1>${t.waitT}</h1><p class="lead">${t.loading}</p><div class="wait" aria-hidden="true"><i></i><i></i><i></i></div>`; break;
       case "code":
-        h += `<p>${t.codeIntro(state.plan)}</p>
-              <div class="code-box"><span class="code" id="code">${esc(state.code)}</span>
-              <button class="btn" type="button" id="copy"><span>${state.copied ? t.copied : t.copy}</span></button></div>
-              <p class="note">${t.keep}</p>
-              <h2>${t.howTitle}</h2><ol>${t.how.map(x => `<li>${x}</li>`).join("")}</ol>
-              ${state.plan === "monthly" ? `<p>${t.monthly}</p>` : ""}`;
+        h = `<h1>${t.thanks}</h1><p class="lead">${t.codeIntro}</p>
+              <div class="bought"><span class="c" id="code">${esc(state.code)}</span><div class="acts"><button class="go white" type="button" id="copy">${state.copied ? t.copied : t.copy}</button><a class="go dark" href="konto.html">${t.redeem}</a></div></div>
+              <p class="note">${t.keep}</p>${steps(t.how)}${note}`;
         break;
-      case "account": h += `<p>${t.account}</p>`; break;
-      case "slow": h += `<p>${t.slow}</p><p style="margin-top:20px"><a class="btn" href="${esc(location.href)}"><span>${t.reload}</span></a></p>`; break;
-      case "nosession": h += `<p>${t.nosession}</p>`; break;
-      default: h += `<p>${t.error}</p>`;
+      case "account": h = `<h1>${t.thanks}</h1><p class="lead">${state.tier ? t.on(state.tier === "ultimate" ? "Ultimate" : "Premium", `<b>${esc(RFB.user.email)}</b>`) : t.onPlain}</p>
+              <div class="acts" style="margin-top:26px"><a class="go" href="/#download">${t.load}</a><a class="go dark" href="konto.html">${t.toAccount}</a></div>${steps(t.next)}${note}`; break;
+      case "slow": h = `<h1>${t.slowT}</h1><p class="lead">${t.slow}</p>${reload}`; break;
+      case "nosession": h = `<h1>${t.noT}</h1><p class="lead">${t.nosession}</p>`; break;
+      default: h = `<h1>${t.errT}</h1><p class="lead">${t.error}</p>${reload}`;
     }
     out.innerHTML = h;
     const copy = document.getElementById("copy");
@@ -137,7 +125,11 @@ ol li + li { margin-top: 6px; }
       const d = await r.json();
       if (!r.ok) throw new Error(d.error || r.status);
       if (d.status === "code") { state = { kind: "code", plan: d.plan, code: d.code }; RFB.rememberCode(d.code, d.plan); }
-      else if (d.status === "account") state = { kind: "account", plan: d.plan };
+      else if (d.status === "account") {
+        // which plan: only the account itself knows. Not signed in here, or nothing active: say it without a name.
+        const p = RFB.user ? await RFB.rpc("plan_status").catch(() => null) : null;
+        state = { kind: "account", plan: d.plan, tier: RFB.user && p && p.plan !== "free" ? p.plan : null };
+      }
       else if (Date.now() - started < 45000) { setTimeout(ask, 2000); return; }
       else state = { kind: "slow" };
     } catch {
@@ -148,5 +140,7 @@ ol li + li { margin-top: 6px; }
   ask();
 })();
 </script>
+<script src="assets/side.js?v=1"></script>
+<script type="module" src="assets/robot.js?v=3"></script>
 </body>
 </html>
