@@ -9,3 +9,10 @@
 
 /manager/*
   X-Robots-Tag: noindex, nofollow
+
+# the 2.0 website for early access, not for search engines
+/neu/*
+  X-Robots-Tag: noindex, nofollow
+
+/neu/assets/*
+  Cache-Control: public, max-age=604800

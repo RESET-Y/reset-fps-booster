@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#050505">
+<title>RESET Manager</title>
+<link rel="icon" href="../assets/favicon.ico">
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+<link rel="stylesheet" href="manager.css?v=1">
+</head>
+<body>
+<!-- sign in: the same account as in the app -->
+<main id="login" hidden>
+  <div class="guard" aria-hidden="true"><img src="../assets/robot.webp" alt=""></div>
+  <div class="login-in">
+    <h1>Manager</h1>
+    <p class="hint">Nur Manager-Konten können hier etwas ändern.</p>
+    <form id="loginForm" autocomplete="on">
+      <label for="email">E-Mail</label>
+      <input id="email" type="email" autocomplete="username" required>
+      <label for="password">Passwort</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <div class="msg" id="loginMsg" role="status"></div>
+      <button class="btn" type="submit">Anmelden</button>
+    </form>
+  </div>
+</main>
+
+<div id="app" hidden>
+  <div class="rail">
+    <div class="brand"><img src="../assets/logo_wide.png" alt="RESET" width="96" height="24">Manager</div>
+    <nav class="tabs" role="tablist" aria-label="Bereiche">
+      <button type="button" role="tab" data-view="apps" aria-selected="true">Bewerbungen<span class="count" id="appCount" hidden></span></button>
+      <button type="button" role="tab" data-view="partners" aria-selected="false">Partner</button>
+      <button type="button" role="tab" data-view="codes" aria-selected="false">Codes</button>
+      <button type="button" role="tab" data-view="reviews" aria-selected="false">Bewertungen<span class="count" id="revCount" hidden></span></button>
+    </nav>
+    <div class="rail-bot" aria-hidden="true"></div>
+    <div class="me"><div class="who" id="who"></div><button class="link" id="logout" type="button" hidden>Abmelden</button></div>
+  </div>
+
+  <main class="work">
+    <!-- Applications -->
+    <section id="v-apps">
+      <div class="viewhead">
+        <h2>Bewerbungen</h2>
+        <div class="actions-bar"><button class="btn ghost sm" id="archApps" type="button" aria-pressed="false">Archiv</button>
+          <button class="btn ghost sm" id="appRefresh" type="button">Neu laden</button></div>
+      </div>
+      <div class="chips" id="appFilter" role="group" aria-label="Filter">
+        <button type="button" data-f="new" aria-pressed="true">Neu</button>
+        <button type="button" data-f="accepted" aria-pressed="false">Angenommen</button>
+        <button type="button" data-f="rejected" aria-pressed="false">Abgelehnt</button>
+        <button type="button" data-f="all" aria-pressed="false">Alle</button>
+      </div>
+      <div class="cards" id="appList"><div class="empty">Lädt…</div></div>
+      <p class="hint">Angenommen? Lege danach unter „Partner“ den Partner an und verknüpfe seinen RESET-Account. Der Partner sieht seine Zahlen erst, wenn er den Partnervertrag akzeptiert hat.</p>
+    </section>
+
+    <!-- Partners -->
+    <section id="v-partners" hidden>
+      <div class="viewhead">
+        <h2>Partner</h2>
+        <div class="actions-bar">
+          <button class="btn ghost sm" id="archPartners" type="button" aria-pressed="false">Archiv</button>
+          <button class="btn ghost sm" id="affRefresh" type="button">Neu laden</button>
+          <button class="btn sm" id="newPartner" type="button">Neuer Partner</button>
+        </div>
+      </div>
+      <div class="cards" id="affList"><div class="empty">Lädt…</div></div>
+    </section>
+
+    <!-- Premium codes -->
+    <section id="v-codes" hidden>
+      <div class="viewhead">
+        <h2>Codes</h2>
+        <div class="actions-bar">
+          <button class="btn ghost sm" id="archCodes" type="button" aria-pressed="false">Archiv</button>
+          <button class="btn ghost sm" id="refresh" type="button">Neu laden</button>
+          <button class="btn sm" id="newCode" type="button">Neuer Code</button>
+        </div>
+      </div>
+      <div class="tools">
+        <div class="chips" id="codeFilter" role="group" aria-label="Filter"><button type="button" data-cf="" aria-pressed="true">Alle</button><button type="button" data-cf="early" aria-pressed="false">Vorab</button><button type="button" data-cf="premium" aria-pressed="false">Premium</button><button type="button" data-cf="ultimate" aria-pressed="false">Ultimate</button></div>
+        <input class="search" id="codeSearch" type="search" placeholder="Code oder Notiz suchen" aria-label="Code oder Notiz suchen">
+      </div>
+      <div class="codes" id="list"><div class="empty">Lädt…</div></div>
+    </section>
+    <!-- Reviews -->
+    <section id="v-reviews" hidden>
+      <div class="viewhead">
+        <h2>Bewertungen</h2>
+        <div class="actions-bar"><button class="btn ghost sm" id="revRefresh" type="button">Neu laden</button></div>
+      </div>
+      <div class="chips" id="revFilter" role="group" aria-label="Filter">
+        <button type="button" data-rf="new" aria-pressed="true">Neu</button>
+        <button type="button" data-rf="approved" aria-pressed="false">Freigegeben</button>
+        <button type="button" data-rf="rejected" aria-pressed="false">Abgelehnt</button>
+        <button type="button" data-rf="all" aria-pressed="false">Alle</button>
+      </div>
+      <div class="cards" id="revList"><div class="empty">Lädt…</div></div>
+      <p class="hint">Nur freigegebene Bewertungen erscheinen auf der Startseite. Der Kontakt wird nie veröffentlicht.</p>
+    </section>
+  </main>
+</div>
+
+<!-- Dialog: new premium code -->
+<dialog id="dlgCode" aria-labelledby="dlgCodeTitle">
+  <div class="dhead"><h2 id="dlgCodeTitle">Neuer Code</h2><button class="iconbtn" type="button" data-close="dlgCode">Schließen</button></div>
+  <label>Code gibt</label>
+  <div class="seg" id="codeKind">
+    <button type="button" data-v="early" aria-pressed="false">Nur Vorab-Version</button>
+    <button type="button" data-v="premium" aria-pressed="true">Premium</button>
+    <button type="button" data-v="ultimate" aria-pressed="false">Ultimate</button>
+  </div>
+  <label>Wie lange</label>
+  <div class="seg" id="duration">
+    <button type="button" data-days="7">7 Tage</button>
+    <button type="button" data-days="14">14</button>
+    <button type="button" data-days="30" aria-pressed="true">30</button>
+    <button type="button" data-days="90">90</button>
+    <button type="button" data-days="own">Eigene</button>
+    <button type="button" data-days="">Dauerhaft</button>
+  </div>
+  <div id="ownDaysBox" hidden><label for="ownDays">Anzahl Tage</label><input id="ownDays" type="number" min="1" max="3650" step="1" inputmode="numeric" value="60"></div>
+  <label>Wie oft einlösbar</label>
+  <div class="stepper">
+    <button type="button" id="minus" aria-label="Weniger">−</button>
+    <output id="uses">1</output>
+    <button type="button" id="plus" aria-label="Mehr">+</button>
+  </div>
+  <div class="two">
+    <div><label for="ownCode">Eigener Code (optional)</label><input id="ownCode" class="mono" type="text" maxlength="32" placeholder="Leer = zufällig" autocomplete="off" spellcheck="false"></div>
+    <div><label for="note">Notiz (für wen?)</label><input id="note" type="text" placeholder="z. B. Max, Discord"></div>
+  </div>
+  <button class="btn block" id="create" type="button">Code erstellen</button>
+  <div class="msg" id="createMsg"></div>
+  <div class="created" id="created" hidden>
+    <div class="code" id="newCode2"></div>
+    <div class="ok" id="copyHint"></div>
+    <div class="acts"><button class="btn ghost sm" id="copyAgain" type="button">Kopieren</button><button class="btn ghost sm" id="share" type="button" hidden>Teilen</button></div>
+  </div>
+</dialog>
+
+<!-- Dialog: new partner -->
+<dialog id="dlgPartner" aria-labelledby="dlgPartnerTitle">
+  <div class="dhead"><h2 id="dlgPartnerTitle">Neuer Partner</h2><button class="iconbtn" type="button" data-close="dlgPartner">Schließen</button></div>
+  <form id="affForm" novalidate>
+    <div class="two">
+      <div><label for="affName">Name</label><input id="affName" type="text" placeholder="z. B. Monte" required></div>
+      <div><label for="affCode">Code</label><input id="affCode" class="mono" type="text" placeholder="MONTE10" maxlength="20" autocapitalize="characters" spellcheck="false" required></div>
+    </div>
+    <div class="hint">Code: 3–20 Buchstaben oder Ziffern. Den tippen Käufer beim Bezahlen ein.</div>
+    <div class="two">
+      <div><label for="affDiscount">Rabatt %</label><input id="affDiscount" type="number" min="1" max="100" step="1" value="10" inputmode="numeric"></div>
+      <div><label for="affCommission">Provision %</label><input id="affCommission" type="text" value="25" inputmode="decimal"></div>
+    </div>
+    <label>Rabatt beim Abo</label>
+    <div class="seg two-way" id="affDiscountMode">
+      <button type="button" data-v="once" aria-pressed="true">Nur 1. Monat</button>
+      <button type="button" data-v="forever" aria-pressed="false">Jeden Monat</button>
+    </div>
+    <label>Provision beim Abo</label>
+    <div class="seg two-way" id="affCommissionMode">
+      <button type="button" data-v="first" aria-pressed="true">Nur 1. Monat</button>
+      <button type="button" data-v="recurring" aria-pressed="false">Jeden Monat</button>
+    </div>
+    <label for="affContact">Kontakt (optional)</label>
+    <input id="affContact" type="text" placeholder="Twitch, Discord, E-Mail, PayPal …">
+    <div class="hint">Provision = Anteil vom bezahlten Betrag ohne MwSt. Der Rabatt ist danach fest, die Provision kannst du jederzeit ändern.</div>
+    <button class="btn block" type="submit" id="affCreate">Partner anlegen</button>
+    <div class="msg" id="affMsg"></div>
+  </form>
+</dialog>
+
+<!-- Side panel: one partner -->
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" hidden aria-labelledby="dTitle">
+  <div class="dtop">
+    <div style="min-width:0">
+      <div class="dtitle" id="dTitle"></div>
+      <div class="dsub" id="dSub"></div>
+    </div>
+    <button class="iconbtn" type="button" id="dClose">Schließen</button>
+  </div>
+  <div id="dBody"></div>
+</aside>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+// Same backend and public key as the app. Every action is a database function
+// that checks is_manager() for the signed-in user; this page hides nothing the
+// server would otherwise allow.
+const SUPABASE = "https://sjwparnlbtuiyqmagyfg.supabase.co";
+const ANON = "sb_publishable_EP3WkfFmKLBznsC7kRncfA_bIrELJ8g";
+const KEY = "rfb-manager-session";
+const SITE = "https://reset-booster.online";
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const euro = c => (Number(c || 0) / 100).toLocaleString("de-DE", { style: "currency", currency: "EUR" });
+const pct = n => Number(n).toLocaleString("de-DE", { maximumFractionDigits: 2 }) + " %";
+const dt = (iso, o) => new Date(iso).toLocaleString("de-DE", o || { dateStyle: "short", timeStyle: "short" });
+// Only http(s) links become clickable: an applicant must not be able to put a
+// javascript: link into this page.
+const safeUrl = s => /^https?:\/\//i.test(s || "") ? esc(s) : "";
+
+// ---------- session ----------
+let session = null;
+try { session = JSON.parse(localStorage.getItem(KEY)); } catch {}
+function saveSession(s) { session = s; try { s ? localStorage.setItem(KEY, JSON.stringify(s)) : localStorage.removeItem(KEY); } catch {} }
+
+async function auth(path, body) {
+  const r = await fetch(SUPABASE + "/auth/v1/" + path, { method: "POST", headers: { apikey: ANON, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(j.error_description || j.msg || "Anmeldung fehlgeschlagen"), { status: r.status });
+  return { access: j.access_token, refresh: j.refresh_token, expires: Date.now() + (j.expires_in - 60) * 1000, email: j.user?.email };
+}
+async function token() {
+  if (session && Date.now() > session.expires) {
+    try { saveSession({ ...(await auth("token?grant_type=refresh_token", { refresh_token: session.refresh })), email: session.email }); }
+    catch (e) {
+      // Only a clear "no" (400/401) ends the session; a network hiccup keeps it.
+      if (e && (e.status === 400 || e.status === 401)) { saveSession(null); showLogin("Sitzung abgelaufen. Bitte neu anmelden."); throw new Error("expired"); }
+      throw new Error("Keine Verbindung. Versuch es gleich noch mal.");
+    }
+  }
+  return session.access;
+}
+async function rpc(fn, args = {}) {
+  const r = await fetch(SUPABASE + "/rest/v1/rpc/" + fn, {
+    method: "POST", headers: { apikey: ANON, Authorization: "Bearer " + await token(), "Content-Type": "application/json" }, body: JSON.stringify(args) });
+  const text = await r.text();
+  if (!r.ok) { const e = new Error(text); e.status = r.status; throw e; }
+  return text ? JSON.parse(text) : null;
+}
+// Creating a partner and switching it on or off also changes the promotion code
+// in Stripe, so those go through the affiliate-admin function (it holds the key).
+async function adminFn(body) {
+  let r;
+  try {
+    r = await fetch(SUPABASE + "/functions/v1/affiliate-admin", {
+      method: "POST", headers: { apikey: ANON, Authorization: "Bearer " + await token(), "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  } catch (e) {
+    if (e.message === "expired") throw e;
+    throw new Error("unreachable");
+  }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || String(r.status));
+  return j;
+}
+
+function toast(t) { const el = $("toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("show"), 1600); }
+async function copy(t) { try { await navigator.clipboard.writeText(t); return true; } catch { return false; } }
+
+// ---------- sign in ----------
+function showLogin(msg) {
+  $("login").hidden = false; $("app").hidden = true; $("logout").hidden = true;
+  $("who").textContent = ""; $("loginMsg").textContent = msg || "";
+}
+async function showApp() {
+  if (!(await rpc("is_manager").catch(() => false))) { saveSession(null); showLogin("Dieser Account ist kein Manager."); return; }
+  $("login").hidden = true; $("app").hidden = false; $("logout").hidden = false;
+  $("who").textContent = session.email || "";
+  loadArchive().then(() => { loadApps(); loadPartners(); loadCodes(); loadReviews(); });
+}
+$("loginForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  $("loginMsg").textContent = "";
+  try { saveSession(await auth("token?grant_type=password", { email: $("email").value.trim(), password: $("password").value })); $("password").value = ""; showApp(); }
+  catch (err) { $("loginMsg").textContent = err.message.includes("Invalid") ? "E-Mail oder Passwort falsch." : err.message; }
+});
+$("logout").addEventListener("click", () => { saveSession(null); closeDrawer(); showLogin(); });
+
+// ---------- areas and shared controls ----------
+function setView(v) {
+  document.querySelectorAll(".tabs [data-view]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.view === v)));
+  ["apps", "partners", "codes", "reviews"].forEach(n => { $("v-" + n).hidden = n !== v; });
+}
+document.querySelectorAll(".tabs [data-view]").forEach(b => b.addEventListener("click", () => setView(b.dataset.view)));
+
+// Any segmented control (.seg) and filter chip group: exactly one button pressed.
+document.addEventListener("click", e => {
+  const b = e.target.closest(".seg > button, .chips > button");
+  if (!b) return;
+  [...b.parentElement.children].forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+});
+const segValue = id => $(id).querySelector('[aria-pressed="true"]').dataset.v;
+function resetSeg(id, first) {
+  [...$(id).children].forEach(x => x.setAttribute("aria-pressed", String(x.dataset.v === first)));
+}
+// Dialogs close with their "Schließen" button, and Escape works natively.
+document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => $(b.dataset.close).close()));
+
+// ---------- archive ----------
+// Archived partners, codes and applications leave the lists but stay in the
+// database (bookkeeping, customer codes). Restoring brings them back.
+let archivedSet = new Set();
+let codesCache = [];
+const archKey = (kind, ref) => kind + ":" + String(ref);
+const isArchived = (kind, ref) => archivedSet.has(archKey(kind, ref));
+const archView = { apps: false, partners: false, codes: false };
+async function loadArchive() {
+  try { archivedSet = new Set((await rpc("list_archived") || []).map(r => archKey(r.kind, r.ref))); }
+  catch { archivedSet = new Set(); }
+}
+async function setArchived(kind, ref, on) {
+  await rpc("set_archived", { p_kind: kind, p_ref: String(ref), p_archived: on });
+  await loadArchive();
+}
+function updateArchToggles() {
+  const count = {
+    apps: apps.filter(a => isArchived("application", a.id)).length,
+    partners: affiliates.filter(a => isArchived("partner", a.id)).length,
+    codes: codesCache.filter(c => isArchived("code", c.code)).length
+  };
+  [["apps", "archApps"], ["partners", "archPartners"], ["codes", "archCodes"]].forEach(([area, id]) => {
+    $(id).textContent = (archView[area] ? "Aktive anzeigen" : "Archiv") + (count[area] ? " (" + count[area] + ")" : "");
+    $(id).setAttribute("aria-pressed", String(archView[area]));
+  });
+}
+function renderAll() { renderApps(); renderPartners(); renderCodes(); }
+[["apps", "archApps"], ["partners", "archPartners"], ["codes", "archCodes"]].forEach(([area, id]) => {
+  $(id).addEventListener("click", () => { archView[area] = !archView[area]; renderAll(); });
+});
+
+// ---------- applications ----------
+const APP_STATUS = { new: "Neu", accepted: "Angenommen", rejected: "Abgelehnt" };
+let apps = [], appFilter = "new";
+function renderApps() {
+  const open = apps.filter(a => a.status === "new" && !isArchived("application", a.id)).length;
+  $("appCount").textContent = open;
+  $("appCount").hidden = !open;
+  const list = apps.filter(a => isArchived("application", a.id) === archView.apps
+    && (archView.apps || appFilter === "all" || a.status === appFilter));
+  $("appList").innerHTML = list.length ? list.map(a => {
+    const url = safeUrl(a.channel);
+    return `<article class="card">
+      <div class="card-top">
+        <div style="min-width:0"><div class="title">${esc(a.name)}</div><div class="when">${dt(a.created_at)}</div></div>
+        <span class="pill ${esc(a.status)}">${APP_STATUS[a.status] || esc(a.status)}</span>
+      </div>
+      <div class="kv"><span>Kanal</span>${url ? `<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>` : `<span>${esc(a.channel)}</span>`}</div>
+      <div class="kv"><span>Reichweite</span><span>${esc(a.audience || "–")}</span></div>
+      <div class="kv"><span>Kontakt</span><span>${esc(a.contact)}</span></div>
+      ${a.message ? `<p class="msgtext">${esc(a.message)}</p>` : ""}
+      <div class="acts">
+        ${!archView.apps && a.status !== "accepted" ? `<button class="btn sm good" type="button" data-app="accepted" data-id="${a.id}">Annehmen</button>` : ""}
+        ${!archView.apps && a.status !== "rejected" ? `<button class="btn sm ghost" type="button" data-app="rejected" data-id="${a.id}">Ablehnen</button>` : ""}
+        ${!archView.apps && a.status !== "new" ? `<button class="btn sm ghost" type="button" data-app="new" data-id="${a.id}">Zurücksetzen</button>` : ""}
+        <button class="btn sm ghost" type="button" data-arch-app="${archView.apps ? "restore" : "archive"}" data-id="${a.id}">${archView.apps ? "Wiederherstellen" : "Archivieren"}</button>
+        <button class="btn sm danger" type="button" data-app-del="${a.id}" data-name="${esc(a.name)}">Löschen</button>
+      </div>
+    </article>`;
+  }).join("") : `<div class="empty">${archView.apps ? "Im Archiv ist nichts." : appFilter === "new" ? "Keine neuen Bewerbungen. Gut so." : "Nichts in dieser Ansicht."}</div>`;
+  updateArchToggles();
+}
+async function loadApps() {
+  try { apps = await rpc("list_partner_applications") || []; renderApps(); }
+  catch { $("appList").innerHTML = '<div class="empty">Bewerbungen konnten nicht geladen werden.</div>'; }
+}
+$("appFilter").addEventListener("click", e => {
+  const b = e.target.closest("button[data-f]"); if (!b) return;
+  appFilter = b.dataset.f; renderApps();
+});
+$("appRefresh").addEventListener("click", loadApps);
+$("appList").addEventListener("click", async e => {
+  const ar = e.target.closest("button[data-arch-app]");
+  if (ar) {
+    ar.disabled = true;
+    const on = ar.dataset.archApp === "archive";
+    try { await setArchived("application", ar.dataset.id, on); toast(on ? "Archiviert" : "Wiederhergestellt"); renderAll(); }
+    catch { toast("Fehlgeschlagen"); ar.disabled = false; }
+    return;
+  }
+  const d = e.target.closest("button[data-app-del]");
+  if (d) {
+    if (!confirm("Bewerbung von „" + d.dataset.name + "“ endgültig löschen?")) return;
+    d.disabled = true;
+    try { await rpc("delete_partner_application", { p_id: +d.dataset.appDel }); toast("Gelöscht"); loadApps(); }
+    catch { toast("Konnte nicht gelöscht werden"); d.disabled = false; }
+    return;
+  }
+  const b = e.target.closest("button[data-app]"); if (!b) return;
+  b.disabled = true;
+  try { await rpc("set_partner_application_status", { p_id: +b.dataset.id, p_status: b.dataset.app }); toast("Gespeichert"); loadApps(); }
+  catch { toast("Konnte nicht gespeichert werden"); b.disabled = false; }
+});
+
+// ---------- premium codes ----------
+let days = 30, uses = 1, lastCode = null;
+$("duration").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  days = b.dataset.days === "own" ? "own" : b.dataset.days ? +b.dataset.days : null;
+  $("ownDaysBox").hidden = days !== "own"; if (days === "own") $("ownDays").focus();
+});
+$("minus").onclick = () => { uses = Math.max(1, uses - 1); $("uses").textContent = uses; };
+$("plus").onclick = () => { uses = Math.min(999, uses + 1); $("uses").textContent = uses; };
+if (navigator.share) $("share").hidden = false;
+
+$("newCode").addEventListener("click", () => {
+  $("createMsg").textContent = ""; $("created").hidden = true; $("note").value = ""; $("ownCode").value = "";
+  $("dlgCode").showModal();
+});
+$("create").addEventListener("click", async () => {
+  const btn = $("create"); btn.disabled = true; $("createMsg").textContent = "";
+  try {
+    const kind = segValue("codeKind"), own = $("ownCode").value.trim().toUpperCase(), length = days === "own" ? Math.floor(+$("ownDays").value) : days;
+    if (days === "own" && !(length >= 1 && length <= 3650)) { $("createMsg").textContent = "Tage: 1 bis 3650."; return; }
+    if (own && !/^[A-Z0-9][A-Z0-9_-]{3,31}$/.test(own)) { $("createMsg").textContent = "Eigener Code: 4 bis 32 Zeichen, nur Buchstaben, Ziffern, - und _."; return; }
+    const args = { p_duration_days: length, p_max_uses: uses, p_note: $("note").value.trim() || null, p_product: kind };
+    if (own) args.p_code = own;
+    const code = await rpc("create_premium_code", args);
+    lastCode = code;
+    $("newCode2").textContent = code;
+    $("copyHint").textContent = (await copy(code)) ? "In die Zwischenablage kopiert" : "Zum Kopieren gedrückt halten";
+    $("created").hidden = false; $("created").scrollIntoView({ block: "end" });
+    $("note").value = ""; $("ownCode").value = "";
+    loadCodes();
+  } catch (err) {
+    $("createMsg").textContent = err.status === 403 || /not allowed/.test(err.message) ? "Nicht erlaubt: kein Manager." : /code_taken/.test(err.message) ? "Diesen Code gibt es schon." : /code_invalid/.test(err.message) ? "Dieser Code ist nicht erlaubt." : "Code konnte nicht erstellt werden.";
+  } finally { btn.disabled = false; }
+});
+$("copyAgain").addEventListener("click", async () => { if (lastCode && await copy(lastCode)) toast("Kopiert"); });
+$("share").addEventListener("click", () => {
+  if (!lastCode) return;
+  navigator.share({ text: "Dein RESET Code: " + lastCode + "\nEinlösen auf " + SITE + "/konto.html" }).catch(() => {});
+});
+
+async function loadCodes() {
+  try { codesCache = await rpc("list_premium_codes") || []; renderCodes(); }
+  catch { $("list").innerHTML = '<div class="empty">Liste konnte nicht geladen werden.</div>'; }
+}
+const KIND = { premium: "Premium", ultimate: "Ultimate", early: "Nur Vorab-Version" };
+let codeKind = "", codeFind = "";
+function renderCodes() {
+  const list = codesCache.filter(c => isArchived("code", c.code) === archView.codes && (!codeKind || (c.product || "premium") === codeKind)
+    && (!codeFind || (c.code + " " + (c.note || "")).toLowerCase().includes(codeFind)));
+  $("list").innerHTML = list.length ? list.map(c => {
+    const full = c.uses >= c.max_uses, state = !c.active ? "Aus" : full ? "Eingelöst" : c.uses ? "Aktiv" : "Offen";
+    return `<article class="rowc ${c.active ? "" : "off"}">
+        <div><div class="code">${esc(c.code)}</div>${c.note ? `<div class="name">${esc(c.note)}</div>` : ""}</div>
+        <div class="kind"><b>${KIND[c.product] || "Premium"}</b><span>${c.duration_days ? c.duration_days + (c.duration_days === 1 ? " Tag" : " Tage") : "dauerhaft"}, seit ${new Date(c.created_at).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "2-digit" })}</span></div>
+        <div class="used"><b>${c.uses} von ${c.max_uses}</b><span>${state}</span></div>
+        <div class="acts"><button class="btn sm ghost" type="button" data-copy="${esc(c.code)}">Kopieren</button>
+          <details class="more"><summary>Mehr</summary><div>
+            ${archView.codes ? "" : `<button type="button" data-toggle="${esc(c.code)}" data-active="${c.active}">${c.active ? "Deaktivieren" : "Aktivieren"}</button>`}
+            <button type="button" data-arch="${archView.codes ? "restore" : "archive"}" data-code="${esc(c.code)}">${archView.codes ? "Wiederherstellen" : "Archivieren"}</button>
+            <button class="del" type="button" data-del-code="${esc(c.code)}">Löschen</button></div></details></div>
+      </article>`; }).join("") : `<div class="empty">${archView.codes ? "Im Archiv ist nichts." : codesCache.length ? "Kein Code passt dazu." : "Noch keine Codes. Lege den ersten mit „Neuer Code“ an."}</div>`;
+  updateArchToggles();
+}
+$("codeFilter").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { codeKind = b.dataset.cf; renderCodes(); } });
+$("codeSearch").addEventListener("input", e => { codeFind = e.target.value.trim().toLowerCase(); renderCodes(); });
+// one open menu at a time; a click elsewhere or Escape closes it
+document.addEventListener("click", e => document.querySelectorAll(".more[open]").forEach(d => { if (!d.contains(e.target)) d.open = false; }));
+document.addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".more[open]").forEach(d => { d.open = false; }); });
+$("refresh").addEventListener("click", loadCodes);
+$("list").addEventListener("click", async e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.arch) {
+    // Archiving switches the code off first, so nobody can use it while it is hidden.
+    const on = b.dataset.arch === "archive";
+    b.disabled = true;
+    try {
+      const c = codesCache.find(x => x.code === b.dataset.code);
+      if (on && c && c.active) await rpc("set_premium_code_active", { p_code: c.code, p_active: false });
+      await setArchived("code", b.dataset.code, on);
+      toast(on ? "Archiviert" : "Wiederhergestellt");
+      loadCodes();
+    } catch { toast("Fehlgeschlagen"); b.disabled = false; }
+    return;
+  }
+  if (b.dataset.delCode) {
+    if (!confirm("Code " + b.dataset.delCode + " endgültig löschen?")) return;
+    try {
+      const r = await rpc("delete_premium_code", { p_code: b.dataset.delCode });
+      if (r === "ok") toast("Gelöscht");
+      else if (r === "in_use") toast("Schon eingelöst oder gekauft. Deaktivieren statt löschen.");
+      else toast("Code nicht gefunden");
+      loadCodes();
+    } catch { toast("Konnte nicht gelöscht werden"); }
+    return;
+  }
+  if (b.dataset.copy) { if (await copy(b.dataset.copy)) toast("Kopiert"); }
+  if (b.dataset.toggle) {
+    b.disabled = true;
+    try { await rpc("set_premium_code_active", { p_code: b.dataset.toggle, p_active: b.dataset.active !== "true" }); loadCodes(); }
+    catch { toast("Fehlgeschlagen"); b.disabled = false; }
+  }
+});
+
+// ---------- partners ----------
+let affiliates = [], accounts = {}, openId = null;
+$("newPartner").addEventListener("click", () => {
+  $("affMsg").textContent = "";
+  $("affForm").reset();
+  $("affDiscount").value = 10; $("affCommission").value = 25;
+  resetSeg("affDiscountMode", "once"); resetSeg("affCommissionMode", "first");
+  $("dlgPartner").showModal();
+});
+$("affCode").addEventListener("input", e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""); });
+
+$("affForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const btn = $("affCreate"); $("affMsg").textContent = "";
+  const body = {
+    action: "create",
+    name: $("affName").value.trim(),
+    code: $("affCode").value.trim(),
+    contact: $("affContact").value.trim(),
+    discount_percent: Number($("affDiscount").value),
+    discount_forever: segValue("affDiscountMode") === "forever",
+    commission_percent: Number(String($("affCommission").value).replace(",", ".")),
+    commission_recurring: segValue("affCommissionMode") === "recurring"
+  };
+  if (!body.name) { $("affMsg").textContent = "Name fehlt."; return; }
+  if (!/^[A-Z0-9]{3,20}$/.test(body.code)) { $("affMsg").textContent = "Code: 3–20 Buchstaben oder Ziffern."; return; }
+  if (!(body.discount_percent >= 1 && body.discount_percent <= 100)) { $("affMsg").textContent = "Rabatt: 1 bis 100 %."; return; }
+  if (!(body.commission_percent >= 0 && body.commission_percent <= 100)) { $("affMsg").textContent = "Provision: 0 bis 100 %."; return; }
+  btn.disabled = true;
+  try {
+    await adminFn(body);
+    $("dlgPartner").close();
+    toast((await copy(SITE + "/r/" + body.code)) ? "Partner angelegt, Link kopiert" : "Partner angelegt");
+    loadPartners();
+  } catch (err) {
+    const m = err.message;
+    $("affMsg").textContent = /already exists/.test(m) ? "Diesen Code gibt es schon."
+      : m === "unreachable" ? "Funktion affiliate-admin nicht erreichbar. Ist sie in Supabase deployt, und zeigen ihre Logs einen Fehler?"
+      : /not allowed/.test(m) ? "Nicht erlaubt: kein Manager."
+      : /not signed in|^401$/.test(m) ? "Nicht angemeldet. Bitte ab- und wieder anmelden."
+      : /STRIPE_API_KEY|stripe:.*(key|Invalid API)/i.test(m) ? "Stripe-Schlüssel fehlt oder ist falsch (Secret STRIPE_API_KEY in Supabase)."
+      : /stripe:/.test(m) ? "Stripe: " + m.replace(/^stripe:\s*/, "")
+      : "Konnte nicht angelegt werden (" + m + ").";
+  } finally { btn.disabled = false; }
+});
+
+async function loadPartners() {
+  try {
+    affiliates = await rpc("list_affiliates") || [];
+    // Which partner account is linked to which code. An older database without
+    // migration 0010 simply shows no links.
+    try { accounts = Object.fromEntries((await rpc("list_affiliate_accounts") || []).map(r => [r.affiliate_id, r.email])); }
+    catch { accounts = {}; }
+    renderPartners();
+    if (openId != null) drawerBody(openId);
+  } catch { $("affList").innerHTML = '<div class="empty">Liste konnte nicht geladen werden.</div>'; }
+}
+function renderPartners() {
+  const list = affiliates.filter(a => isArchived("partner", a.id) === archView.partners);
+  if (!list.length) {
+    $("affList").innerHTML = `<div class="empty">${archView.partners ? "Im Archiv ist nichts." : "Noch keine Partner. Lege den ersten mit „Neuer Partner“ an."}</div>`;
+    updateArchToggles(); return;
+  }
+  $("affList").innerHTML = list.map(a => {
+    const due = Number(a.commission_cents) - Number(a.paid_cents);
+    const login = accounts[a.id];
+    return `<article class="card clickable ${a.active ? "" : "off"}" data-open="${a.id}" tabindex="0" role="button" aria-label="Details zu ${esc(a.code)}">
+      <div class="card-top">
+        <div style="min-width:0"><div class="title">${esc(a.code)}</div><div class="name">${esc(a.name)}${a.contact ? " · " + esc(a.contact) : ""}</div></div>
+        <span class="pill ${a.active ? "ok" : ""}">${a.active ? "Aktiv" : "Aus"}</span>
+      </div>
+      <div class="terms">${a.discount_percent} % Rabatt${a.discount_forever ? ", jeden Monat" : ", 1. Monat"} · ${pct(a.commission_percent)} Provision${a.commission_recurring ? ", jeden Monat" : ", 1. Zahlung"}</div>
+      <div class="login ${login ? "" : "none"}">${login ? esc(login) : "Kein Partner-Login verknüpft"}</div>
+      <div class="stats">
+        <div><b>${a.sales}</b><span>Käufe</span></div>
+        <div><b>${euro(a.net_cents)}</b><span>Umsatz netto</span></div>
+        <div><b class="${due > 0 ? "due" : ""}">${euro(due)}</b><span>Offen</span></div>
+      </div>
+    </article>`;
+  }).join("");
+  updateArchToggles();
+}
+$("affList").addEventListener("click", e => {
+  const c = e.target.closest("[data-open]"); if (c) openDrawer(Number(c.dataset.open));
+});
+$("affList").addEventListener("keydown", e => {
+  if (e.key !== "Enter" && e.key !== " ") return;
+  const c = e.target.closest("[data-open]"); if (!c) return;
+  e.preventDefault(); openDrawer(Number(c.dataset.open));
+});
+$("affRefresh").addEventListener("click", loadPartners);
+
+// ---------- partner side panel ----------
+function openDrawer(id) {
+  openId = id;
+  $("scrim").hidden = false; $("drawer").hidden = false;
+  $("dBody").innerHTML = '<div class="empty">Lädt…</div>';
+  drawerBody(id);
+  $("dClose").focus();
+}
+function closeDrawer() { openId = null; $("drawer").hidden = true; $("scrim").hidden = true; }
+$("dClose").addEventListener("click", closeDrawer);
+$("scrim").addEventListener("click", closeDrawer);
+document.addEventListener("keydown", e => { if (e.key === "Escape" && openId != null) closeDrawer(); });
+
+async function drawerBody(id) {
+  const a = affiliates.find(x => x.id === id); if (!a) return;
+  $("dTitle").textContent = a.code;
+  $("dSub").textContent = a.name + (a.contact ? " · " + a.contact : "");
+  let act;
+  try { act = await rpc("list_affiliate_activity", { p_affiliate: id }); }
+  catch { if (openId === id) $("dBody").textContent = "Konnte nicht geladen werden."; return; }
+  if (openId !== id) return; // another partner was opened meanwhile
+  const due = Number(a.commission_cents) - Number(a.paid_cents);
+  const archived = isArchived("partner", id);
+  // Same rules as delete_affiliate in the database; the database has the last word.
+  const delBlock = a.active ? "Zuerst deaktivieren, dann löschen."
+    : act.sales.length ? "Hat Verkäufe. Verkäufe sind Buchungsbelege und bleiben erhalten. Dieser Partner kann nur deaktiviert werden."
+    : act.payouts.length ? "Hat Auszahlungen. Die bleiben als Buchungsbelege erhalten."
+    : "";
+  $("dBody").innerHTML = `
+    <section class="block">
+      <div class="stats">
+        <div><b>${a.sales}</b><span>Käufe</span></div>
+        <div><b>${euro(a.net_cents)}</b><span>Umsatz netto</span></div>
+        <div><b>${euro(a.commission_cents)}</b><span>Provision gesamt</span></div>
+      </div>
+      <div class="stats">
+        <div><b>${euro(a.paid_cents)}</b><span>Ausgezahlt</span></div>
+        <div><b class="${due > 0 ? "due" : ""}">${euro(due)}</b><span>Offen</span></div>
+        <div><b>${a.active ? "Aktiv" : "Aus"}</b><span>Status</span></div>
+      </div>
+      <div class="acts">
+        <button class="btn sm ghost" type="button" id="dLink">Link kopieren</button>
+        <button class="btn sm ghost" type="button" id="dToggle">${a.active ? "Deaktivieren" : "Aktivieren"}</button>
+      </div>
+    </section>
+
+    <section class="block">
+      <h3>Auszahlung eintragen</h3>
+      <div class="two">
+        <div><label for="payAmount">Betrag €</label><input id="payAmount" type="text" inputmode="decimal" value="${due > 0 ? (due / 100).toFixed(2).replace(".", ",") : ""}"></div>
+        <div><label for="payNote">Notiz</label><input id="payNote" type="text" placeholder="PayPal, Überweisung …"></div>
+      </div>
+      <button class="btn block" type="button" id="payAdd">Auszahlung speichern</button>
+    </section>
+
+    <section class="block">
+      <h3>Partner-Login</h3>
+      <label for="accEmail">E-Mail des RESET-Accounts</label>
+      <input id="accEmail" type="email" autocomplete="off" value="${esc(accounts[id] || "")}" placeholder="partner@beispiel.de">
+      <div class="hint">Mit diesem Account sieht der Partner unter ${esc(SITE.replace(/^https?:\/\//, ""))}/partner seine Verkäufe, Provision und Auszahlungen, aber keine Käuferdaten. Leer lassen und speichern entfernt den Zugang.</div>
+      <button class="btn block" type="button" id="accSave">Partner-Login speichern</button>
+    </section>
+
+    <section class="block">
+      <h3>Konditionen</h3>
+      <div class="two">
+        <div><label for="edCommission">Provision %</label><input id="edCommission" type="text" inputmode="decimal" value="${String(a.commission_percent).replace(".", ",")}"></div>
+        <div><label for="edName">Name</label><input id="edName" type="text" value="${esc(a.name)}"></div>
+      </div>
+      <label for="edContact">Kontakt</label>
+      <input id="edContact" type="text" value="${esc(a.contact || "")}">
+      <label>Provision beim Abo</label>
+      <div class="seg two-way" id="edMode">
+        <button type="button" data-v="first" aria-pressed="${!a.commission_recurring}">Nur 1. Monat</button>
+        <button type="button" data-v="recurring" aria-pressed="${a.commission_recurring}">Jeden Monat</button>
+      </div>
+      <div class="hint">Gilt für neue Verkäufe. Bisherige bleiben, wie sie waren.</div>
+      <button class="btn block" type="button" id="edSave">Konditionen speichern</button>
+    </section>
+
+    <section class="block">
+      <h3>Verkäufe</h3>
+      ${act.sales.length ? act.sales.map(x => `<div class="line ${x.reversed ? "rev" : ""}">
+          <div>${x.plan === "monthly" ? "Abo" : "Einmalkauf"}${x.kind === "renewal" ? ", Verlängerung" : ""}
+            <small>${dt(x.created_at)}${x.reversed ? ", storniert" : ""}</small></div>
+          <div class="amt">${euro(x.commission_cents)}<small>von ${euro(x.net_cents)}</small></div>
+          <button class="btn sm ghost" type="button" data-reverse="${esc(x.id)}" data-reversed="${x.reversed}">${x.reversed ? "Zurück" : "Storno"}</button>
+        </div>`).join("") : '<div class="empty">Noch keine Verkäufe.</div>'}
+    </section>
+
+    <section class="block">
+      <h3>Auszahlungen</h3>
+      ${act.payouts.length ? act.payouts.map(p => `<div class="line">
+          <div>${euro(p.amount_cents)}${p.note ? " · " + esc(p.note) : ""}<small>${new Date(p.paid_at).toLocaleDateString("de-DE")}</small></div>
+          <button class="btn sm ghost" type="button" data-payout-del="${p.id}">Löschen</button>
+        </div>`).join("") : '<div class="empty">Noch nichts ausgezahlt.</div>'}
+    </section>
+
+    <section class="block">
+      <h3>Archiv</h3>
+      <p class="hint">${archived
+        ? "Im Archiv. Verkäufe und Auszahlungen bleiben erhalten. Wiederherstellen bringt den Partner zurück in die Liste, der Code bleibt aus, bis du ihn wieder aktivierst."
+        : "Blendet den Partner aus der Liste aus. Der Code wird dabei deaktiviert, Verkäufe und Auszahlungen bleiben erhalten."}</p>
+      <button class="btn block ghost" type="button" id="dArchive">${archived ? "Wiederherstellen" : "Archivieren"}</button>
+    </section>
+
+    <section class="block">
+      <h3>Partner löschen</h3>
+      <p class="hint">${delBlock || "Entfernt den Partner endgültig. Der Code ist schon deaktiviert."}</p>
+      <button class="btn block danger" type="button" id="dDelete" ${delBlock ? "disabled" : ""}>Partner endgültig löschen</button>
+    </section>`;
+}
+
+// One handler for everything in the side panel.
+$("dBody").addEventListener("click", async e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const id = openId; if (id == null) return;
+  const a = affiliates.find(x => x.id === id);
+  if (b.id === "dLink") { if (a && await copy(SITE + "/r/" + a.code)) toast("Link kopiert"); return; }
+  if (b.id === "dArchive") {
+    const on = !isArchived("partner", id);
+    b.disabled = true;
+    try {
+      if (on && a.active) await adminFn({ action: "set_active", id, active: false });
+      await setArchived("partner", id, on);
+      toast(on ? "Archiviert" : "Wiederhergestellt");
+      if (on) closeDrawer();
+      loadPartners();
+    } catch (err) { toast(err.message === "unreachable" ? "Funktion nicht erreichbar" : "Fehlgeschlagen"); b.disabled = false; }
+    return;
+  }
+  if (b.id === "dDelete") {
+    // Typing the code is the extra step before a deletion that cannot be undone.
+    const typed = prompt("Zum Löschen den Code " + a.code + " eingeben:");
+    if (typed === null) return;
+    if (typed.trim().toUpperCase() !== a.code) { toast("Code stimmt nicht. Nicht gelöscht."); return; }
+    try {
+      const r = await rpc("delete_affiliate", { p_id: id });
+      const msg = { ok: "Partner gelöscht", active: "Zuerst deaktivieren", has_sales: "Hat Verkäufe, bleibt erhalten",
+                    has_payouts: "Hat Auszahlungen, bleibt erhalten", not_found: "Partner nicht gefunden" }[r] || "Fehlgeschlagen";
+      toast(msg);
+      if (r === "ok") closeDrawer();
+      loadPartners();
+    } catch { toast("Fehlgeschlagen"); }
+    return;
+  }
+  if (b.id === "dToggle") {
+    b.disabled = true;
+    try { await adminFn({ action: "set_active", id, active: !a.active }); toast(a.active ? "Deaktiviert" : "Aktiviert"); loadPartners(); }
+    catch (err) { toast(err.message === "unreachable" ? "Funktion nicht erreichbar" : "Fehlgeschlagen"); b.disabled = false; }
+    return;
+  }
+  if (b.id === "payAdd") {
+    const raw = $("payAmount").value.trim();
+    // "1.234,50" or "12,50" (German) as well as "12.50"
+    const cents = Math.round(Number(raw.includes(",") ? raw.replace(/\./g, "").replace(",", ".") : raw) * 100);
+    if (!(cents > 0)) { toast("Betrag fehlt"); return; }
+    try { await rpc("add_affiliate_payout", { p_affiliate: id, p_amount_cents: cents, p_note: $("payNote").value }); toast("Auszahlung gespeichert"); loadPartners(); }
+    catch { toast("Fehlgeschlagen"); }
+    return;
+  }
+  if (b.id === "accSave") {
+    try {
+      const word = await rpc("set_affiliate_account", { p_id: id, p_email: $("accEmail").value });
+      toast(word === "ok" ? "Partner-Login verknüpft" : word === "cleared" ? "Partner-Login entfernt"
+          : word === "not_found" ? "Kein Account mit dieser E-Mail. Der Partner muss sich zuerst registrieren" : "Fehlgeschlagen");
+      if (word === "ok" || word === "cleared") loadPartners();
+    } catch { toast("Fehlgeschlagen"); }
+    return;
+  }
+  if (b.id === "edSave") {
+    const p = Number($("edCommission").value.replace(",", "."));
+    if (!(p >= 0 && p <= 100)) { toast("Provision 0 bis 100 %"); return; }
+    try {
+      await rpc("update_affiliate", { p_id: id, p_name: $("edName").value, p_contact: $("edContact").value,
+                                      p_commission_percent: p, p_commission_recurring: segValue("edMode") === "recurring" });
+      toast("Gespeichert"); loadPartners();
+    } catch { toast("Fehlgeschlagen"); }
+    return;
+  }
+  if (b.dataset.reverse) {
+    try { await rpc("set_affiliate_sale_reversed", { p_sale: b.dataset.reverse, p_reversed: b.dataset.reversed !== "true" }); loadPartners(); }
+    catch { toast("Fehlgeschlagen"); }
+    return;
+  }
+  if (b.dataset.payoutDel) {
+    if (!confirm("Diese Auszahlung löschen?")) return;
+    try { await rpc("delete_affiliate_payout", { p_payout: Number(b.dataset.payoutDel) }); loadPartners(); }
+    catch { toast("Fehlgeschlagen"); }
+  }
+});
+
+// ---------- reviews from the homepage ----------
+// New reviews wait here. Only an approved one is shown on the homepage.
+let reviews = [], revFilter = "new";
+const REV_STATUS = { new: "Neu", approved: "Freigegeben", rejected: "Abgelehnt" };
+function renderReviews() {
+  const open = reviews.filter(r => r.status === "new").length;
+  $("revCount").textContent = open;
+  $("revCount").hidden = !open;
+  const list = reviews.filter(r => revFilter === "all" || r.status === revFilter);
+  $("revList").innerHTML = list.length ? list.map(r => {
+    const stars = r.stars ? " · " + "★".repeat(r.stars) : "";
+    const contact = r.contact ? " · Kontakt: " + esc(r.contact) : "";
+    const pillClass = r.status === "approved" ? "accepted" : r.status;
+    return `<article class="card">
+      <div class="card-top">
+        <div style="min-width:0"><div class="title">${esc(r.display_name)}${esc(stars)}</div><div class="when">${dt(r.created_at)}${contact}</div></div>
+        <span class="pill ${pillClass}">${REV_STATUS[r.status] || esc(r.status)}</span>
+      </div>
+      <p class="msgtext">${esc(r.body)}</p>
+      <div class="acts">
+        ${r.status !== "approved" ? `<button class="btn sm good" type="button" data-rev="approved" data-id="${r.id}">Freigeben</button>` : ""}
+        ${r.status !== "rejected" ? `<button class="btn sm ghost" type="button" data-rev="rejected" data-id="${r.id}">Ablehnen</button>` : ""}
+        ${r.status !== "new" ? `<button class="btn sm ghost" type="button" data-rev="new" data-id="${r.id}">Zurücksetzen</button>` : ""}
+        <button class="btn sm danger" type="button" data-rev-del="${r.id}" data-name="${esc(r.display_name)}">Löschen</button>
+      </div>
+    </article>`;
+  }).join("") : '<div class="empty">Keine Bewertungen in dieser Ansicht.</div>';
+}
+async function loadReviews() {
+  try { reviews = await rpc("list_reviews") || []; renderReviews(); }
+  catch { $("revList").innerHTML = '<div class="empty">Bewertungen konnten nicht geladen werden.</div>'; }
+}
+$("revRefresh").addEventListener("click", loadReviews);
+$("revFilter").addEventListener("click", e => {
+  const b = e.target.closest("button[data-rf]"); if (!b) return;
+  revFilter = b.dataset.rf; renderReviews();
+});
+$("revList").addEventListener("click", async e => {
+  const d = e.target.closest("button[data-rev-del]");
+  if (d) {
+    if (!confirm("Bewertung von „" + d.dataset.name + "“ endgültig löschen?")) return;
+    d.disabled = true;
+    try { await rpc("delete_review", { p_id: +d.dataset.revDel }); toast("Gelöscht"); loadReviews(); }
+    catch { toast("Konnte nicht gelöscht werden"); d.disabled = false; }
+    return;
+  }
+  const b = e.target.closest("button[data-rev]"); if (!b) return;
+  b.disabled = true;
+  try { await rpc("set_review_status", { p_id: +b.dataset.id, p_status: b.dataset.rev }); toast("Gespeichert"); loadReviews(); }
+  catch { toast("Konnte nicht gespeichert werden"); b.disabled = false; }
+});
+
+// ---------- start ----------
+setView("apps");
+session ? showApp() : showLogin();
+</script>
+</body>
+</html>

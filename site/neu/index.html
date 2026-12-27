@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RESET FPS BOOSTER · Free FPS booster for Windows · No placebo</title>
+<script src="/assets/neu.js?v=1"></script>
+<meta name="description" content="Free FPS booster for Windows 10/11 that shows every change and can undo it. Bottleneck Engine tells you why you lose FPS, RESET FrameBoost doubles your frames. No placebo, no fake FPS.">
+<meta name="theme-color" content="#050505">
+<link rel="canonical" href="https://reset-booster.online/">
+<link rel="icon" href="assets/favicon.ico">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RESET FPS BOOSTER">
+<meta property="og:title" content="RESET FPS BOOSTER · Real optimization. No placebo.">
+<meta property="og:description" content="Every change shown, logged and reversible. Bottleneck Engine and RESET FrameBoost for Windows 10/11.">
+<meta property="og:url" content="https://reset-booster.online/">
+<meta property="og:image" content="https://reset-booster.online/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="RESET FPS BOOSTER: Real optimization. No placebo. Free FPS booster for Windows 10/11.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"RESET FPS BOOSTER","alternateName":"RFB","description":"Free FPS booster for Windows 10/11 that shows every change and can undo it.","operatingSystem":"Windows 10, Windows 11","applicationCategory":"UtilitiesApplication","applicationSubCategory":"Game optimization","inLanguage":["en","de","ru"],"isAccessibleForFree":true,"url":"https://reset-booster.online/","image":"https://reset-booster.online/assets/og-card.png","downloadUrl":"https://github.com/RESET-Y/reset-fps-booster/releases/latest","author":{"@type":"Person","name":"Lukas Reschke"},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"sameAs":["https://github.com/RESET-Y/reset-fps-booster","https://www.tiktok.com/@reset_y","https://discord.gg/a2Uz4vdCh9"]}
+</script>
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+
+<link rel="stylesheet" href="assets/stage.css?v=2">
+<link rel="stylesheet" href="assets/deck.css?v=3">
+<link rel="preload" as="image" href="assets/robot.webp" type="image/webp">
+<script>document.documentElement.classList.add("js")</script>
+</head>
+<body>
+<div id="flood" aria-hidden="true"></div>
+<header id="hdr">
+  <div class="wrap bar">
+    <a href="#top" aria-label="RESET FPS BOOSTER"><img src="assets/logo_wide.png" alt="RESET FPS BOOSTER" width="112" height="28"></a>
+    <nav aria-label="Sections"><a href="#center">Gaming Center</a><a href="#frameboost">FrameBoost</a><a href="#pc">PC</a><a href="#tools" data-de="Werkzeuge">Tools</a><a href="#undo" data-de="Sicherheit">Safety</a><a href="#premium" data-de="Preise">Prices</a><a href="#faq" data-de="Fragen">FAQ</a></nav>
+    <div class="side">
+      <a class="link" href="konto.html" data-de="Konto">Account</a>
+      <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="de" aria-pressed="false">DE</button></div>
+      <a class="go small" href="#download" data-de="Herunterladen">Download</a>
+      <button class="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mnav"><i></i><i></i><i></i></button>
+    </div>
+  </div>
+  <nav class="mnav wrap" id="mnav" aria-label="Menu"><a href="#center">Gaming Center</a><a href="#frameboost">FrameBoost</a><a href="#pc">PC</a><a href="#tools" data-de="Werkzeuge">Tools</a><a href="#undo" data-de="Sicherheit">Safety</a><a href="#premium" data-de="Preise">Prices</a><a href="#faq" data-de="Fragen">FAQ</a><a href="#reviews" data-de="Bewertungen">Reviews</a><a href="#download" data-de="Herunterladen">Download</a></nav>
+</header>
+
+<main id="top">
+  <canvas id="bot" aria-hidden="true"></canvas>
+  <div id="botStill" aria-hidden="true"><i></i><img src="assets/robot.webp" alt="" width="1100" height="1000"></div>
+  <div class="home" id="home">
+    <div class="home-l">
+      <h1><span data-de="Kein Placebo.">No placebo.</span></h1>
+      <p data-de="RFB zeigt dir, was deine Spiele ausbremst, und ändert es. Jede Änderung kannst du zurücknehmen.">RFB shows you what slows your games down, and changes it. You can take back every change.</p>
+      <div class="home-a"><a class="go" href="#download" data-de="Kostenlos laden">Download free</a><a class="link" href="#premium" data-de="Preise ansehen">See prices</a></div>
+      <div class="under" id="liveStrip" hidden>
+        <div><b id="heroVer">v2.0.0-early2</b><span>Windows 10/11</span></div>
+        <div class="live-cell" data-k="downloads" hidden><b class="num">0</b><span data-de="Downloads mit Updates">downloads incl. updates</span></div>
+        <div class="live-cell" data-k="accounts" hidden><b class="num">0</b><span data-de="RESET-Accounts">RESET accounts</span></div>
+        <span id="liveAgo" hidden></span>
+      </div>
+    </div>
+    <nav class="spots" aria-label="RFB"><a class="spot" data-part="pc" href="#pc"><b data-de="Sieh, was bremst">See what slows you</b><span data-de="Engpass-Analyse und 13 Optimierungen">Bottleneck analysis and 13 optimizations</span></a><a class="spot" data-part="center" href="#center"><b>Gaming Center</b><span data-de="Dein PC als Konsole, mit Controller">Your PC as a console, with a controller</span></a><a class="spot" data-part="frameboost" href="#frameboost"><b>FrameBoost</b><span data-de="Mehr Bilder, 2x bis 10x">More frames, 2x to 10x</span></a><a class="spot" data-part="undo" href="#undo"><b data-de="Alles geht zurück">Everything goes back</b><span data-de="Vorher gesichert, nichts versteckt">Backed up first, nothing hidden</span></a><a class="spot" data-part="tools" href="#tools"><b data-de="Fünf Werkzeuge">Five tools</b><span data-de="Fadenkreuz, Bildfarbe, Sens und mehr">Crosshair, colour, sensitivity and more</span></a><button class="morph" id="morph" type="button" hidden></button></nav>
+    <svg id="wires" aria-hidden="true"><g data-w="pc"><path/><rect x="-5" y="-8" width="10" height="16"/></g><g data-w="center"><path/><rect x="-5" y="-8" width="10" height="16"/></g><g data-w="frameboost"><path/><rect x="-5" y="-8" width="10" height="16"/></g><g data-w="undo"><path/><rect x="-5" y="-8" width="10" height="16"/></g><g data-w="tools"><path/><rect x="-5" y="-8" width="10" height="16"/></g></svg>
+  </div>
+
+  <section id="center">
+    <div class="wrap cg-head">
+      <h2 class="mv" data-de="Dein PC wird zur Konsole.">Your PC turns into a console.</h2>
+      <p class="lead mv" style="--i:2" data-de="Ein Klick, und RFB füllt den ganzen Bildschirm. Spiele wählen, einstellen und starten geht komplett mit dem Controller, auch vom Sofa. Schließt du das Spiel, bist du wieder hier.">One click and RFB fills the whole screen. Picking, setting up and starting games all works with a controller, from the couch too. Close the game and you are back here.</p>
+    </div>
+    <div data-tabs><div data-tab data-en="Try it" data-dt="Ausprobieren"><div class="tv" id="tv" tabindex="0" role="application" aria-label="Gaming Center demo"><div class="tv-in" id="tvIn"></div></div>
+    <div class="wrap">
+      <div class="tv-foot">
+        <p id="padSay"></p>
+        <button class="go small dark" type="button" id="tvSound"></button>
+        <p class="note" data-de="Das ist eine Demo in deinem Browser mit ausgedachten Spielen. In der App stehen hier deine eigenen, mit ihren echten Covern. Kostenlos für alle.">This is a demo in your browser with made-up games. In the app you see your own, with their real covers. Free for everyone.</p>
+      </div>
+    </div></div><div data-tab data-en="Your games" data-dt="Deine Spiele"><div class="wrap"><div class="found">
+        <div class="mv"><h3 data-de="Findet deine Spiele selbst">Finds your games by itself</h3><p data-de="Neun Launcher und deine Festplatten. Was keinen Launcher hat, zeigt dir RFB und fragt nach.">Nine launchers and your disks. For anything without a launcher, RFB shows you what it found and asks.</p></div>
+        <div class="shops" id="shops" aria-label="Launcher"><div><span>Steam</span></div><div><span>Epic</span></div><div><span>Xbox</span></div><div><span>EA</span></div><div><span>Ubisoft</span></div><div><span>Battle.net</span></div><div><span>Riot</span></div><div><span>GOG</span></div><div><span>Rockstar</span></div></div>
+      </div></div></div></div>
+  </section>
+
+  <section id="frameboost">
+    <div class="wrap">
+      <h2 class="mv" data-de="Mehr Bilder. <span class='red'>Nichts eingeschleust.</span>">More frames. <span class="red">Nothing injected.</span></h2>
+      <p class="lead mv" style="--i:1" data-de="FrameBoost liest das Spielfenster wie eine Bildschirmaufnahme, berechnet Bilder dazwischen und zeigt sie an. Probier aus, was welcher Modus macht.">FrameBoost reads the game window like a screen recording, calculates the frames in between and shows them. Try what each mode does.</p>
+      <div data-tabs><div data-tab data-en="Try it" data-dt="Ausprobieren">
+      <div class="modes" id="fbModes" role="group" aria-label="FrameBoost"></div>
+      <div class="fb">
+        <div>
+          <div class="fb-mode" id="fbWord" aria-hidden="true">2x</div>
+          <label class="slide"><span data-de="Dein Spiel schafft etwa">Your game manages about</span><output id="fbInOut">60</output> FPS<input class="bar-in" id="fbIn" type="range" min="24" max="120" step="2" value="60"></label>
+        </div>
+        <div>
+          <div class="strip-l"><span data-de="Vom Spiel">From the game</span></div><div class="strip"><canvas id="fbA"></canvas></div>
+          <div class="strip-l"><span data-de="Auf dem Bildschirm, rot ist berechnet">On the screen, red is calculated</span></div><div class="strip"><canvas id="fbB"></canvas></div>
+          <div class="fb-out" aria-live="polite"><span id="fbSrc">60</span><span class="red">→</span><span class="red" id="fbDst">120</span><small>FPS</small></div>
+          <p class="fb-say" id="fbSay"></p>
+        </div>
+      </div>
+      </div><div data-tab data-en="How it works" data-dt="So funktioniert es"><div class="facts">
+        <div class="mv"><h3 data-de="Neben dem Spiel, nie darin">Beside the game, never in it</h3><p data-de="Keine DLL, keine Hooks, kein Zugriff auf Spielspeicher oder Spieldateien.">No DLL, no hooks, no access to game memory or game files.</p></div>
+        <div class="mv" style="--i:1"><h3 data-de="Ehrlich gezählt">Counted honestly</h3><p data-de="Ein doppelt gezeigtes Bild ist kein neues. Und berechnete Bilder machen dein Spiel flüssiger, aber nicht reaktionsschneller.">A picture shown twice is not a new one. And calculated frames make your game smoother, not quicker to react.</p></div>
+        <div class="mv" style="--i:2"><h3 data-de="Tritt zurück, wenn es eng wird">Steps back when it gets tight</h3><p data-de="Braucht das Spiel die ganze Grafikkarte, lässt FrameBoost die Bilder unverändert durch, bis wieder Platz ist.">If the game needs the whole graphics card, FrameBoost passes frames through untouched until there is room again.</p></div>
+      </div>
+      </div><div data-tab data-en="Compare" data-dt="Vergleich"><div class="cmp">
+        <h3 class="mv" data-de="Zieh die Klinge. Sieh den Unterschied.">Drag the blade. See the difference.</h3>
+        <div class="cmp-stage" id="cmpStage" data-clip=""><canvas id="cmpGl" aria-hidden="true"></canvas><div class="cmp-tag l" aria-hidden="true"><b id="cmpTagL">60</b>FPS</div><div class="cmp-tag r" aria-hidden="true"><b id="cmpTagR">120</b>FPS</div><div class="cmp-line" aria-hidden="true"><i></i></div><input class="cmp-range" type="range" min="4" max="96" value="50" aria-label="Divider between 60 and 120 FPS"></div>
+        <div class="cmp-bar">
+          <div class="pick" id="cmpMode" role="group" aria-label="Mode"><button type="button" data-x="2" aria-pressed="true">60 → 120</button><button type="button" data-x="3" aria-pressed="false">48 → 144</button></div>
+          <div class="pick" id="cmpRate" role="group" aria-label="Speed"><button type="button" data-rate="1" aria-pressed="true" data-de="Echtzeit">Real time</button><button type="button" data-rate="0.25" aria-pressed="false" data-de="Zeitlupe">Slow motion</button></div>
+          <p class="cmp-hint" id="cmpHint"></p><p class="cmp-src" id="cmpSrc"></p>
+        </div>
+      </div></div></div>
+    </div>
+  </section>
+
+  <section id="pc">
+    <div class="pc" data-tabs>
+      <div class="pc-l" data-tab data-en="What slows it" data-dt="Was bremst">
+        <h2 id="pcVerdict" aria-live="polite">Graphics card holds back</h2>
+        <p class="lead" id="pcSay"></p>
+        <div class="pillars" id="pillars" aria-hidden="true"></div>
+        <div class="pick" id="pcPick" role="group" aria-label="Example"></div>
+        <p class="note" data-de="Beispielwerte. In der App misst RFB live, während du spielst.">Example values. In the app RFB measures live while you play.</p>
+      </div>
+      <div class="pc-blade" aria-hidden="true"></div>
+      <div class="pc-r" data-tab data-en="Change it" data-dt="Ändern">
+        <div class="open-n" id="openN">13 open</div>
+        <div class="blocks" id="blocks"></div>
+        <div class="pc-acts"><button class="go" type="button" id="pcAll"></button><button class="link" type="button" id="pcBack" hidden></button></div>
+        <p class="note" data-de="Klick einen Block an. Darunter steht der echte Wert, den die App in Windows setzt. Hier auf der Seite passiert nichts mit deinem PC.">Click a block. Below it is the real value the app sets in Windows. Nothing on this page touches your PC.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="tools">
+    <div class="wrap"><h2 class="mv" data-de="Fünf Werkzeuge. Ein Klick.">Five tools. One click.</h2></div>
+    <div class="lanes" id="lanes"></div>
+  </section>
+
+  <section id="undo">
+    <div class="wrap trust">
+      <div>
+        <h2 class="mv" data-de="Alles geht zurück.">Everything can go back.</h2>
+        <pre class="log" id="log" aria-label="Log"></pre>
+      </div>
+      <ul>
+        <li class="mv"><h3 data-de="Vorher gesichert">Saved first</h3><p data-de="Jeder alte Wert wird gespeichert, bevor RFB etwas ändert. Du nimmst eine einzelne Änderung zurück oder alle.">Every old value is stored before RFB changes anything. Take back one change or all of them.</p></li>
+        <li class="mv" style="--i:1"><h3 data-de="Im Klartext">In plain words</h3><p data-de="Das Protokoll zeigt vorher und nachher. Nur gelöschte Temp-Dateien kommen nicht wieder, und das steht auch dran.">The log shows before and after. Only deleted temp files don't come back, and it says so.</p></li>
+        <li class="mv" style="--i:2"><h3 data-de="Keine Telemetrie">No telemetry</h3><p data-de="RFB schickt keine Nutzungsdaten. Einen Account brauchst du nur für Premium und Ultimate.">RFB sends no usage data. You only need an account for Premium and Ultimate.</p></li>
+        <li class="mv" style="--i:3"><h3 data-de="Keine erfundenen Zahlen">No made-up numbers</h3><p data-de="Wie viel FPS du gewinnst, hängt davon ab, was deinen PC bremst. Wer dir vorher eine Zahl verspricht, rät.">How much you gain depends on what holds your PC back. Anyone who promises a number beforehand is guessing.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="premium">
+    <div class="wrap">
+      <h2 class="mv" data-de="Fang kostenlos an.">Start for free.</h2>
+      <div class="deal" data-deal-until="2026-12-26T23:59:59+01:00" hidden data-de="<b>Weihnachtsdeal:</b> 50 % auf Premium und Ultimate mit <code>XMAS50</code> an der Kasse. Monats-Abos: die ersten 3 Monate zum halben Preis. Bis 26. Dezember, 23:59 Uhr."><b>Christmas deal:</b> 50% off Premium and Ultimate with <code>XMAS50</code> at checkout. Monthly plans: first 3 months at half price. Until 26 December, 23:59.</div>
+      <div class="plans">
+        <div class="names" id="names" role="tablist" aria-label="Plans"><button role="tab" type="button" data-p="free" aria-selected="false">Free</button><button role="tab" type="button" data-p="premium" aria-selected="false">Premium</button><button role="tab" type="button" data-p="ultimate" aria-selected="true">Ultimate</button></div>
+        <div class="plan-box">
+          <div class="plan" data-plan-box="free" role="tabpanel" hidden>
+            <h3 data-de="Alles, was deinen PC schneller macht">Everything that speeds up your PC</h3>
+            <ul><li>Gaming Center</li><li data-de="Alle 13 Optimierungen mit Sicherung">All 13 optimizations with backup</li><li data-de="Engpass-Analyse">Bottleneck analysis</li><li data-de="Spiele-Scan und Game Boost">Game scan and Game Boost</li><li data-de="Sens-Finder und Apex Config">Sens-Finder and Apex Config</li></ul>
+            <div class="buy"><div><b>0 €</b><a class="go white" href="#download" data-de="Herunterladen">Download</a></div></div>
+          </div>
+          <div class="plan" data-plan-box="premium" role="tabpanel" hidden>
+            <h3 data-de="Doppelt so viele Bilder">Twice the frames</h3>
+            <ul><li data-de="Alles aus Free">Everything in Free</li><li>FrameBoost 2x</li><li>Smooth Motion</li><li data-de="Eigenes Fadenkreuz">Custom crosshair</li></ul>
+            <div class="buy"><div><b>19,99 € <small data-de="einmalig">once</small></b><a class="go white" data-plan="lifetime" href="https://buy.stripe.com/6oUdR95W872P2nHena8og01" data-de="Kaufen">Buy</a></div><div><b>2,99 € <small data-de="im Monat">a month</small></b><a class="go dark" data-plan="monthly" href="https://buy.stripe.com/aFa7sL3O0cn96DX4MA8og00" data-de="Abonnieren">Subscribe</a></div></div>
+          </div>
+          <div class="plan" data-plan-box="ultimate" role="tabpanel">
+            <h3 data-de="Einmal einstellen, läuft von selbst">Set it once, it runs by itself</h3>
+            <ul><li data-de="Alles aus Premium">Everything in Premium</li><li data-de="FrameBoost Auto und 3x bis 10x">FrameBoost Auto and 3x to 10x</li><li data-de="FrameBoost, Bildfarbe und Fadenkreuz pro Spiel">FrameBoost, colour and crosshair per game</li><li data-de="Live-FPS im Spiel">Live FPS in the game</li><li data-de="Neue Versionen eine Woche früher">New versions a week early</li></ul>
+            <div class="buy"><div><b>34,99 € <small data-de="einmalig">once</small></b><a class="go white" data-plan="ultimate-lifetime" href="https://buy.stripe.com/dRm28r5W872Pgex5QE8og03" data-de="Kaufen">Buy</a></div><div><b>6,99 € <small data-de="im Monat">a month</small></b><a class="go dark" data-plan="ultimate-monthly" href="https://buy.stripe.com/dRmeVd0BO3QDfat0wk8og02" data-de="Abonnieren">Subscribe</a></div></div>
+          </div>
+        </div>
+      </div>
+      <p class="acct" id="acctBar"></p>
+      <p class="note plans-note" data-de="Schon Premium Lifetime? In der App unter Konto kommst du für 15 € zu Ultimate. Wer Premium vor Ultimate gekauft hat, behält 3x bis 5x. Bezahlt wird über Stripe, Abos sind jederzeit kündbar. Details in den <a href='agb.html'>AGB</a>.">Already have Premium Lifetime? Upgrade to Ultimate for 15 € in the app under Account. If you bought Premium before Ultimate existed, you keep 3x to 5x. Payment runs through Stripe, monthly plans can be cancelled anytime. Details in the <a href="agb.html">terms</a>.</p>
+    </div>
+  </section>
+
+  <section id="reviews">
+    <div class="wrap">
+      <h2 class="mv" id="rvTitle" style="margin-bottom:60px">What players say</h2>
+      <div class="rv-list" id="rvList" hidden></div>
+      <div class="two">
+        <div><h3 data-de="Und bei dir?">And yours?</h3><p class="lead" id="rvLead"></p></div>
+<form class="rv-form" id="rvForm" novalidate>
+        <div class="rv-row">
+          <div><label for="rvName" id="rvNameL">Name or pseudonym</label><input id="rvName" type="text" maxlength="40" autocomplete="nickname" required></div>
+          <div><label for="rvStars" id="rvStarsL">Stars</label>
+            <select id="rvStars">
+              <option value="" id="rvStar0">No rating</option>
+              <option value="5">★★★★★</option><option value="4">★★★★</option><option value="3">★★★</option><option value="2">★★</option><option value="1">★</option>
+            </select>
+          </div>
+        </div>
+        <label for="rvBody" id="rvBodyL">Your review</label>
+        <textarea id="rvBody" maxlength="600" rows="4" required></textarea>
+        <label for="rvContact" id="rvContactL">Contact (optional, not published)</label>
+        <input id="rvContact" type="text" maxlength="200" autocomplete="off">
+        <div class="rv-hp" aria-hidden="true"><label for="rvWebsite">Website</label><input id="rvWebsite" type="text" tabindex="-1" autocomplete="off"></div>
+        <label class="rv-check"><input id="rvConsent" type="checkbox"><span id="rvConsentT">I agree that my review is published with my name or pseudonym once it is approved. My contact stays private.</span></label>
+        <button class="go" type="submit" id="rvSend"><span>Send review</span></button>
+        <p class="rv-msg" id="rvMsg" role="status"></p>
+      </form>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap two">
+      <div><h2 class="mv" data-de="Klare Antworten.">Straight answers.</h2><p class="lead" data-de="Fehlt etwas? Frag im <a href='https://discord.gg/a2Uz4vdCh9' target='_blank' rel='noopener'>Discord</a>.">Something missing? Ask on <a href="https://discord.gg/a2Uz4vdCh9" target="_blank" rel="noopener">Discord</a>.</p></div>
+<div class="faq">
+        <details>
+          <summary data-de="Wie viele FPS gewinne ich?">How many FPS will I gain?</summary>
+          <div class="ans"><p data-de="Wissen wir nicht, und niemand, der eine Zahl verspricht, bevor er deinen PC gesehen hat, weiß es. Die Module entfernen echten Ballast wie Hintergrundaufnahme, Energiesparen und Netzwerkdrosselung. Wie viel das bringt, hängt davon ab, was dein Spiel begrenzt, und genau das sagt dir die Engpass-Analyse.">We don't know, and neither does anyone who promises a number before seeing your PC. The modules remove real overhead like background recording, power saving and network throttling. How much that is worth depends on what limits your game, and the Bottleneck Engine tells you exactly that.</p></div>
+        </details>
+        <details>
+          <summary data-de="Ist das sicher? Kann ich zurück?">Is it safe? Can I go back?</summary>
+          <div class="ans"><p data-de="Jedes Modul zeigt sein Risiko, bevor du es anwendest, und der vorherige Wert wird zuerst gesichert. Du kannst eine einzelne Änderung oder eine ganze Sitzung zurücknehmen und zusätzlich einen Windows-Wiederherstellungspunkt anlegen. Die Temp-Bereinigung ist die einzige Aktion, die sich nicht rückgängig machen lässt, und sie sagt das auch.">Every module shows its risk level before you apply it, and the previous value is backed up first. You can restore a single change or a whole session, and create a Windows restore point on top. Temp file cleanup is the only action that can't be undone, and it says so.</p></div>
+        </details>
+        <details>
+          <summary data-de="Kann mich das einen Anti-Cheat-Bann kosten?">Can it get me banned by anti-cheat?</summary>
+          <div class="ans"><p data-de="Der Optimierer ändert Windows- und Treibereinstellungen, keine Spiele. FrameBoost injiziert keine DLL, hängt sich nicht ins Spiel und liest keinen Spielspeicher, es liest das Spielfenster wie eine Bildschirmaufnahme. Für jedes Anti-Cheat können wir nicht sprechen, im Zweifel schau in die Regeln deines Spiels.">The optimizer changes Windows and driver settings, not games. FrameBoost doesn't inject a DLL, hook the game or read its memory; it reads the game window the way screen capture does. We can't speak for every anti-cheat, so if you're unsure, check your game's rules.</p></div>
+        </details>
+        <details>
+          <summary data-de="Funktioniert es mit AMD- oder Intel-Grafik?">Does it work with AMD or Intel graphics?</summary>
+          <div class="ans"><p data-de="Ja. Alle Windows-Module laufen mit jeder GPU. Das Modul NVIDIA Maximale Leistung und die GPU-Temperaturanzeige gibt es nur für NVIDIA, und die App blendet aus, was für deine Hardware nicht passt.">Yes. All Windows modules work on any GPU. The NVIDIA Max Performance module and the GPU temperature readout are NVIDIA-only, and the app hides what doesn't apply to your hardware.</p></div>
+        </details>
+        <details>
+          <summary data-de="Warum braucht es manchmal Adminrechte?">Why does it sometimes need admin rights?</summary>
+          <div class="ans"><p data-de="Fünf Module schreiben systemweite Einstellungen, die Windows nur Administratoren ändern lässt. Sie sind vorher markiert, und die App bietet einen Neustart mit Adminrechten an, statt still zu scheitern. Alles andere läuft ohne Admin.">Five modules write system-wide settings that Windows only lets administrators change. They are marked upfront, and the app offers to restart elevated instead of failing silently. Everything else runs without admin.</p></div>
+        </details>
+        <details>
+          <summary data-de="Wie richte ich ein Spiel für FrameBoost ein?">How do I set up a game for FrameBoost?</summary>
+          <div class="ans"><p data-de="Stell das Spiel auf Vollbild-Fenster (randlos), echtes Vollbild funktioniert nicht immer. Begrenze es auf die halbe Bildwiederholrate deines Monitors und lass der GPU etwas Luft. Die App zeigt dir das genaue Limit für den Monitor, den du wählst.">Set the game to borderless window, because exclusive fullscreen doesn't always work. Cap it at half your monitor's refresh rate and leave the GPU some room. The app shows the exact cap for the monitor you pick.</p></div>
+        </details>
+        <details>
+          <summary data-de="Läuft das Gaming Center mit jedem Controller?">Does the Gaming Center work with any controller?</summary>
+          <div class="ans"><p data-de="Mit Xbox-Controllern und allen, die Windows als solche erkennt. PlayStation-Controller brauchen ein Programm wie DS4Windows. Das Schnellmenü im Spiel siehst du, wenn das Spiel randlos läuft.">With Xbox controllers and any that Windows treats as one. PlayStation controllers need a tool such as DS4Windows. The quick menu inside a game shows when the game runs borderless.</p></div>
+        </details>
+        <details>
+          <summary data-de="Liest der Sens-Finder mein Spiel aus?">Does the Sens-Finder read my game?</summary>
+          <div class="ans"><p data-de="Nein. Er misst nur Mausbewegung und Klicks in seinem eigenen Testfenster. Das Spiel, sein Speicher und seine Dateien werden nie angefasst. DPI, FOV und Auflösung trägst du selbst ein.">No. It only measures mouse movement and clicks inside its own test window. The game, its memory and its files are never touched. You enter DPI, FOV and resolution yourself.</p></div>
+        </details>
+        <details>
+          <summary data-de="Sammelt die App Daten?">Does the app collect data?</summary>
+          <div class="ans"><p data-de="Keine Telemetrie. Ein Account ist nur für Premium nötig und speichert deine E-Mail-Adresse. Die Update-Prüfung fragt bei GitHub nach, ob es eine neuere Version gibt.">No telemetry. An account is only needed for Premium and stores your e-mail address. The update check asks GitHub whether a newer release exists.</p></div>
+        </details>
+        <details>
+          <summary data-de="Welche Sprachen spricht die App?">Which languages does the app speak?</summary>
+          <div class="ans"><p data-de="Englisch, Deutsch und Russisch. Du kannst live in den Einstellungen wechseln, ohne Neustart.">English, German and Russian. You can switch live in the settings, without a restart.</p></div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section id="download">
+    <div class="wrap">
+      <h2 class="mv" data-de="Hol ihn dir.">Get it.</h2>
+      <div class="dl"><a class="go xl white" id="dlBtn" href="https://github.com/RESET-Y/reset-fps-booster/releases/download/v2.0.0-early2/RESET_FPS_BOOSTER_Setup_2.0.0-early2.exe" data-de="Für Windows laden">Download for Windows</a><div><p class="ver" id="dlVer">v1.6.0</p><p><span id="dlMeta"></span>Windows 10/11, 64 Bit</p></div></div>
+      <ul class="rel" id="rel"></ul>
+      <p><a class="link" href="https://github.com/RESET-Y/reset-fps-booster/releases" data-de="Alle Versionen" style="color:#fff">All versions</a></p>
+    </div>
+  </section>
+
+  <section id="more">
+    <div class="wrap more">
+      <div id="partner" class="mv"><h3 data-de="Du streamst? Werde Partner.">You stream? Become a partner.</h3><p data-de="Dein eigener Code gibt deinen Zuschauern Rabatt, und du verdienst an jedem bezahlten Kauf mit. Overlay und Twitch-Panel gibt es dazu.">Your own code gives your viewers a discount, and you earn on every paid purchase made with it. An overlay and a Twitch panel are included.</p><a class="go" href="partner/bewerben.html" data-de="Bewerben">Apply</a><a class="go dark" href="partner/index.html">Login</a></div>
+      <div id="games" class="mv" style="--i:1"><h3 data-de="PC fertig? Dann spiel was.">PC done? Play something.</h3><p data-de="Zwei Browser-Spiele vom selben Entwickler: ein 3D-Arena-Shooter mit Enterhaken und ein deutsches Quiz.">Two browser games by the same dev: a 3D arena shooter with a grapple hook, and a quiz in German.</p><a class="go dark" href="https://velocity-protocol.onrender.com/" target="_blank" rel="noopener">Velocity Protocol</a><a class="go dark" href="https://who-where-what-the-fck.pages.dev/" target="_blank" rel="noopener">Quiz</a></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="foot"><a href="#reviews" data-de="Bewertungen">Reviews</a><a href="#more" data-de="Partner">Partner</a><a href="https://discord.gg/a2Uz4vdCh9" target="_blank" rel="noopener">Discord</a><a href="https://github.com/RESET-Y/reset-fps-booster">GitHub</a><a href="https://github.com/RESET-Y/reset-fps-booster/issues" data-de="Fehler melden">Report a problem</a><a href="mailto:lukas.reschke80@gmail.com">E-Mail</a><a href="impressum.html" data-de="Impressum">Legal notice</a><a href="datenschutz.html" data-de="Datenschutz">Privacy</a><a href="agb.html" data-de="AGB">Terms</a></div>
+</footer>
+
+<script src="assets/account.js?v=5"></script>
+<script src="assets/stage.js?v=2"></script>
+<script>
+// Reviews: approved ones are listed, new ones are sent for approval (see the manager).
+(function () {
+  const TX = {
+    de: {
+      eyebrow: "Bewertungen", title: "Was Spieler <span class=\"red\">sagen</span>",
+      lead: "Schreib, wie es bei dir läuft. Bewertungen erscheinen hier nach einer Prüfung, mit Namen oder Pseudonym. Dein Kontakt wird nie gezeigt.",
+      name: "Name oder Pseudonym", stars: "Sterne", star0: "Keine Angabe", body: "Deine Bewertung", contact: "Kontakt (optional, wird nicht veröffentlicht)",
+      consent: "Ich bin einverstanden, dass meine Bewertung mit Namen oder Pseudonym veröffentlicht wird, sobald sie freigegeben ist. Mein Kontakt bleibt privat.",
+      send: "Bewertung senden", sending: "Wird gesendet …",
+      ok: "Danke! Deine Bewertung wird geprüft, bevor sie erscheint.",
+      consentMissing: "Bitte bestätige, dass deine Bewertung veröffentlicht werden darf.",
+      missing: "Bitte gib einen Namen und mindestens 10 Zeichen Text ein.",
+      busy: "Heute sind schon viele Bewertungen eingegangen. Versuch es morgen noch einmal.",
+      failed: "Das hat nicht geklappt. Versuch es gleich noch einmal."
+    },
+    en: {
+      eyebrow: "Reviews", title: "What players <span class=\"red\">say</span>",
+      lead: "Share your experience. Reviews appear here after a check, with your name or a pseudonym. Your contact is never shown.",
+      name: "Name or pseudonym", stars: "Stars", star0: "No rating", body: "Your review", contact: "Contact (optional, not published)",
+      consent: "I agree that my review is published with my name or pseudonym once it is approved. My contact stays private.",
+      send: "Send review", sending: "Sending …",
+      ok: "Thanks! Your review is checked before it appears.",
+      consentMissing: "Please confirm that your review may be published.",
+      missing: "Please enter a name and at least 10 characters of text.",
+      busy: "A lot of reviews came in today. Try again tomorrow.",
+      failed: "That didn't work. Try again in a moment."
+    }
+  };
+  const lang = () => document.documentElement.lang === "de" ? "de" : "en";
+  const t = () => TX[lang()];
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  let msgKey = "", msgBad = true, busy = false, list = [];
+
+  function paintText() {
+    const x = t();
+    $("rvTitle").innerHTML = x.title;
+    $("rvLead").textContent = x.lead;
+    $("rvNameL").textContent = x.name;
+    $("rvStarsL").textContent = x.stars;
+    $("rvStar0").textContent = x.star0;
+    $("rvBodyL").textContent = x.body;
+    $("rvContactL").textContent = x.contact;
+    $("rvConsentT").textContent = x.consent;
+    $("rvSend").querySelector("span").textContent = busy ? x.sending : x.send;
+    $("rvSend").disabled = busy;
+    $("rvMsg").textContent = msgKey ? x[msgKey] : "";
+    $("rvMsg").style.color = msgBad ? "var(--accent-bright)" : "var(--success)";
+    renderList();
+  }
+
+  function renderList() {
+    const box = $("rvList");
+    box.hidden = !list.length;
+    box.innerHTML = list.map(r => {
+      const stars = r.stars ? "★".repeat(r.stars) + "☆".repeat(5 - r.stars) : "";
+      const when = new Date(r.created_at).toLocaleDateString(lang() === "de" ? "de-DE" : "en-GB", { day: "numeric", month: "short", year: "numeric" });
+      return `<figure class="rv-card"><div class="rv-stars">${stars}</div><blockquote>${esc(r.body)}</blockquote><figcaption>${esc(r.display_name)} <span>· ${esc(when)}</span></figcaption></figure>`;
+    }).join("");
+  }
+
+  async function loadList() {
+    try { list = (await RFB.publicRpc("public_reviews")) || []; renderList(); } catch { list = []; }
+  }
+
+  $("rvForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const x = t();
+    const consent = $("rvConsent").checked;
+    if (!consent) { msgKey = "consentMissing"; msgBad = true; return paintText(); }
+    const stars = $("rvStars").value ? Number($("rvStars").value) : null;
+    busy = true; msgKey = ""; paintText();
+    try {
+      const res = await RFB.publicRpc("submit_review", {
+        p_name: $("rvName").value.trim(), p_body: $("rvBody").value.trim(), p_stars: stars,
+        p_contact: $("rvContact").value.trim(), p_consent: consent, p_website: $("rvWebsite").value });
+      busy = false;
+      if (res === "ok") {
+        msgKey = "ok"; msgBad = false;
+        $("rvForm").reset();
+      } else {
+        msgKey = res === "missing" ? "missing" : res === "busy" ? "busy" : res === "consent" ? "consentMissing" : "failed";
+        msgBad = true;
+      }
+    } catch {
+      busy = false; msgKey = "failed"; msgBad = true;
+    }
+    paintText();
+  });
+
+  new MutationObserver(paintText).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+  paintText();
+  loadList();
+})();
+</script>
+<script src="assets/deck.js?v=2"></script>
+<script src="assets/motion.js?v=7"></script>
+<script type="module" src="assets/robot.js?v=10"></script>
+</body>
+</html>
