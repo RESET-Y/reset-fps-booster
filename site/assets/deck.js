@@ -78,6 +78,10 @@
   for (const id of ["blocks", "pcAll", "dlBtn", "pcPick"]) $(id).addEventListener("click", () => bot(r => r.pulse()));
   $$(".spot").forEach(s => { const on = () => bot(r => r.hot(s.dataset.part)), off = () => bot(r => r.hot(null)); s.addEventListener("pointerenter", on); s.addEventListener("focus", on); s.addEventListener("pointerleave", off); s.addEventListener("blur", off); });
 
+  // robot or car
+  const morph = $("morph"), shape = () => { morph.hidden = !root.classList.contains("has-car"); const c = root.classList.contains("as-car"); morph.textContent = c ? T("Robot", "Zum Roboter") : T("Transform", "Verwandeln"); };
+  morph.addEventListener("click", () => bot(r => r.change())); addEventListener("botshape", shape); painters.push(shape);
+
   let raf = 0; addEventListener("resize", () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { const r = room(), i = $("botStill"); i.style.cssText = `left:${r.x + r.w / 2}px;top:${r.y}px;height:${r.h}px;--bh:${r.h}px`; tell(false); }); });
   addEventListener("botready", () => { tell(true); if (now === "premium") planPose(); boost(); });
   painters.push(() => requestAnimationFrame(() => dispatchEvent(new Event("resize"))));

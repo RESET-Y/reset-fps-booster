@@ -86,3 +86,8 @@ html.deck { height: 100%; overflow: hidden; } .deck body { height: 100dvh; overf
 /* the still picture stands right before the script has placed it */
 .deck #botStill { left: 21.5vw; top: 50px; height: calc(100vh - 90px); --bh: calc(100vh - 90px); } .deck[data-page="top"] #botStill, .deck:not([data-page]) #botStill { left: 51vw; }
 @media (max-width: 899px) { .deck #botStill { left: 50vw; top: 56px; height: 22vh; --bh: 22vh; } .deck[data-page="top"] #botStill, .deck:not([data-page]) #botStill { left: 50vw; height: 48vh; --bh: 48vh; } }
+/* robot or car */
+.morph { justify-self: start; margin: 16px 0 0 6px; transform: skewX(-14deg); min-height: 46px; padding: 8px 26px; background: #1d1715; color: #fff; font-weight: 600; font-size: 17px; box-shadow: inset 0 -3px 0 var(--accent); pointer-events: auto; } .morph:hover { background: #fff; color: #050505; } .deck.as-car #wires { opacity: 0; transition-duration: .2s; transition-delay: 0s; }
+html:not(.deck) .morph, .morph[hidden] { display: none; }
+@media (max-width: 899px) { .deck .spot:nth-last-child(2) { grid-column: auto; } .morph { margin: 7px 0 0 6px; min-height: 40px; padding: 5px 20px; } }
+.morph { white-space: nowrap; }
