@@ -398,7 +398,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && Da
 function renderAcct() {
   const u = window.RFB && RFB.user;
   document.querySelectorAll("[data-plan]").forEach(a => { a.href = RFB.checkoutUrl(a.dataset.plan); });
-  // Christmas deal: shown only until its end, so nothing has to be removed by hand.
+  // New Year deal: shown only until its end, so nothing has to be removed by hand.
   document.querySelectorAll("[data-deal-until]").forEach(el => { el.hidden = Date.now() > Date.parse(el.dataset.dealUntil); });
   const bar = $("acctBar");
   const offer = window.__offer
